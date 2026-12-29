@@ -1,11 +1,11 @@
 # Firmware-Stand
 
-Aktuell auf dem ESP (Stand 29.12.2026):
+Aktuell auf dem ESP (Stand 30.12.2026):
 
 | | |
 |---|---|
 | ESPHome | 2026.12.3 |
-| Komponente `samsung_nasa` | [mab-wien/esphome-samsung-nasa](https://github.com/mab-wien/esphome-samsung-nasa) @ `cf65355` (Fork von [Beormund](https://github.com/Beormund/esphome-samsung-nasa), `test` @ `0bca5f0` plus #180, lesende `fsv:`-Sensoren und globales `delta`) |
+| Komponente `samsung_nasa` | [mab-wien/esphome-samsung-nasa](https://github.com/mab-wien/esphome-samsung-nasa) @ `2269430` (Fork von [Beormund](https://github.com/Beormund/esphome-samsung-nasa), `test` @ `0bca5f0` plus #180, lesende `fsv:`-Sensoren, globales `delta` und optionale Vorgaben `preset: true`) |
 | Absenderadresse | `80.ff.02` (`source_address`) |
 | Druckwerte | Hoch-/Niederdruck in bar (Überdruck) |
 | Flashen | OTA vom Server, siehe [README](../README.md#bauen-und-flashen) |

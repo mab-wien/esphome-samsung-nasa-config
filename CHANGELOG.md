@@ -28,9 +28,19 @@ die Zähler „Backup-Heater Energie“ und „Heizstab Energie“ zurück.
   (`structure_reads`)
 - FSV 3026 und 3046 zeigen auch Teile einer Stunde (vorher auf ganze Stunden abgeschnitten); die Zahl der angezeigten
   Nachkommastellen bleibt bei allen FSV wie bisher
-- Komponente `samsung_nasa` vorerst aus dem Fork (`cf65355`), bis die Erweiterungen bei Beormund übernommen sind;
+- Komponente `samsung_nasa` vorerst aus dem Fork (`2269430`), bis die Erweiterungen bei Beormund übernommen sind;
   unvollständige Pakete werden sicher verworfen (#174) und nicht mehr mehrfach
   als Fehler gezählt (#176)
+- Komponente mit geprüften, freiwilligen Vorgaben für 16 weitere NASA-Kennungen (`preset: true`); ohne diese Zeile bleibt
+  jeder Sensor unverändert
+- Berichtigt: 0x24FC („Außeneinheit Spannung“) ist keine Spannung, sondern die Zahl der seit der letzten Meldung gesendeten
+  Telegramme; 0x823F („Haupt-EEV Schritt“) ist kein Ventilschritt, 0x8234 („Verdampfer Temperatur“) keine Verdampfertemperatur,
+  ihre Bedeutung ist unbestätigt. Die Namen in der YAML bleiben, weil Home Assistant die Sensoren daran erkennt
+- 0x440F zeigt nur noch den Fehlercode (untere 16 Bit), der neue Sensor „NASA 0x440F Rohwert“ den ganzen Wert
+- Einheit und Umrechnung für 0x22F7 (%), 0x4401 (W), 0x8405 (h), 0x8225, 0x8283 und 0x420C (Rohwert / 10 = °C) sowie 0x82A8
+  und 0x82A9 (Rohwert / 8,6 = kW). Die bisherigen Rohwerte dieser Sensoren enden mit dem Umstieg
+- „OCT1 Temperatur“ und „Raumtemperatur“ kommen direkt vom Bus statt über Template-Sensoren; Werte und Namen bleiben gleich
+- Rund 240 überflüssige Zeilen in der YAML entfernt
 
 ## Entfernt
 

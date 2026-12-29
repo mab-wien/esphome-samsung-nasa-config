@@ -21,7 +21,7 @@ Fremdnamen (Beormund-Labels, EHS-Sentinel) sind Hinweise, keine bestätigten Zuo
 
 | Kennung | Abgleich | Vermutung |
 |---|---|---|
-| 0x420C | Außentemperatur × 10, r = 0,996 | Außentemperatur, wie die Inneneinheit sie verwendet |
+| 0x24FB | Gegenstück zu 0x24FC | seit der letzten Meldung empfangene Telegramme |
 | 0x4202 | Heizkurve Vorlauf Soll 1:1, r = 0,993 | aktueller Vorlauf-Zielwert |
 | 0x22FC | steigt stetig | Zähler der Bus-Statistik |
 | 0x4125 | 1/2 beim Laden/Speichern im FSV-Menü | FSV laden (1) / speichern (2) |
@@ -68,12 +68,43 @@ Median der Abweichung unter 0,1 %, der Zähler liegt durch Abrunden etwa 0,6 % u
 | 0x440E | Bitfeld Innengerät: Bit 0 = ein, Bit 1 = Verdichterbetrieb, Bits 8–11 = Betriebsart (4 = Heizen, 14 = Auto-Heizen) |
 | 0x800D | Lüfter: Normal bei laufendem, Stop bei stehendem Verdichter |
 | 0x22F7 | Auslastung des Busses in % |
+| 0x24FC | Telegramme, die das Gerät seit seiner letzten Meldung gesendet hat; **keine Spannung** |
+| 0x420C | Außentemperatur, wie die Inneneinheit sie verwendet, gleich 0x8204 |
+| 0x440F | Fehlercode in den unteren 16 Bit, darüber ein Zusatzwert (Bedeutung offen) |
+| 0x8229, 0x822E, 0x82FC | Stellung von Haupt-, EVI- und EVI-Magnetventil in Schritten, 0 bis 2000 |
+| 0x8247 | Abtauschritt, 255 = keine Abtauung |
+| 0x82A8, 0x82A9 | angeforderte Gesamtkapazität, 0 oder 120, immer gleich 0x8233; / 8,6 = 13,95 kW |
 | 0x821C, 0x82DE, 0x8283 | derselbe Fühler am Plattenwärmetauscher (0x8283: Rohwert / 10 = °C) |
 | 0x824C | zählt mit dem Verdichter und beginnt an jeder Abtauung neu (285 von 287 Neubeginnen), Einheit offen |
 | 0x8405 | Betriebsstunden des Verdichters |
 
 0x824C und 0x8405 liegen im EEPROM-Modul: Mit einem Ersatzmodul standen beide auf 0, nach dem Rücktausch wieder auf dem
 alten Stand. Für die Laufzeit der Anlage nach einem Modultausch deshalb nicht verwenden.
+
+**Messnachweise und berichtigte Zuordnungen (29.12.2026)**
+
+Ausgewertet wurden die Busaufzeichnung und die Verläufe vom 20.10. bis 29.12.2026.
+
+| Kennung | Messnachweis | Ergebnis |
+|---|---|---|
+| 0x24FC | 131 vollständig aufgezeichnete Abstände (rund 190 s, 306–985 Telegramme): Abweichung zur gezählten Zahl im Median 0, in 90 % höchstens 1, größte 14. Innengerät, das weit weniger sendet: 0–24 | bestätigt: Telegrammzähler. Der Sensorname mit „Spannung“ ist falsch |
+| 0x440F | E438 = 438, E202 = 202, E919 = 66455 (0x10397), E101 = 65637 (0x10065) | bestätigt: Code = Rohwert & 0xFFFF. Bits 16–23 waren 1 bei E919 und E101, sonst 0; **Bedeutung unbestätigt** |
+| 0x8234 | nur 25,0 / 30,0 / 33,0. 25,0 nur rund 50 s nach dem Einschalten; 33,0 nur bei rund 4–9 °C Außentemperatur, Umschaltung zwischen 9,0 und 9,1 °C (je 196 Wechsel). Verdampfungstemperatur 0x82A0 gleichzeitig 1–5 °C | widerlegt: keine Verdampfertemperatur. Gestufter Vorgabewert. Rohwerte 250 / 300 / 330; Rohwert / 10 = °C ist plausibel (ganze Gradstufen, passender Bereich), **Einheit, Skalierung und Bedeutung aber unbestätigt** |
+| 0x823F | 80.370 Empfänge, immer 200, während 0x8229 243 Werte von 0 bis 2000 annahm; auch in einer Aufzeichnung einer zweiten Anlage 200 | widerlegt: kein Ventilschritt. Vermutet: 200 + Nummer des führenden Außengeräts (passt zum Fremdnamen CONTROL_PRIME_UNIT), **an nur einem Außengerät nicht prüfbar** |
+| 0x8405 | Vergleich mit der Laufzeit aus 0x8238: 94 / 94,5, 90 / 90,7, 125 / 125,3 und 288 / 288,4 h | bestätigt: Betriebsstunden |
+| 0x420C | gleich 0x8204 in 1450 von 1452 Vergleichen, auch bei allen 7 negativen Werten | bestätigt |
+| 0x82A8, 0x82A9 | 0 oder 120, gleich 0x8233 | Umrechnung siehe unten. 0x8233 heißt in der YAML „Regelzustand Code“, ist aber dieselbe Kapazität als Rohwert |
+
+- **0x8405 und `total_increasing`:** geeignet. Der Zähler fiel nur dreimal: einmal um 1 h nach Aus- und Einschalten (Home Assistant
+  wertet das nicht als Neubeginn) und zweimal auf 0 beim Tausch des EEPROM-Moduls. Springt er nach dem Rücktausch wieder
+  hoch, zählt Home Assistant diesen Sprung als Zuwachs mit. Der Stand gehört zum EEPROM-Modul, nicht zum
+  Verdichter: Ein neues Modul beginnt bei 0, ein altes bringt seinen Stand mit. Wer das Modul tauscht oder eine bestehende
+  Langzeitstatistik behalten will, bleibt bei `state_class: measurement`, so wie diese YAML.
+- **Faktor 8,6 der Kapazitäten:** plausibel, aber noch nicht modellübergreifend bestätigt. Er passt zu einem Rohwert in
+  100 kcal/h (1 kW = 860 kcal/h) und wäre dann eine reine Einheitenumrechnung. Gegenprobe an dieser Anlage: 0x82E3 meldet die Leistung dieses Außengeräts
+  als 140 (14,0 kW); 140 × 0,86 = 120,4, abgerundet genau der gemeldete Rohwert 120. Mit 8,5 ergäbe sich 119. Messwerte
+  anderer Baugrößen liegen nicht vor.
+- **65535** ist bei Temperaturen zugleich der gültige Rohwert für −0,1 °C und darf dort nicht ausgefiltert werden.
 
 **Grenzkennlinien des Außengeräts** (Ta = Außentemperatur in °C, geprüft von 2 bis 14 °C, r = −1,000, Einheit offen)
 
