@@ -5,26 +5,33 @@
 # Zugangsdaten nur in secrets.yaml (nicht im Git). Firmware-Stand: docs/firmware.md.
 
 esphome:
-  min_version: 2026.10.0
+  min_version: 2026.12.0
   name: !secret name
   friendly_name: !secret name
   # FSV-Werte in HA nach Gruppen als eigene Geräte (Untergeräte), 06.11.2026
   devices:
     - id: fsv_1
       name: 'FSV 1xxx Bedienteil-Grenzen'
+      relation: via
     - id: fsv_2
       name: 'FSV 2xxx Heizkurve'
+      relation: via
     - id: fsv_3
       name: 'FSV 3xxx Warmwasser'
+      relation: via
     - id: fsv_4
       name: 'FSV 4xxx Heizung und Zusatzheizung'
+      relation: via
     - id: fsv_5
       name: 'FSV 5xxx Sonstiges und Smart Grid'
+      relation: via
     - id: fsv_6
       name: 'FSV 6xxx Außengerät-Steuerung'
+      relation: via
     # NASA-Rohwerte (Bedeutung unbestätigt/vermutet) gesammelt, 11.11.2026; Anzeigenamen nur in HA vergeben
     - id: nasa_roh
       name: 'NASA Rohwerte (Diagnose)'
+      relation: via
   on_boot:
     - priority: -100
       then:
@@ -32,12 +39,6 @@ esphome:
         # Sicherheitsnetz: WLAN spätestens nach 240 s, auch wenn die Startrunde hängen sollte
         - delay: 240s
         - wifi.enable:
-    - priority: 600
-      then:
-        # Fehlercode 0x8235: die Bibliothek setzt delta: 1 vor das eigene delta: 0, damit gehen Wechsel um
-        # genau 1 verloren (z. B. 438 -> 439, 0 -> 1). Ersetzen durch reines delta: 0 (nur echte Änderungen).
-        - lambda: |-
-            id(error_code).set_filters({new sensor::DeltaFilter(0.0f, 0.0f, std::numeric_limits<float>::infinity(), 0.0f)});
   includes:
     - energie_toepfe.h
 
@@ -114,6 +115,14 @@ logger:
                 id(syslog_forwarding_busy) = false;
 
 globals:
+  - id: zusatzheizung_start_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: heizstab_start_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
   - id: debug_stream_enabled
     type: bool
     restore_value: false
@@ -207,7 +216,7 @@ uart:
 
 
 external_components:
-  - source: github://Beormund/esphome-samsung-nasa@3f2bede8e0496d594656bde7a2857e942afe9d8d   # Beormund main (enthält #154–#158, #160)
+  - source: github://Beormund/esphome-samsung-nasa@ddf2e878ce18046c5e9fb97c335d832950c39e1a   # Beormund main (enthält #154–#160, #174, #176)
     components: [samsung_nasa]
 
 samsung_nasa:
@@ -227,7 +236,7 @@ samsung_nasa:
       id: samsung_wifikit
 
 # ACHTUNG: number/select/switch sind bei Beormund schreibfaehig. Nur Bestandssteuerungen
-# fuer den Nutzer freigegeben (dazu FSV 3026, 3032, 4013, 4052, 2093 und 2091 als deutsche Template-Auswahl); zusaetzliche FSV-Daten intern und als Lesekopien.
+# fuer den Nutzer freigegeben (dazu FSV 3026, 3032, 4013, 4024, 4052, 2093 und 2091 als deutsche Template-Auswahl); zusaetzliche FSV-Daten intern und als Lesekopien.
 
 number:
   - platform: samsung_nasa
@@ -497,9 +506,10 @@ number:
   - platform: samsung_nasa
     fsv: 4024
     nasa_device_id: samsung_indoor
-    name: 'FSV 4024 - Zusatzheizung Außentemperaturschwelle (intern)'
+    name: 'FSV 4024 - Zusatzheizung Außentemperaturschwelle'
     id: fsv_4024
-    internal: true
+    device_id: fsv_4
+    entity_category: config
   - platform: samsung_nasa
     fsv: 4025
     nasa_device_id: samsung_indoor
@@ -934,6 +944,64 @@ switch:
     internal: true
 
 sensor:
+  # Elektrische Heizer: Leistung aus Status x Nennleistung (FSV 3081 Backup-Heater, FSV 3083 Heizstab, je kW),
+  # daraus Energie und Dauer der letzten Einschaltung. Gemessen 25.11.2026: Backup-Heater ~5,8 kW (3 x 1,9 kW).
+  - platform: template
+    name: 'Backup-Heater Leistung'
+    id: zusatzheizung_leistung
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      if (!id(zusatzheizung_status).has_state() || !id(fsv_3081).has_state()) return {};
+      return id(zusatzheizung_status).state ? id(fsv_3081).state * 1000.0f : 0.0f;
+  - platform: template
+    name: 'Heizstab Leistung'
+    id: heizstab_leistung
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      if (!id(heizstab_status).has_state() || !id(fsv_3083).has_state()) return {};
+      return id(heizstab_status).state ? id(fsv_3083).state * 1000.0f : 0.0f;
+  - platform: integration
+    name: 'Backup-Heater Energie'
+    sensor: zusatzheizung_leistung
+    time_unit: h
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+    restore: true
+    filters:
+      - multiply: 0.001
+  - platform: integration
+    name: 'Heizstab Energie'
+    sensor: heizstab_leistung
+    time_unit: h
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+    restore: true
+    filters:
+      - multiply: 0.001
+  - platform: template
+    name: 'Backup-Heater letzte Laufzeit'
+    id: zusatzheizung_letzte_laufzeit
+    unit_of_measurement: min
+    accuracy_decimals: 1
+    update_interval: never
+  - platform: template
+    name: 'Heizstab letzte Laufzeit'
+    id: heizstab_letzte_laufzeit
+    unit_of_measurement: min
+    accuracy_decimals: 1
+    update_interval: never
   # Neu/unbekannt, Runde 2 (17.11.2026): in Abfragen veränderlich. Ohne Filter: jede Antwort wird veröffentlicht,
   # HA führt die Empfangszeit als last_reported (auch bei gleichem Wert). Rohwert unskaliert, Bedeutung unbestätigt.
   - platform: samsung_nasa
@@ -5315,10 +5383,27 @@ binary_sensor:
     message: 0x406c
     nasa_device_id: samsung_indoor
     name: 'Elektrische Zusatzheizung Status'
+    id: zusatzheizung_status
+    on_state:
+      then:
+        - lambda: |-
+            // Laufzeit je Einschaltung: Start merken, beim Ausschalten Dauer in Minuten melden
+            if (x) { id(zusatzheizung_start_ms) = millis(); return; }
+            if (id(zusatzheizung_start_ms) == 0) return;
+            id(zusatzheizung_letzte_laufzeit).publish_state((millis() - id(zusatzheizung_start_ms)) / 60000.0f);
+            id(zusatzheizung_start_ms) = 0;
   - platform: samsung_nasa
     message: 0x4087
     nasa_device_id: samsung_indoor
     name: 'Warmwasser Heizstab Status'
+    id: heizstab_status
+    on_state:
+      then:
+        - lambda: |-
+            if (x) { id(heizstab_start_ms) = millis(); return; }
+            if (id(heizstab_start_ms) == 0) return;
+            id(heizstab_letzte_laufzeit).publish_state((millis() - id(heizstab_start_ms)) / 60000.0f);
+            id(heizstab_start_ms) = 0;
   - platform: samsung_nasa
     message: 0x4089
     nasa_device_id: samsung_indoor

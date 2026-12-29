@@ -1,6 +1,6 @@
 # Entitäten der Wärmepumpe
 
-Stand: 11.11.2026 (328 Entitäten in Home Assistant). Alle entity_ids beginnen mit `wp_`; der Anzeigename in HA ist
+Stand: 11.11.2026 (328 Entitäten in Home Assistant), am 29.12.2026 um die Sensoren für Backup-Heater und Heizstab sowie FSV 4024 (Zahl) ergänzt. Die entity_ids beginnen mit `wp_`, außer bei den Ergänzungen vom 29.12.2026; der Anzeigename in HA ist
 „Wärmepumpe <Name>“ bzw. bei FSV „<FSV-Gruppe> <Name>“. Schreibbare Entitäten (Zahl, Auswahl, Schalter, Taste) wirken direkt auf die Anlage.
 
 Erzeugt aus `esphome/esphome-samsung-hvac-bus.yaml` (validierte Konfiguration) und den Entitäten in Home Assistant. Quelle „NASA 0x…“ = Kennung auf dem Samsung-Bus, „FSV“ = Feldeinstellung. Als `internal` markierte Sensoren (Werte, die diese Anlage nicht liefert, und interne Hilfswerte) fehlen hier, ebenso Auswertungen,
@@ -182,6 +182,7 @@ die ein Server außerhalb dieses Repositorys in HA einspeist (`wp_diagnose_*`, `
 | FSV 4022 - Zusatzheizung und Warmwasser Heizstab Priorität | `sensor.wp_fsv_4022` | Text | berechnet (Template) |  |
 | FSV 4023 - Zusatzheizung Kältekompensation | `binary_sensor.wp_fsv_4023` | Binärsensor | berechnet (Template) |  |
 | FSV 4024 - Zusatzheizung Außentemperaturschwelle | `sensor.wp_fsv_4024` | Sensor | berechnet (Template) | °C |
+| FSV 4024 - Zusatzheizung Außentemperaturschwelle | `number.fsv_4xxx_heizung_und_zusatzheizung_fsv_4024_zusatzheizung_aussentemperaturschwelle` | Zahl (schreibbar) | FSV 4024 | °C |
 | FSV 4025 - Zusatzheizung Abtauunterstützung Temperaturschwelle | `sensor.wp_fsv_4025` | Sensor | berechnet (Template) | °C |
 | FSV 4031 - Externe Wärmequelle Freigabe | `binary_sensor.wp_fsv_4031` | Binärsensor | berechnet (Template) |  |
 | FSV 4032 - Externe Wärmequelle Priorität | `binary_sensor.wp_fsv_4032` | Binärsensor | berechnet (Template) |  |
@@ -305,7 +306,7 @@ die ein Server außerhalb dieses Repositorys in HA einspeist (`wp_diagnose_*`, `
 | Warmwasser Solltemperatur (Anzeige) | `sensor.wp_warmwasser_solltemperatur_anzeige` | Sensor | berechnet (Template) | °C |
 | Warmwasser Temperatur | `sensor.wp_warmwasser_temperatur` | Sensor | NASA 0x4237 | °C |
 
-## Energie & Leistung (30)
+## Energie & Leistung (36)
 
 | Name | entity_id | Art | Quelle | Einheit |
 |---|---|---|---|---|
@@ -339,6 +340,12 @@ die ein Server außerhalb dieses Repositorys in HA einspeist (`wp_diagnose_*`, `
 | Wärme Pause und unbekannt | `sensor.wp_waerme_pause_und_unbekannt` | Sensor | berechnet (Template) | kWh |
 | Wärme Warmwasser | `sensor.wp_waerme_warmwasser` | Sensor | berechnet (Template) | kWh |
 | Wärmeleistung | `sensor.wp_waermeleistung` | Sensor | NASA 0x4426 | W |
+| Backup-Heater Energie | `sensor.warmepumpe_warmepumpe_backup_heater_energie` | Sensor | berechnet (Zähler) | kWh |
+| Backup-Heater letzte Laufzeit | `sensor.warmepumpe_warmepumpe_backup_heater_letzte_laufzeit` | Sensor | berechnet (Template) | min |
+| Backup-Heater Leistung | `sensor.warmepumpe_warmepumpe_backup_heater_leistung` | Sensor | berechnet (Status × FSV 3081) | W |
+| Heizstab Energie | `sensor.warmepumpe_warmepumpe_heizstab_energie` | Sensor | berechnet (Zähler) | kWh |
+| Heizstab letzte Laufzeit | `sensor.warmepumpe_warmepumpe_heizstab_letzte_laufzeit` | Sensor | berechnet (Template) | min |
+| Heizstab Leistung | `sensor.warmepumpe_warmepumpe_heizstab_leistung` | Sensor | berechnet (Status × FSV 3083) | W |
 
 ## Betrieb & Status (22)
 

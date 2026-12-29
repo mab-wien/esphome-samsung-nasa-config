@@ -28,6 +28,7 @@ AE140BXYDGG) am internen NASA-Bus (RS485) – Messwerte, FSV-Lesekopien und ausg
 | [`docs/entitaeten.md`](docs/entitaeten.md) | alle Entitäten mit Name, entity_id (`wp_*`), Quelle und Einheit |
 | [`docs/diagnose.md`](docs/diagnose.md) | Debug-Mitschnitt, Rohbytes, Syslog-Format, NASA-Katalog, Fehlerdaten des Außengeräts |
 | [`docs/firmware.md`](docs/firmware.md) | aktueller Firmware-Stand (ESPHome-Version, Komponente) |
+| [`CHANGELOG.md`](CHANGELOG.md) | Änderungen im Überblick |
 | [`docs/nasa/`](docs/nasa/) | Erkenntnisse zu NASA-Kennungen, Busadressen, Diagnose E438 |
 
 ## Hardware
@@ -37,10 +38,10 @@ AE140BXYDGG) am internen NASA-Bus (RS485) – Messwerte, FSV-Lesekopien und ausg
 
 ## Software
 
-- ESPHome 2026.10.2
+- ESPHome 2026.12.3
 - Komponente `samsung_nasa` von [Beormund/esphome-samsung-nasa](https://github.com/Beormund/esphome-samsung-nasa),
   in der YAML auf einen festen Commit gesetzt – Builds sind reproduzierbar. Eigene Erweiterungen sind als Pull Requests
-  dort eingeflossen (#123, #124, #130–#135, #138, #139, #141–#143, #145, #146, #150, #151, #154–#156, #158, #160).
+  dort eingeflossen (#123, #124, #130–#135, #138, #139, #141–#143, #145, #146, #150, #151, #154–#156, #158, #160, #176).
 - Aktueller Stand: [`docs/firmware.md`](docs/firmware.md)
 - Home Assistant über die ESPHome-API (verschlüsselt)
 
@@ -51,14 +52,15 @@ Maßgeblich ist dieses Repository. Kompiliert wird in einem ESPHome-Container (g
 [`docs/firmware.md`](docs/firmware.md) aktualisieren.
 
 ```bash
-docker run --rm -v "$PWD/esphome:/config" esphome/esphome:2026.10.2 compile esphome-samsung-hvac-bus.yaml
-docker run --rm --network host -v "$PWD/esphome:/config" esphome/esphome:2026.10.2 upload esphome-samsung-hvac-bus.yaml --device <IP>
+docker run --rm -v "$PWD/esphome:/config" esphome/esphome:2026.12.3 compile esphome-samsung-hvac-bus.yaml
+docker run --rm --network host -v "$PWD/esphome:/config" esphome/esphome:2026.12.3 upload esphome-samsung-hvac-bus.yaml --device <IP>
 ```
 
 ## Namensschema
 
 Deutsche Anzeigenamen ohne Geräte-Präfix; entity_ids einheitlich `wp_<name>`, FSV-Lesekopien `wp_fsv_NNNN`.
-FSV-Einstellungen selbst bleiben `internal` (nicht schreibbar aus HA); sichtbar sind nur ihre Lesekopien.
+FSV-Einstellungen selbst bleiben `internal` (nicht schreibbar aus HA); sichtbar sind nur ihre Lesekopien. Ausnahmen sind
+die unter [`docs/firmware.md`](docs/firmware.md) genannten schreibbaren FSV.
 
 ## Nicht enthalten
 
@@ -70,7 +72,8 @@ Komponente unterstützt es, siehe [README der Komponente](https://github.com/Beo
 - **Zone 2** (Sollwerte, Ein/Aus, Raum- und Vorlauftemperatur) – hier nur als interne Rohwerte, da nicht verbaut.
 - **Kühlbetrieb** und Klimageräte-Werte (z. B. Luftfeuchte) – nicht genutzt.
 - **Fremdthermostate** (Anforderungssignale Zone 1/2) – nur als Rohwerte.
-- **FSV schreiben** – FSV sind nur als Lesekopien sichtbar; Einstellungen erfolgen am Bedienteil.
+- **Übrige FSV schreiben** – bis auf die unter [`docs/firmware.md`](docs/firmware.md) genannten sind FSV nur als
+  Lesekopien sichtbar; Einstellungen erfolgen am Bedienteil.
 - **Fehlerhistorie löschen** (0x40D6) – bewusst nicht enthalten.
 
 ## Warnung
