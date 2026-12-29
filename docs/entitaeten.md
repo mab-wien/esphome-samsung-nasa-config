@@ -1,12 +1,12 @@
 # Entitäten der Wärmepumpe
 
-Stand: 11.11.2026 (328 Entitäten in Home Assistant), am 29.12.2026 um die Sensoren für Backup-Heater und Heizstab sowie FSV 4024 (Zahl) ergänzt. Die entity_ids beginnen mit `wp_`, außer bei den Ergänzungen vom 29.12.2026; der Anzeigename in HA ist
+Stand: 11.11.2026 (328 Entitäten in Home Assistant), am 29.12.2026 um die Sensoren für Backup-Heater und Heizstab sowie FSV 4024 (Zahl) und elf NASA-Diagnosesensoren ergänzt. Die entity_ids beginnen mit `wp_`, außer bei den Ergänzungen vom 29.12.2026; der Anzeigename in HA ist
 „Wärmepumpe <Name>“ bzw. bei FSV „<FSV-Gruppe> <Name>“. Schreibbare Entitäten (Zahl, Auswahl, Schalter, Taste) wirken direkt auf die Anlage.
 
 Erzeugt aus `esphome/esphome-samsung-hvac-bus.yaml` (validierte Konfiguration) und den Entitäten in Home Assistant. Quelle „NASA 0x…“ = Kennung auf dem Samsung-Bus, „FSV“ = Feldeinstellung. Als `internal` markierte Sensoren (Werte, die diese Anlage nicht liefert, und interne Hilfswerte) fehlen hier, ebenso Auswertungen,
 die ein Server außerhalb dieses Repositorys in HA einspeist (`wp_diagnose_*`, `wp_analyse_*`).
 
-## Diagnose & Bus (104)
+## Diagnose & Bus (115)
 
 | Name | entity_id | Art | Quelle | Einheit |
 |---|---|---|---|---|
@@ -98,6 +98,16 @@ die ein Server außerhalb dieses Repositorys in HA einspeist (`wp_diagnose_*`, `
 | NASA 0x8404 Rohwert exakt | `sensor.wp_nasa_8404_rohwert_exakt` | Text | NASA 0x8404 |  |
 | NASA 0x8408 | `sensor.wp_nasa_8408` | Sensor | NASA 0x8408 |  |
 | NASA 0x8608 | `sensor.wp_nasa_8608` | Text | NASA 0x8608 |  |
+| NASA 0x0025 WLAN-Modul | `sensor.nasa_rohwerte_diagnose_nasa_0x0025_wlan_modul` | Sensor | NASA 0x0025 |  |
+| NASA 0x828D | `sensor.nasa_rohwerte_diagnose_nasa_0x828d` | Sensor | NASA 0x828D |  |
+| NASA 0x828E | `sensor.nasa_rohwerte_diagnose_nasa_0x828e` | Sensor | NASA 0x828E |  |
+| NASA 0x828F | `sensor.nasa_rohwerte_diagnose_nasa_0x828f` | Sensor | NASA 0x828F |  |
+| NASA 0x8290 | `sensor.nasa_rohwerte_diagnose_nasa_0x8290` | Sensor | NASA 0x8290 |  |
+| NASA 0x8291 | `sensor.nasa_rohwerte_diagnose_nasa_0x8291` | Sensor | NASA 0x8291 |  |
+| NASA 0x8292 | `sensor.nasa_rohwerte_diagnose_nasa_0x8292` | Sensor | NASA 0x8292 |  |
+| NASA 0x860A Basisoptionen | `sensor.nasa_rohwerte_diagnose_nasa_0x860a_basisoptionen` | Text | NASA 0x860A |  |
+| NASA 0x860D OUTDOOR_MODELINFORMATION | `sensor.nasa_rohwerte_diagnose_nasa_0x860d_outdoor_modelinformation` | Text | NASA 0x860D |  |
+| NASA 0x860F Geräteausstattung | `sensor.nasa_rohwerte_diagnose_nasa_0x860f_gerateausstattung` | Text | NASA 0x860F |  |
 | NASA Rohbytes protokollieren | `switch.wp_nasa_rohbytes_protokollieren` | Schalter | berechnet (Template) |  |
 | Nennleistung Außengerät | `sensor.wp_nasa_82e3` | Sensor | NASA 0x82E3 | kW |
 | OCT1 Temperatur | `sensor.wp_oct1_temperatur` | Sensor | berechnet (Template) | °C |
@@ -110,6 +120,7 @@ die ein Server außerhalb dieses Repositorys in HA einspeist (`wp_diagnose_*`, `
 | Ventilstellung Code (3 = Warmwasser) | `sensor.wp_nasa_408a` | Sensor | NASA 0x408A |  |
 | Verdichter Betriebsstunden | `sensor.wp_nasa_8405` | Sensor | NASA 0x8405 |  |
 | Vorlauf Tw2 minus 2 K | `sensor.wp_nasa_4204` | Sensor | NASA 0x4204 | °C |
+| WLAN-Modul Busadresse | `sensor.warmepumpe_warmepumpe_wlan_modul_busadresse` | Text | mitgehört |  |
 | WLAN-Modul MAC-Adresse | `sensor.wp_wlan_modul_mac_adresse` | Text | NASA 0x061C |  |
 | Zustandsbits Außengerät | `sensor.wp_nasa_8404` | Sensor | NASA 0x8404 |  |
 | Zyklusdaten vor Fehler 0x860B abrufen | `button.wp_zyklusdaten_vor_fehler_0x860b_abrufen` | Taste | berechnet (Template) |  |

@@ -2,6 +2,7 @@
 # Bereinigt am 22.10.2026: deutsche Entitätsnamen ohne Präfix; HA-entity_ids einheitlich wp_*. FSV-Einstellungen bleiben internal; sichtbar sind nur Lesekopien.
 # Diagnose (Schalter „Debug & Syslog“) startet AUS, endet automatisch nach 20 min oder bei wenig freiem Speicher;
 # Syslog-Zeilen tragen Laufnummer q, am ESP verworfene (d) und gekürzte (k) Zeilen werden gezählt.
+# Kommentare „vermutet“ bei NASA-Rohwerten sind aus Messreihen abgeleitet und nicht gesichert, „bestätigt“ ist geprüft.
 # Zugangsdaten nur in secrets.yaml (nicht im Git). Firmware-Stand: docs/firmware.md.
 
 esphome:
@@ -35,6 +36,14 @@ esphome:
   on_boot:
     - priority: -100
       then:
+        # Busadresse des WLAN-Moduls mithören (Klasse 62, ohne die Übergangsadressen bei der Anmeldung), nur lesend
+        - lambda: |-
+            id(samsung_nasa_client).register_address_callback([](std::string adresse) {
+              id(samsung_nasa_controller).register_address(adresse);
+              if (adresse.rfind("62.00.", 0) != 0 || adresse == "62.00.00" || adresse == "62.00.ff") return;
+              if (!id(wifikit_adresse).has_state() || id(wifikit_adresse).state != adresse)
+                id(wifikit_adresse).publish_state(adresse);
+            });
         - script.execute: startrunde
         # Sicherheitsnetz: WLAN spätestens nach 240 s, auch wenn die Startrunde hängen sollte
         - delay: 240s
@@ -223,7 +232,8 @@ samsung_nasa:
   nasa_controller_id: samsung_nasa_controller
   debug_log_messages: false
   debug_log_undefined_messages: false
-  nasa_client: {}
+  nasa_client:
+    nasa_client_id: samsung_nasa_client
   # eigene Absenderadresse statt 80.ff.00: andere Geräte am Bus mit 80.ff.00 bekommen sonst unsere Antworten
   # und wir ihre (Lesen/Schreiben mit 80.ff.02 an Innen- und Außengerät geprüft 09.11.2026)
   source_address: 80.ff.02
@@ -232,7 +242,10 @@ samsung_nasa:
       id: samsung_indoor
     - address: 10.00.00
       id: samsung_outdoor
-    - address: 62.00.91          # WLAN-Modul MIM-H04EN (dezimal: 62.00.145)
+    # WLAN-Modul MIM-H04EN (dezimal: 62.00.142). Stromausschalten am 29.12.2026 änderte die Adresse nicht, gewechselt hat sie
+    # beim EEPROM-Tausch am 15./16.12.2026 (vorher 62.00.91).
+    # Bleibt die MAC-Adresse „unbekannt“, die Adresse aus dem Sensor „WLAN-Modul Busadresse“ hier eintragen.
+    - address: 62.00.8e
       id: samsung_wifikit
 
 # ACHTUNG: number/select/switch sind bei Beormund schreibfaehig. Nur Bestandssteuerungen
@@ -944,8 +957,23 @@ switch:
     internal: true
 
 sensor:
-  # Elektrische Heizer: Leistung aus Status x Nennleistung (FSV 3081 Backup-Heater, FSV 3083 Heizstab, je kW),
-  # daraus Energie und Dauer der letzten Einschaltung. Gemessen 25.11.2026: Backup-Heater ~5,8 kW (3 x 1,9 kW).
+  # Elektrische Heizer: Leistung aus Status x Nennleistung (FSV 3081/3082 Backup-Heater, FSV 3083 Heizstab, je kW),
+  # daraus Energie und Dauer der letzten Einschaltung. Berechnet, nicht gemessen (Backup-Heater real ~5,8 statt 6 kW).
+  # Die Heizer stecken bereits in 0x8413/0x8414 (siehe dort): ihre Energie nicht noch einmal dazuzählen.
+  # Status kommt etwa alle 162 s; nach 10 min ohne Telegramm gilt er als unbekannt, die Energie zählt dann nicht weiter.
+  # Stufe des Backup-Heaters (0 aus, 1, 2 laut Protokollbeschreibung). Stufe 2 = FSV 3081 + 3082 angenommen,
+  # an dieser einstufigen Anlage (FSV 3082 = 0) nicht prüfbar.
+  - platform: samsung_nasa
+    message: 0x406C
+    nasa_device_id: samsung_indoor
+    name: 'Elektrische Zusatzheizung Stufe (intern)'
+    id: zusatzheizung_stufe
+    internal: true
+    filters:
+      - timeout: 10min
+    on_value:
+      then:
+        - component.update: zusatzheizung_leistung
   - platform: template
     name: 'Backup-Heater Leistung'
     id: zusatzheizung_leistung
@@ -953,10 +981,15 @@ sensor:
     device_class: power
     state_class: measurement
     accuracy_decimals: 0
-    update_interval: 10s
+    update_interval: 60s  # dazu sofort bei jedem Statustelegramm
     lambda: |-
-      if (!id(zusatzheizung_status).has_state() || !id(fsv_3081).has_state()) return {};
-      return id(zusatzheizung_status).state ? id(fsv_3081).state * 1000.0f : 0.0f;
+      const float stufe = id(zusatzheizung_stufe).state;
+      if (!id(zusatzheizung_stufe).has_state() || std::isnan(stufe)) return NAN;
+      if (stufe < 1.0f) return 0.0f;
+      if (!id(fsv_3081).has_state()) return NAN;
+      if (stufe < 2.0f) return id(fsv_3081).state * 1000.0f;
+      if (!id(fsv_3082).has_state()) return NAN;
+      return (id(fsv_3081).state + id(fsv_3082).state) * 1000.0f;
   - platform: template
     name: 'Heizstab Leistung'
     id: heizstab_leistung
@@ -964,14 +997,17 @@ sensor:
     device_class: power
     state_class: measurement
     accuracy_decimals: 0
-    update_interval: 10s
+    update_interval: 60s  # dazu sofort bei jedem Statuswechsel
     lambda: |-
-      if (!id(heizstab_status).has_state() || !id(fsv_3083).has_state()) return {};
-      return id(heizstab_status).state ? id(fsv_3083).state * 1000.0f : 0.0f;
+      if (!id(heizstab_status).has_state()) return NAN;
+      if (!id(heizstab_status).state) return 0.0f;
+      if (!id(fsv_3083).has_state()) return NAN;
+      return id(fsv_3083).state * 1000.0f;
   - platform: integration
     name: 'Backup-Heater Energie'
     sensor: zusatzheizung_leistung
     time_unit: h
+    integration_method: left  # Leistung gilt ab dem Schaltzeitpunkt, Lücken zählen nicht
     unit_of_measurement: kWh
     device_class: energy
     state_class: total_increasing
@@ -983,6 +1019,7 @@ sensor:
     name: 'Heizstab Energie'
     sensor: heizstab_leistung
     time_unit: h
+    integration_method: left  # Leistung gilt ab dem Schaltzeitpunkt, Lücken zählen nicht
     unit_of_measurement: kWh
     device_class: energy
     state_class: total_increasing
@@ -1012,6 +1049,9 @@ sensor:
     id: wp_neu_824a
     entity_category: diagnostic
     force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
+  # 0x8289-0x828C: Grenzkennlinien über der Außentemperatur Ta (°C), an 10.000 Messwerten geprüft (r = -1,000), Einheit offen:
+  # 0x8289 Kühlen leise = 680 - 13 x Ta, 0x828A Heizen leise = 446 - 13 x Ta,
+  # 0x828B Kühlen normal = 560 - 9 x Ta, 0x828C Heizen normal = 422 - 11 x Ta. Namen bleiben wegen der Entity-IDs.
   - platform: samsung_nasa
     message: 0x8289
     nasa_device_id: samsung_outdoor
@@ -1044,6 +1084,80 @@ sensor:
     id: wp_neu_828c
     entity_category: diagnostic
     force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
+  # Feste Grenz- und Prozentwerte (60/50/85/100/65), je Kennung nicht zugeordnet; antworten nur auf gezielte Abfrage
+  - platform: samsung_nasa
+    message: 0x828D
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x828D'
+    device_id: nasa_roh
+    id: wp_nasa_828d
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    state_class: measurement
+    filters:
+      - delta: 0  # nur echte Änderungen senden
+  - platform: samsung_nasa
+    message: 0x828E
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x828E'
+    device_id: nasa_roh
+    id: wp_nasa_828e
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    state_class: measurement
+    filters:
+      - delta: 0  # nur echte Änderungen senden
+  - platform: samsung_nasa
+    message: 0x828F
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x828F'
+    device_id: nasa_roh
+    id: wp_nasa_828f
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    state_class: measurement
+    filters:
+      - delta: 0  # nur echte Änderungen senden
+  - platform: samsung_nasa
+    message: 0x8290
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8290'
+    device_id: nasa_roh
+    id: wp_nasa_8290
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    state_class: measurement
+    filters:
+      - delta: 0  # nur echte Änderungen senden
+  - platform: samsung_nasa
+    message: 0x8291
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8291'
+    device_id: nasa_roh
+    id: wp_nasa_8291
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    state_class: measurement
+    filters:
+      - delta: 0  # nur echte Änderungen senden
+  - platform: samsung_nasa
+    message: 0x8292  # veränderlicher Regelwert (65-89), bisher immer gleich der Verdichterlast 0x8239; Bedeutung offen
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8292'
+    device_id: nasa_roh
+    id: wp_nasa_8292
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    state_class: measurement
+    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
+  - platform: samsung_nasa
+    message: 0x0025  # Multi-Tenant-Adresse; 255 = nicht verwendet (melden hier auch Innen- und Außengerät)
+    nasa_device_id: samsung_wifikit
+    name: 'NASA 0x0025 WLAN-Modul'
+    device_id: nasa_roh
+    id: wp_nasa_0025_wifikit
+    entity_category: diagnostic
+    accuracy_decimals: 0
   - platform: samsung_nasa
     message: 0x8297
     nasa_device_id: samsung_outdoor
@@ -1143,7 +1257,7 @@ sensor:
     entity_category: diagnostic
     force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
   - platform: samsung_nasa
-    message: 0x8283
+    message: 0x8283  # bestätigt: gleicher Fühler wie 0x821C, Rohwert / 10 = °C
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x8283 (unbekannt)'
     device_id: nasa_roh
@@ -1597,7 +1711,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x0418
+    message: 0x0418  # bestätigt: zufällige Adresse bei der Anmeldung am Bus
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0418'
     device_id: nasa_roh
@@ -1699,7 +1813,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x22F7
+    message: 0x22F7  # bestätigt: Bus-Auslastung des Geräts in %
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x22F7'
     device_id: nasa_roh
@@ -1742,7 +1856,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x22FB
+    message: 0x22FB  # vermutet: Zähler A der Bus-Statistik
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x22FB'
     device_id: nasa_roh
@@ -1752,7 +1866,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x22FC
+    message: 0x22FC  # vermutet: Zähler B der Bus-Statistik
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x22FC'
     device_id: nasa_roh
@@ -1762,7 +1876,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x22FD
+    message: 0x22FD  # vermutet: Zähler C der Bus-Statistik
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x22FD'
     device_id: nasa_roh
@@ -1772,7 +1886,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x22FE
+    message: 0x22FE  # vermutet: Zähler D der Bus-Statistik
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x22FE'
     device_id: nasa_roh
@@ -1926,7 +2040,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x402A
+    message: 0x402A  # vermutet: Verdichter-Anforderung des Innengeräts (0/1)
     nasa_device_id: samsung_indoor
     name: 'NASA 0x402A'
     device_id: nasa_roh
@@ -2043,7 +2157,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x4059
+    message: 0x4059  # vermutet: Status rund um die Heizwasserpumpe (0/1)
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4059'
     device_id: nasa_roh
@@ -2210,7 +2324,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x408A
+    message: 0x408A  # bestätigt: 3 = Warmwasser, 2 = Heizen (Betriebsart Heizen), 0 = Heizen in Betriebsart Auto oder Ruhe
     nasa_device_id: samsung_indoor
     name: 'Ventilstellung Code (3 = Warmwasser)'
     device_id: nasa_roh
@@ -2307,7 +2421,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x4204
+    message: 0x4204  # bestätigt: Vorlauf Tw2 - 2,0 K, interne Regelgröße des Innengeräts, kein eigener Fühler
     nasa_device_id: samsung_indoor
     name: 'Vorlauf Tw2 minus 2 K'
     device_id: nasa_roh
@@ -2436,7 +2550,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x4301
+    message: 0x4301  # vermutet: Warmwasser-Statusbits
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4301'
     device_id: nasa_roh
@@ -2446,7 +2560,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x4401
+    message: 0x4401  # bestätigt: geschätzte Leistungsaufnahme Innengerät in W (Pumpe, Regelung, eingeschaltete Heizer), keine Messung
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4401'
     device_id: nasa_roh
@@ -2467,7 +2581,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x440E
+    message: 0x440E  # bestätigt: Bitfeld; Bit 0 = Innengerät ein, Bit 1 = Verdichterbetrieb, Bits 8-11 = Betriebsart (4 = Heizen, 14 = Auto-Heizen)
     nasa_device_id: samsung_indoor
     name: 'NASA 0x440E'
     device_id: nasa_roh
@@ -2505,7 +2619,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x8032
+    message: 0x8032  # vermutet: Betriebsstatus-Code A
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8032'
     device_id: nasa_roh
@@ -2514,7 +2628,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x8033
+    message: 0x8033  # vermutet: Betriebsstatus-Code B
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8033'
     device_id: nasa_roh
@@ -2533,7 +2647,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x803F
+    message: 0x803F  # vermutet: Fehlerstatus, nur im Fehlerzustand ungleich 0
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x803F'
     device_id: nasa_roh
@@ -2576,7 +2690,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x805E
+    message: 0x805E  # vermutet: Anforderung aktiv (0/1)
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x805E'
     device_id: nasa_roh
@@ -2642,7 +2756,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x8078
+    message: 0x8078  # vermutet: ändert sich mit dem Dreiwegeventil
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8078'
     device_id: nasa_roh
@@ -2710,7 +2824,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x807F
+    message: 0x807F  # vermutet: Betriebsstatus-Code C (80 im Betrieb, 255 im Stillstand)
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x807F'
     device_id: nasa_roh
@@ -2901,7 +3015,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x8224
+    message: 0x8224  # vermutet: interne Größe nahe DSH1 (0x827A)
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8224'
     device_id: nasa_roh
@@ -2913,7 +3027,7 @@ sensor:
       - throttle_average: 60s  # Dauersender (~850/h), Doppel von 0x827A DSH1 x10
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x8225
+    message: 0x8225  # bestätigt: Sollwert der Kondensationstemperatur im Heizen, Rohwert / 10 = °C
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8225'
     device_id: nasa_roh
@@ -2944,7 +3058,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x823C
+    message: 0x823C  # vermutet: Betriebsstatus Verdichter
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x823C'
     device_id: nasa_roh
@@ -2954,7 +3068,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x8243
+    message: 0x8243  # vermutet: Sperrwert bei Fehler (0/200)
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8243'
     device_id: nasa_roh
@@ -3005,7 +3119,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x8249
+    message: 0x8249  # vermutet: Betriebsschritt Außengerät
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8249'
     device_id: nasa_roh
@@ -3025,7 +3139,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x824C
+    message: 0x824C  # bestätigt: zählt mit dem Verdichter, Neubeginn an jeder Abtauung, Stand liegt im EEPROM-Modul; Einheit offen
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x824C'
     device_id: nasa_roh
@@ -3188,7 +3302,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x82B2
+    message: 0x82B2  # vermutet: interne Größe nahe DSH1 (0x827A)
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x82B2'
     device_id: nasa_roh
@@ -3287,7 +3401,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x82DE
+    message: 0x82DE  # bestätigt: gleicher Fühler wie 0x821C
     nasa_device_id: samsung_outdoor
     name: 'Doppelrohr-Wärmetauscher Temperatur Kopie'
     device_id: nasa_roh
@@ -3323,7 +3437,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x82F6
+    message: 0x82F6  # vermutet: folgt dem EVI-Ventil
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x82F6'
     device_id: nasa_roh
@@ -3358,7 +3472,7 @@ sensor:
       then:
         - lambda: 'if (id(ha_time).now().is_valid()) id(nasa_8404_empfang) = id(ha_time).now().timestamp;'
   - platform: samsung_nasa
-    message: 0x8405
+    message: 0x8405  # bestätigt: Betriebsstunden des Verdichters, Stand liegt im EEPROM-Modul (nach Modultausch andere Zählung)
     nasa_device_id: samsung_outdoor
     name: 'Verdichter Betriebsstunden'
     device_id: nasa_roh
@@ -3368,7 +3482,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x8408
+    message: 0x8408  # vermutet: Betriebswert, folgt Verdichter/Anforderung
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8408'
     device_id: nasa_roh
@@ -3604,6 +3718,8 @@ sensor:
         - script.execute: betriebsart_pruefen
         - lambda: 'energie_toepfe::zaehlerstand(0, x, millis());'
         - script.execute: toepfe_senden
+  # Berechnet, nicht gemessen: Volumenstrom (l/min) x (Tw2 - Tw1) x 4,18 x 0,995 / 60 in kW, bei negativer Spreizung (Abtauung) 0,
+  # dazu die Nennleistung eingeschalteter Heizer. 0x4427 zählt diesen Wert auf und liegt durch Abrunden etwa 0,6 % darunter.
   - platform: samsung_nasa
     message: 0x4426
     nasa_device_id: samsung_indoor
@@ -3658,6 +3774,8 @@ sensor:
     accuracy_decimals: 1
     filters:
       - delta: 0  # nur echte Änderungen senden
+  # Systemgrenze: 0x8413 = 0x8411 (Außengerät) + 0x4401 (Schätzung Innengerät: Pumpe, Regelung, eingeschaltete Heizer).
+  # 0x8414 zählt 0x8413 auf. Geprüft 25.12.2026 mit laufendem Heizstab: 4387 = 1355 + 3032 W.
   - platform: samsung_nasa
     message: 0x8413
     nasa_device_id: samsung_outdoor
@@ -3707,6 +3825,70 @@ sensor:
     id: fan_speed_rpm
     filters:
       - delta: 0  # nur echte Änderungen senden
+  # Nur für Modelle mit zweitem Lüfter bzw. zweitem Invertermodul, an dieser Anlage nicht vorhanden und nicht geprüft.
+  # Skalierung vom jeweils ersten Modul übernommen (0x823D, 0x8217, 0x823B, 0x8254, 0x8278), bei Bedarf einkommentieren.
+  #   - platform: samsung_nasa
+  #     message: 0x823E
+  #     nasa_device_id: samsung_outdoor
+  #     name: 'Lüfter 2 Drehzahl'
+  #     device_id: nasa_roh
+  #     entity_category: diagnostic
+  #     unit_of_measurement: rpm
+  #     accuracy_decimals: 0
+  #     state_class: measurement
+  #     filters:
+  #       - delta: 0
+  #   - platform: samsung_nasa
+  #     message: 0x8277
+  #     nasa_device_id: samsung_outdoor
+  #     name: 'Wechselrichter 2 Strom CT2'
+  #     device_id: nasa_roh
+  #     entity_category: diagnostic
+  #     unit_of_measurement: A
+  #     device_class: current
+  #     accuracy_decimals: 1
+  #     state_class: measurement
+  #     filters:
+  #       - multiply: 0.1
+  #       - delta: 0
+  #   - platform: samsung_nasa
+  #     message: 0x82B3
+  #     nasa_device_id: samsung_outdoor
+  #     name: 'Wechselrichter 2 Gleichspannungszwischenkreis'
+  #     device_id: nasa_roh
+  #     entity_category: diagnostic
+  #     unit_of_measurement: V
+  #     device_class: voltage
+  #     accuracy_decimals: 0
+  #     state_class: measurement
+  #     filters:
+  #       - delta: 0
+  #   - platform: samsung_nasa
+  #     message: 0x8255
+  #     nasa_device_id: samsung_outdoor
+  #     name: 'Wechselrichter 2 Leistungsmodul IPM2 Temperatur'
+  #     device_id: nasa_roh
+  #     entity_category: diagnostic
+  #     unit_of_measurement: °C
+  #     device_class: temperature
+  #     accuracy_decimals: 1
+  #     state_class: measurement
+  #     filters:
+  #       - multiply: 0.1
+  #       - delta: 0
+  #   - platform: samsung_nasa
+  #     message: 0x8279
+  #     nasa_device_id: samsung_outdoor
+  #     name: 'OCT2 Temperatur'
+  #     device_id: nasa_roh
+  #     entity_category: diagnostic
+  #     unit_of_measurement: °C
+  #     device_class: temperature
+  #     accuracy_decimals: 1
+  #     state_class: measurement
+  #     filters:
+  #       - multiply: 0.1
+  #       - delta: 0
   - platform: samsung_nasa
     message: 0x82e0
     nasa_device_id: samsung_outdoor
@@ -3861,7 +4043,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
-    message: 0x821c
+    message: 0x821c  # bestätigt: Kältemittel am Plattenwärmetauscher, im Heizen flüssig am Verflüssigeraustritt
     nasa_device_id: samsung_outdoor
     name: 'Doppelrohr Wärmetauscher Temperatur'
     id: doubletube
@@ -3888,6 +4070,8 @@ sensor:
     id: ipm1
     filters:
       - delta: 0  # nur echte Änderungen senden
+  # Kein Fühler, sondern berechnete Überhitzung (K). Bezug je nach Hauptsoftware des Außengeräts:
+  # 220706 = Heißgas - Hochdruck-Sättigung, 260310 = TOP1 - Hochdruck-Sättigung (~8 K höher). Stände nicht vergleichen.
   - platform: samsung_nasa
     message: 0x827a
     nasa_device_id: samsung_outdoor
@@ -5384,26 +5568,31 @@ binary_sensor:
     nasa_device_id: samsung_indoor
     name: 'Elektrische Zusatzheizung Status'
     id: zusatzheizung_status
-    on_state:
+    filters:
+      - timeout: 10min  # ohne Telegramm unbekannt statt veraltet
+    on_state_change:
       then:
         - lambda: |-
-            // Laufzeit je Einschaltung: Start merken, beim Ausschalten Dauer in Minuten melden
-            if (x) { id(zusatzheizung_start_ms) = millis(); return; }
-            if (id(zusatzheizung_start_ms) == 0) return;
-            id(zusatzheizung_letzte_laufzeit).publish_state((millis() - id(zusatzheizung_start_ms)) / 60000.0f);
-            id(zusatzheizung_start_ms) = 0;
+            // Laufzeit nur melden, wenn Ein- und Ausschalten gesehen wurden (nicht nach Neustart oder Empfangslücke)
+            if (x.has_value() && !*x && id(zusatzheizung_start_ms) != 0)
+              id(zusatzheizung_letzte_laufzeit).publish_state((millis() - id(zusatzheizung_start_ms)) / 60000.0f);
+            const bool start = x.has_value() && *x && x_previous.has_value() && !*x_previous;
+            id(zusatzheizung_start_ms) = start ? millis() : 0;
   - platform: samsung_nasa
     message: 0x4087
     nasa_device_id: samsung_indoor
     name: 'Warmwasser Heizstab Status'
     id: heizstab_status
-    on_state:
+    filters:
+      - timeout: 10min  # ohne Telegramm unbekannt statt veraltet
+    on_state_change:
       then:
+        - component.update: heizstab_leistung
         - lambda: |-
-            if (x) { id(heizstab_start_ms) = millis(); return; }
-            if (id(heizstab_start_ms) == 0) return;
-            id(heizstab_letzte_laufzeit).publish_state((millis() - id(heizstab_start_ms)) / 60000.0f);
-            id(heizstab_start_ms) = 0;
+            if (x.has_value() && !*x && id(heizstab_start_ms) != 0)
+              id(heizstab_letzte_laufzeit).publish_state((millis() - id(heizstab_start_ms)) / 60000.0f);
+            const bool start = x.has_value() && *x && x_previous.has_value() && !*x_previous;
+            id(heizstab_start_ms) = start ? millis() : 0;
   - platform: samsung_nasa
     message: 0x4089
     nasa_device_id: samsung_indoor
@@ -5619,6 +5808,11 @@ text_sensor:
     nasa_device_id: samsung_wifikit
     name: WLAN-Modul MAC-Adresse
     entity_category: diagnostic
+  - platform: template
+    name: 'WLAN-Modul Busadresse'
+    id: wifikit_adresse
+    entity_category: diagnostic
+    update_interval: never
   # Struktur-Kennungen aus dem Startmitschnitt 23.10.2026 ; werden beim Start des ESP abgefragt
   - platform: samsung_nasa
     message: 0x061A
@@ -5737,7 +5931,7 @@ text_sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
   - platform: samsung_nasa
-    message: 0x8608
+    message: 0x8608  # vermutet: Fehlerdaten, enthalten den Fehlercode
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8608'
     device_id: nasa_roh
@@ -5750,11 +5944,22 @@ text_sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
   - platform: samsung_nasa
-    message: 0x860D
+    message: 0x860D  # Modellinformation, EHS-Gerätetyp 1; Byte 5 wechselte mit der Hauptsoftware (0x33 -> 0xFE)
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x860D OUTDOOR_MODELINFORMATION'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x860A  # Basisoptionen des Außengeräts, 35 Byte als Hex; Bedeutung der einzelnen Bytes nicht zugeordnet
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x860A Basisoptionen'
+    device_id: nasa_roh
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x860F  # Geräteausstattung, 40 Byte als Hex; hier: Vierwegeventil ja, EVI-EEV ja, zweites Haupt-EEV nein
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x860F Geräteausstattung'
+    device_id: nasa_roh
     entity_category: diagnostic
   # Lesende Anzeigen; keine select-Plattform und damit keine Schreibsteuerung.
   # FSV 5042/5043: Optionstexte aus der Fork-Bibliothek (22.10.2026: 5042 = All, 5043 = High).
@@ -5784,7 +5989,7 @@ text_sensor:
     device_id: nasa_roh
     entity_category: diagnostic
   - platform: samsung_nasa
-    message: 0x800D
+    message: 0x800D  # bestätigt: Lüfter, Normal bei laufendem und Stop bei stehendem Verdichter
     nasa_device_id: samsung_outdoor
     name: 'Lüfter Betriebszustand Außengerät'
     device_id: nasa_roh
@@ -6072,6 +6277,10 @@ interval:
       - samsung_nasa.request_read:
           addressed: true
           id: [evi_sol1_raw, evi_sol2_raw]
+      - delay: 3s
+      - samsung_nasa.request_read:
+          addressed: true
+          id: [wp_nasa_828d, wp_nasa_828e, wp_nasa_828f, wp_nasa_8290, wp_nasa_8291, wp_nasa_8292]
   # Heißgas-Sollwerte 0x8223/0x422B: gezielte Abfrage am 30.10.2026 getestet, Außen- und Innengerät antworten
   # mit 65535 (= bei diesem Modell nicht vorhanden). Daher keine regelmäßige Abfrage.
   # Empfangszeitpunkte 0x803F/0x8404 einmal pro Minute veröffentlichen, nur wenn neu
@@ -6514,10 +6723,26 @@ script:
           payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
       - delay: 1500ms
       - samsung_nasa.send_structure:
+          nasa_device_id: samsung_outdoor
+          message: 0x860A
+          data_type: read
+          payload: [0x00]
+      - delay: 1500ms
+      - samsung_nasa.send_structure:
+          nasa_device_id: samsung_outdoor
+          message: 0x860F
+          data_type: read
+          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+      - delay: 1500ms
+      - samsung_nasa.send_structure:
           nasa_device_id: samsung_wifikit
           message: 0x061C
           data_type: read
           payload: [0x00]
+      - delay: 1500ms
+      - samsung_nasa.request_read:
+          addressed: true
+          id: [wp_nasa_0025_wifikit]
       - delay: 1500ms
       - samsung_nasa.send_structure:
           nasa_device_id: samsung_indoor

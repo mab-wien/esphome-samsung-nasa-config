@@ -70,7 +70,7 @@ Rohbyte-Mitschnitt: vorher „Debug & Syslog“ und „NASA Rohbytes“ einschal
 | `button.wp_zyklusdaten_vor_fehler_0x860b_abrufen` | 0x860B Betriebsart 1 an 10.00.00 | 30 Datensätze (1/min) vor dem letzten Fehler, je 13 Pakete |
 | `button.wp_fehlercodes_aussengeraet_0x860b_abrufen` | 0x860B Betriebsart 3 | Fehlercode-Historie, 200 Einträge ohne Zeiten |
 | `button.wp_fehlerhistorie_0x461e_lesen` | 0x461E an 20.00.00 | Fehlerhistorie Innengerät (bisher immer leer); wird zusätzlich bei jeder Änderung des Fehlercodes automatisch gelesen |
-| `button.wp_geraetedaten_lesen` | Strukturen 0x0600–0x0608, 0x061F (innen), 0x061A/0x0605/0x0607/0x8601 (außen), 0x061C (WLAN-Modul) | Modell, Seriennummern, Standort, Micom-Versionen, MAC; ebenso in der Startrunde |
+| `button.wp_geraetedaten_lesen` | Strukturen 0x0600–0x0608, 0x061F (innen), 0x061A/0x0605/0x0607/0x8601/0x860A/0x860F (außen), 0x061C und 0x0025 (WLAN-Modul) | Modell, Ausstattung, Seriennummern, Standort, Micom-Versionen, MAC; ebenso in der Startrunde |
 | `button.wp_fsv_info_lesen` | 0x4612 an 20.00.00 | FSV, die die Anlage nur über die FSV-Info liefert (z. B. 1061–1064, 4054, 6022, 6031); ebenso stündlich |
 
 Verwendet werden nur die Betriebsarten 1 und 3 (die Speicher 2, 4 und 6 waren bei uns leer, Tasten dafür entfernt); es werden nur lesende Abfragen gesendet.
