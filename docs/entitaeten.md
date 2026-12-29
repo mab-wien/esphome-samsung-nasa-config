@@ -126,121 +126,121 @@ die ein Server außerhalb dieses Repositorys in HA einspeist (`wp_diagnose_*`, `
 | Zyklusdaten vor Fehler 0x860B abrufen | `button.wp_zyklusdaten_vor_fehler_0x860b_abrufen` | Taste | berechnet (Template) |  |
 | Ölausgleich Schritt | `sensor.wp_nasa_8245` | Sensor | NASA 0x8245 |  |
 
-## FSV-Einstellungen (Lesekopien) (112)
+## FSV-Einstellungen (nur lesend) (112)
 
 | Name | entity_id | Art | Quelle | Einheit |
 |---|---|---|---|---|
-| FSV 1011 - Kühlbetrieb maximale Vorlauftemperatur | `sensor.wp_fsv_1011` | Sensor | berechnet (Template) | °C |
-| FSV 1012 - Kühlbetrieb minimale Vorlauftemperatur | `sensor.wp_fsv_1012` | Sensor | berechnet (Template) | °C |
-| FSV 1021 - Kühlbetrieb maximale Raumtemperatur | `sensor.wp_fsv_1021` | Sensor | berechnet (Template) | °C |
-| FSV 1022 - Kühlbetrieb minimale Raumtemperatur | `sensor.wp_fsv_1022` | Sensor | berechnet (Template) | °C |
-| FSV 1031 - Heizbetrieb maximale Vorlauftemperatur | `sensor.wp_fsv_1031` | Sensor | berechnet (Template) | °C |
-| FSV 1032 - Heizbetrieb minimale Vorlauftemperatur | `sensor.wp_fsv_1032` | Sensor | berechnet (Template) | °C |
-| FSV 1041 - Heizbetrieb maximale Raumtemperatur | `sensor.wp_fsv_1041` | Sensor | berechnet (Template) | °C |
-| FSV 1042 - Heizbetrieb minimale Raumtemperatur | `sensor.wp_fsv_1042` | Sensor | berechnet (Template) | °C |
-| FSV 1051 - Warmwasserspeicher maximale Temperatur | `sensor.wp_fsv_1051` | Sensor | berechnet (Template) | °C |
-| FSV 1052 - Warmwasserspeicher minimale Temperatur | `sensor.wp_fsv_1052` | Sensor | berechnet (Template) | °C |
-| FSV 1061 - Vorlauf-Hysterese Heizen | `sensor.wp_fsv_1061` | Sensor | berechnet (Template) | K |
-| FSV 1062 - Vorlauf-Hysterese Kühlen | `sensor.wp_fsv_1062` | Sensor | berechnet (Template) | K |
-| FSV 1063 - Raum-Hysterese Heizen | `sensor.wp_fsv_1063` | Sensor | berechnet (Template) | K |
-| FSV 1064 - Raum-Hysterese Kühlen | `sensor.wp_fsv_1064` | Sensor | berechnet (Template) | K |
-| FSV 2011 - Heizkurve Außentemperatur bei Kälte | `sensor.wp_fsv_2011` | Sensor | berechnet (Template) | °C |
-| FSV 2012 - Heizkurve Außentemperatur bei Wärme | `sensor.wp_fsv_2012` | Sensor | berechnet (Template) | °C |
-| FSV 2021 - Heizkurve WL1 Vorlauf bei Kälte | `sensor.wp_fsv_2021` | Sensor | berechnet (Template) | °C |
-| FSV 2022 - Heizkurve WL1 Vorlauf bei Wärme | `sensor.wp_fsv_2022` | Sensor | berechnet (Template) | °C |
-| FSV 2031 - Heizkurve WL2 Vorlauf bei Kälte | `sensor.wp_fsv_2031` | Sensor | berechnet (Template) | °C |
-| FSV 2032 - Heizkurve WL2 Vorlauf bei Wärme | `sensor.wp_fsv_2032` | Sensor | berechnet (Template) | °C |
-| FSV 2041 - Heizkurve WL1 oder WL2 Auswahl | `sensor.wp_fsv_2041` | Text | berechnet (Template) |  |
-| FSV 2051 - Kühlkurve Außentemperatur untere Grenze | `sensor.wp_fsv_2051` | Sensor | berechnet (Template) | °C |
-| FSV 2052 - Kühlkurve Außentemperatur obere Grenze | `sensor.wp_fsv_2052` | Sensor | berechnet (Template) | °C |
-| FSV 2061 - Kühlkurve WL1 maximale Vorlauftemperatur | `sensor.wp_fsv_2061` | Sensor | berechnet (Template) | °C |
-| FSV 2062 - Kühlkurve WL1 minimale Vorlauftemperatur | `sensor.wp_fsv_2062` | Sensor | berechnet (Template) | °C |
-| FSV 2071 - Kühlkurve WL2 maximale Vorlauftemperatur | `sensor.wp_fsv_2071` | Sensor | berechnet (Template) | °C |
-| FSV 2072 - Kühlkurve WL2 minimale Vorlauftemperatur | `sensor.wp_fsv_2072` | Sensor | berechnet (Template) | °C |
-| FSV 2081 - Kühlkurve WL1 oder WL2 Auswahl | `sensor.wp_fsv_2081` | Text | berechnet (Template) |  |
-| FSV 2091 - Externer Raumthermostat Zone 1 | `sensor.wp_fsv_2091` | Text | berechnet (Template) |  |
-| FSV 2092 - Externer Raumthermostat Zone 2 | `sensor.wp_fsv_2092` | Text | berechnet (Template) |  |
-| FSV 2093 - Raumtemperaturregelung Betriebsart | `sensor.wp_fsv_2093` | Text | berechnet (Template) |  |
-| FSV 3011 - Warmwasserbereitung aktivierte Betriebsart | `sensor.wp_fsv_3011` | Text | berechnet (Template) |  |
-| FSV 3021 - Warmwasser maximale Wärmepumpentemperatur | `sensor.wp_fsv_3021` | Sensor | berechnet (Template) | °C |
-| FSV 3022 - Warmwasser Ausschalthysterese | `sensor.wp_fsv_3022` | Sensor | berechnet (Template) | °C |
-| FSV 3023 - Warmwasser Einschalthysterese | `sensor.wp_fsv_3023` | Sensor | berechnet (Template) | °C |
-| FSV 3024 - Raumheizung Mindestlaufzeit | `sensor.wp_fsv_3024` | Sensor | berechnet (Template) | min |
-| FSV 3025 - Warmwasser Wärmepumpe maximale Laufzeit | `sensor.wp_fsv_3025` | Sensor | berechnet (Template) | min |
-| FSV 3026 - Raumheizung maximale Laufzeit zwischen Warmwasser | `sensor.wp_fsv_3026` | Sensor | berechnet (Template) | h |
-| FSV 3031 - Warmwasser Heizstab Freigabe | `binary_sensor.wp_fsv_3031` | Binärsensor | berechnet (Template) |  |
-| FSV 3032 - Warmwasser Heizstab Einschaltverzögerung | `sensor.wp_fsv_3032` | Sensor | berechnet (Template) | min |
-| FSV 3033 - Warmwasser Heizstab Temperaturüberschwingung | `sensor.wp_fsv_3033` | Sensor | berechnet (Template) | °C |
+| FSV 1011 - Kühlbetrieb maximale Vorlauftemperatur | `sensor.wp_fsv_1011` | Sensor | FSV 1011 | °C |
+| FSV 1012 - Kühlbetrieb minimale Vorlauftemperatur | `sensor.wp_fsv_1012` | Sensor | FSV 1012 | °C |
+| FSV 1021 - Kühlbetrieb maximale Raumtemperatur | `sensor.wp_fsv_1021` | Sensor | FSV 1021 | °C |
+| FSV 1022 - Kühlbetrieb minimale Raumtemperatur | `sensor.wp_fsv_1022` | Sensor | FSV 1022 | °C |
+| FSV 1031 - Heizbetrieb maximale Vorlauftemperatur | `sensor.wp_fsv_1031` | Sensor | FSV 1031 | °C |
+| FSV 1032 - Heizbetrieb minimale Vorlauftemperatur | `sensor.wp_fsv_1032` | Sensor | FSV 1032 | °C |
+| FSV 1041 - Heizbetrieb maximale Raumtemperatur | `sensor.wp_fsv_1041` | Sensor | FSV 1041 | °C |
+| FSV 1042 - Heizbetrieb minimale Raumtemperatur | `sensor.wp_fsv_1042` | Sensor | FSV 1042 | °C |
+| FSV 1051 - Warmwasserspeicher maximale Temperatur | `sensor.wp_fsv_1051` | Sensor | FSV 1051 | °C |
+| FSV 1052 - Warmwasserspeicher minimale Temperatur | `sensor.wp_fsv_1052` | Sensor | FSV 1052 | °C |
+| FSV 1061 - Vorlauf-Hysterese Heizen | `sensor.wp_fsv_1061` | Sensor | FSV 1061 | K |
+| FSV 1062 - Vorlauf-Hysterese Kühlen | `sensor.wp_fsv_1062` | Sensor | FSV 1062 | K |
+| FSV 1063 - Raum-Hysterese Heizen | `sensor.wp_fsv_1063` | Sensor | FSV 1063 | K |
+| FSV 1064 - Raum-Hysterese Kühlen | `sensor.wp_fsv_1064` | Sensor | FSV 1064 | K |
+| FSV 2011 - Heizkurve Außentemperatur bei Kälte | `sensor.wp_fsv_2011` | Sensor | FSV 2011 | °C |
+| FSV 2012 - Heizkurve Außentemperatur bei Wärme | `sensor.wp_fsv_2012` | Sensor | FSV 2012 | °C |
+| FSV 2021 - Heizkurve WL1 Vorlauf bei Kälte | `sensor.wp_fsv_2021` | Sensor | FSV 2021 | °C |
+| FSV 2022 - Heizkurve WL1 Vorlauf bei Wärme | `sensor.wp_fsv_2022` | Sensor | FSV 2022 | °C |
+| FSV 2031 - Heizkurve WL2 Vorlauf bei Kälte | `sensor.wp_fsv_2031` | Sensor | FSV 2031 | °C |
+| FSV 2032 - Heizkurve WL2 Vorlauf bei Wärme | `sensor.wp_fsv_2032` | Sensor | FSV 2032 | °C |
+| FSV 2041 - Heizkurve WL1 oder WL2 Auswahl | `sensor.wp_fsv_2041` | Text | FSV 2041 |  |
+| FSV 2051 - Kühlkurve Außentemperatur untere Grenze | `sensor.wp_fsv_2051` | Sensor | FSV 2051 | °C |
+| FSV 2052 - Kühlkurve Außentemperatur obere Grenze | `sensor.wp_fsv_2052` | Sensor | FSV 2052 | °C |
+| FSV 2061 - Kühlkurve WL1 maximale Vorlauftemperatur | `sensor.wp_fsv_2061` | Sensor | FSV 2061 | °C |
+| FSV 2062 - Kühlkurve WL1 minimale Vorlauftemperatur | `sensor.wp_fsv_2062` | Sensor | FSV 2062 | °C |
+| FSV 2071 - Kühlkurve WL2 maximale Vorlauftemperatur | `sensor.wp_fsv_2071` | Sensor | FSV 2071 | °C |
+| FSV 2072 - Kühlkurve WL2 minimale Vorlauftemperatur | `sensor.wp_fsv_2072` | Sensor | FSV 2072 | °C |
+| FSV 2081 - Kühlkurve WL1 oder WL2 Auswahl | `sensor.wp_fsv_2081` | Text | FSV 2081 |  |
+| FSV 2091 - Externer Raumthermostat Zone 1 | `sensor.wp_fsv_2091` | Text | FSV 2091 |  |
+| FSV 2092 - Externer Raumthermostat Zone 2 | `sensor.wp_fsv_2092` | Text | FSV 2092 |  |
+| FSV 2093 - Raumtemperaturregelung Betriebsart | `sensor.wp_fsv_2093` | Text | FSV 2093 |  |
+| FSV 3011 - Warmwasserbereitung aktivierte Betriebsart | `sensor.wp_fsv_3011` | Text | FSV 3011 |  |
+| FSV 3021 - Warmwasser maximale Wärmepumpentemperatur | `sensor.wp_fsv_3021` | Sensor | FSV 3021 | °C |
+| FSV 3022 - Warmwasser Ausschalthysterese | `sensor.wp_fsv_3022` | Sensor | FSV 3022 | °C |
+| FSV 3023 - Warmwasser Einschalthysterese | `sensor.wp_fsv_3023` | Sensor | FSV 3023 | °C |
+| FSV 3024 - Raumheizung Mindestlaufzeit | `sensor.wp_fsv_3024` | Sensor | FSV 3024 | min |
+| FSV 3025 - Warmwasser Wärmepumpe maximale Laufzeit | `sensor.wp_fsv_3025` | Sensor | FSV 3025 | min |
+| FSV 3026 - Raumheizung maximale Laufzeit zwischen Warmwasser | `sensor.wp_fsv_3026` | Sensor | FSV 3026 | h |
+| FSV 3031 - Warmwasser Heizstab Freigabe | `binary_sensor.wp_fsv_3031` | Binärsensor | FSV 3031 |  |
+| FSV 3032 - Warmwasser Heizstab Einschaltverzögerung | `sensor.wp_fsv_3032` | Sensor | FSV 3032 | min |
+| FSV 3033 - Warmwasser Heizstab Temperaturüberschwingung | `sensor.wp_fsv_3033` | Sensor | FSV 3033 | °C |
 | FSV 3034 Rohwert (0x4268) | `sensor.wp_fsv_3034_rohwert` | Sensor | NASA 0x4268 |  |
-| FSV 3041 - Warmwasser thermische Desinfektion aktiv | `binary_sensor.wp_fsv_3041` | Binärsensor | berechnet (Template) |  |
-| FSV 3042 - Warmwasser thermische Desinfektion Wochentag | `sensor.wp_fsv_3042` | Text | berechnet (Template) |  |
-| FSV 3043 - Warmwasser thermische Desinfektion Startstunde | `sensor.wp_fsv_3043` | Sensor | berechnet (Template) | h |
-| FSV 3044 - Warmwasser thermische Desinfektion Zieltemperatur | `sensor.wp_fsv_3044` | Sensor | berechnet (Template) | °C |
-| FSV 3045 - Warmwasser thermische Desinfektion Dauer | `sensor.wp_fsv_3045` | Sensor | berechnet (Template) | min |
-| FSV 3046 - Warmwasser thermische Desinfektion Zeitlimit | `sensor.wp_fsv_3046` | Sensor | berechnet (Template) | h |
-| FSV 3051 - Warmwasser Timer-Aus aktiviert | `binary_sensor.wp_fsv_3051` | Binärsensor | berechnet (Template) |  |
-| FSV 3052 - Warmwasser Timer-Aus Zeitdauer | `sensor.wp_fsv_3052` | Sensor | berechnet (Template) | min |
-| FSV 3061 - Solarthermie oder Warmwasserthermostat aktiviert | `sensor.wp_fsv_3061` | Text | berechnet (Template) |  |
-| FSV 3071 - Dreiwegeventil Ausrichtung | `sensor.wp_fsv_3071` | Text | berechnet (Template) |  |
-| FSV 3081 - Zusatzheizung Stufe 1 Nennleistung | `sensor.wp_fsv_3081` | Sensor | berechnet (Template) | kW |
-| FSV 3082 - Zusatzheizung Stufe 2 Nennleistung | `sensor.wp_fsv_3082` | Sensor | berechnet (Template) | kW |
-| FSV 3083 - Warmwasser Heizstab Nennleistung | `sensor.wp_fsv_3083` | Sensor | berechnet (Template) | kW |
-| FSV 4011 - Vorrang Raumheizung oder Warmwasser | `sensor.wp_fsv_4011` | Text | berechnet (Template) |  |
-| FSV 4012 - Außentemperatur für Vorrangregelung | `sensor.wp_fsv_4012` | Sensor | berechnet (Template) | °C |
-| FSV 4013 - Heizung Abschalttemperatur außen | `sensor.wp_fsv_4013` | Sensor | berechnet (Template) | °C |
+| FSV 3041 - Warmwasser thermische Desinfektion aktiv | `binary_sensor.wp_fsv_3041` | Binärsensor | FSV 3041 |  |
+| FSV 3042 - Warmwasser thermische Desinfektion Wochentag | `sensor.wp_fsv_3042` | Text | FSV 3042 |  |
+| FSV 3043 - Warmwasser thermische Desinfektion Startstunde | `sensor.wp_fsv_3043` | Sensor | FSV 3043 | h |
+| FSV 3044 - Warmwasser thermische Desinfektion Zieltemperatur | `sensor.wp_fsv_3044` | Sensor | FSV 3044 | °C |
+| FSV 3045 - Warmwasser thermische Desinfektion Dauer | `sensor.wp_fsv_3045` | Sensor | FSV 3045 | min |
+| FSV 3046 - Warmwasser thermische Desinfektion Zeitlimit | `sensor.wp_fsv_3046` | Sensor | FSV 3046 | h |
+| FSV 3051 - Warmwasser Timer-Aus aktiviert | `binary_sensor.wp_fsv_3051` | Binärsensor | FSV 3051 |  |
+| FSV 3052 - Warmwasser Timer-Aus Zeitdauer | `sensor.wp_fsv_3052` | Sensor | FSV 3052 | min |
+| FSV 3061 - Solarthermie oder Warmwasserthermostat aktiviert | `sensor.wp_fsv_3061` | Text | FSV 3061 |  |
+| FSV 3071 - Dreiwegeventil Ausrichtung | `sensor.wp_fsv_3071` | Text | FSV 3071 |  |
+| FSV 3081 - Zusatzheizung Stufe 1 Nennleistung | `sensor.wp_fsv_3081` | Sensor | FSV 3081 | kW |
+| FSV 3082 - Zusatzheizung Stufe 2 Nennleistung | `sensor.wp_fsv_3082` | Sensor | FSV 3082 | kW |
+| FSV 3083 - Warmwasser Heizstab Nennleistung | `sensor.wp_fsv_3083` | Sensor | FSV 3083 | kW |
+| FSV 4011 - Vorrang Raumheizung oder Warmwasser | `sensor.wp_fsv_4011` | Text | FSV 4011 |  |
+| FSV 4012 - Außentemperatur für Vorrangregelung | `sensor.wp_fsv_4012` | Sensor | FSV 4012 | °C |
+| FSV 4013 - Heizung Abschalttemperatur außen | `sensor.wp_fsv_4013` | Sensor | FSV 4013 | °C |
 | FSV 4014 Rohwert (0x426F) | `sensor.wp_fsv_4014_rohwert` | Sensor | NASA 0x426F |  |
-| FSV 4021 - Elektrische Zusatzheizung Betriebsart | `sensor.wp_fsv_4021` | Text | berechnet (Template) |  |
-| FSV 4022 - Zusatzheizung und Warmwasser Heizstab Priorität | `sensor.wp_fsv_4022` | Text | berechnet (Template) |  |
-| FSV 4023 - Zusatzheizung Kältekompensation | `binary_sensor.wp_fsv_4023` | Binärsensor | berechnet (Template) |  |
-| FSV 4024 - Zusatzheizung Außentemperaturschwelle | `sensor.wp_fsv_4024` | Sensor | berechnet (Template) | °C |
+| FSV 4021 - Elektrische Zusatzheizung Betriebsart | `sensor.wp_fsv_4021` | Text | FSV 4021 |  |
+| FSV 4022 - Zusatzheizung und Warmwasser Heizstab Priorität | `sensor.wp_fsv_4022` | Text | FSV 4022 |  |
+| FSV 4023 - Zusatzheizung Kältekompensation | `binary_sensor.wp_fsv_4023` | Binärsensor | FSV 4023 |  |
+| FSV 4024 - Zusatzheizung Außentemperaturschwelle | `sensor.wp_fsv_4024` | Sensor | FSV 4024 | °C |
 | FSV 4024 - Zusatzheizung Außentemperaturschwelle | `number.fsv_4xxx_heizung_und_zusatzheizung_fsv_4024_zusatzheizung_aussentemperaturschwelle` | Zahl (schreibbar) | FSV 4024 | °C |
-| FSV 4025 - Zusatzheizung Abtauunterstützung Temperaturschwelle | `sensor.wp_fsv_4025` | Sensor | berechnet (Template) | °C |
-| FSV 4031 - Externe Wärmequelle Freigabe | `binary_sensor.wp_fsv_4031` | Binärsensor | berechnet (Template) |  |
-| FSV 4032 - Externe Wärmequelle Priorität | `binary_sensor.wp_fsv_4032` | Binärsensor | berechnet (Template) |  |
-| FSV 4033 - Externe Wärmequelle Außentemperaturschwelle | `sensor.wp_fsv_4033` | Sensor | berechnet (Template) | °C |
-| FSV 4041 - Mischventil Installation und Betriebsart | `sensor.wp_fsv_4041` | Text | berechnet (Template) |  |
-| FSV 4042 - Mischventil Heizen Sollspreizung | `sensor.wp_fsv_4042` | Sensor | berechnet (Template) | °C |
-| FSV 4043 - Mischventil Kühlen Sollspreizung | `sensor.wp_fsv_4043` | Sensor | berechnet (Template) | °C |
-| FSV 4044 - Mischventil Regelfaktor | `sensor.wp_fsv_4044` | Sensor | berechnet (Template) |  |
-| FSV 4045 - Mischventil Regelintervall | `sensor.wp_fsv_4045` | Sensor | berechnet (Template) | min |
-| FSV 4046 - Mischventil Stellzeit | `sensor.wp_fsv_4046` | Sensor | berechnet (Template) | s |
-| FSV 4051 - Inverterpumpe PWM Regelmodus | `sensor.wp_fsv_4051` | Text | berechnet (Template) |  |
-| FSV 4052 - Inverterpumpe Sollspreizung | `sensor.wp_fsv_4052` | Sensor | berechnet (Template) | °C |
-| FSV 4053 - Inverterpumpe Regelfaktor | `sensor.wp_fsv_4053` | Sensor | berechnet (Template) |  |
-| FSV 4054 - Inverterpumpe Mindestansteuerung (Code) | `sensor.wp_fsv_4054` | Sensor | berechnet (Template) |  |
-| FSV 4061 - Zonenregelung aktiviert | `binary_sensor.wp_fsv_4061` | Binärsensor | berechnet (Template) |  |
-| FSV 4062 - Zonenpumpe 1 bei Thermo-off (Code) | `sensor.wp_fsv_4062` | Sensor | berechnet (Template) |  |
-| FSV 4063 - Zonenpumpe 2 bei Thermo-off (Code) | `sensor.wp_fsv_4063` | Sensor | berechnet (Template) |  |
-| FSV 5011 - Smart Grid Kühlung Vorlauftemperatur | `sensor.wp_fsv_5011` | Sensor | berechnet (Template) | °C |
-| FSV 5012 - Smart Grid Kuehlung Raumtemperatur | `sensor.wp_fsv_5012` | Sensor | berechnet (Template) | °C |
-| FSV 5013 - Smart Grid Heizung Vorlauftemperatur | `sensor.wp_fsv_5013` | Sensor | berechnet (Template) | °C |
-| FSV 5014 - Smart Grid Heizung Raumtemperatur | `sensor.wp_fsv_5014` | Sensor | berechnet (Template) | °C |
-| FSV 5015 - Smart Grid Kühlkurve WL1 Temperatur | `sensor.wp_fsv_5015` | Sensor | berechnet (Template) | °C |
-| FSV 5016 - Smart Grid Kühlkurve WL2 Temperatur | `sensor.wp_fsv_5016` | Sensor | berechnet (Template) | °C |
-| FSV 5017 - Smart Grid Heizkurve WL1 Temperatur | `sensor.wp_fsv_5017` | Sensor | berechnet (Template) | °C |
-| FSV 5018 - Smart Grid Heizkurve WL2 Temperatur | `sensor.wp_fsv_5018` | Sensor | berechnet (Template) | °C |
-| FSV 5019 - Smart Grid Warmwasser Speichertemperatur | `sensor.wp_fsv_5019` | Sensor | berechnet (Template) | °C |
-| FSV 5021 - Warmwasser Sparbetrieb Temperaturabsenkung | `sensor.wp_fsv_5021` | Sensor | berechnet (Template) | °C |
-| FSV 5022 - Warmwasser Sparbetrieb aktiviert | `binary_sensor.wp_fsv_5022` | Binärsensor | berechnet (Template) |  |
-| FSV 5023 - Warmwasser Sparbetrieb Thermo-Ein Temperatur | `sensor.wp_fsv_5023` | Sensor | berechnet (Template) | °C |
+| FSV 4025 - Zusatzheizung Abtauunterstützung Temperaturschwelle | `sensor.wp_fsv_4025` | Sensor | FSV 4025 | °C |
+| FSV 4031 - Externe Wärmequelle Freigabe | `binary_sensor.wp_fsv_4031` | Binärsensor | FSV 4031 |  |
+| FSV 4032 - Externe Wärmequelle Priorität | `binary_sensor.wp_fsv_4032` | Binärsensor | FSV 4032 |  |
+| FSV 4033 - Externe Wärmequelle Außentemperaturschwelle | `sensor.wp_fsv_4033` | Sensor | FSV 4033 | °C |
+| FSV 4041 - Mischventil Installation und Betriebsart | `sensor.wp_fsv_4041` | Text | FSV 4041 |  |
+| FSV 4042 - Mischventil Heizen Sollspreizung | `sensor.wp_fsv_4042` | Sensor | FSV 4042 | °C |
+| FSV 4043 - Mischventil Kühlen Sollspreizung | `sensor.wp_fsv_4043` | Sensor | FSV 4043 | °C |
+| FSV 4044 - Mischventil Regelfaktor | `sensor.wp_fsv_4044` | Sensor | FSV 4044 |  |
+| FSV 4045 - Mischventil Regelintervall | `sensor.wp_fsv_4045` | Sensor | FSV 4045 | min |
+| FSV 4046 - Mischventil Stellzeit | `sensor.wp_fsv_4046` | Sensor | FSV 4046 | s |
+| FSV 4051 - Inverterpumpe PWM Regelmodus | `sensor.wp_fsv_4051` | Text | FSV 4051 |  |
+| FSV 4052 - Inverterpumpe Sollspreizung | `sensor.wp_fsv_4052` | Sensor | FSV 4052 | °C |
+| FSV 4053 - Inverterpumpe Regelfaktor | `sensor.wp_fsv_4053` | Sensor | FSV 4053 |  |
+| FSV 4054 - Inverterpumpe Mindestansteuerung (Code) | `sensor.wp_fsv_4054` | Sensor | FSV 4054 |  |
+| FSV 4061 - Zonenregelung aktiviert | `binary_sensor.wp_fsv_4061` | Binärsensor | FSV 4061 |  |
+| FSV 4062 - Zonenpumpe 1 bei Thermo-off (Code) | `sensor.wp_fsv_4062` | Sensor | FSV 4062 |  |
+| FSV 4063 - Zonenpumpe 2 bei Thermo-off (Code) | `sensor.wp_fsv_4063` | Sensor | FSV 4063 |  |
+| FSV 5011 - Smart Grid Kühlung Vorlauftemperatur | `sensor.wp_fsv_5011` | Sensor | FSV 5011 | °C |
+| FSV 5012 - Smart Grid Kuehlung Raumtemperatur | `sensor.wp_fsv_5012` | Sensor | FSV 5012 | °C |
+| FSV 5013 - Smart Grid Heizung Vorlauftemperatur | `sensor.wp_fsv_5013` | Sensor | FSV 5013 | °C |
+| FSV 5014 - Smart Grid Heizung Raumtemperatur | `sensor.wp_fsv_5014` | Sensor | FSV 5014 | °C |
+| FSV 5015 - Smart Grid Kühlkurve WL1 Temperatur | `sensor.wp_fsv_5015` | Sensor | FSV 5015 | °C |
+| FSV 5016 - Smart Grid Kühlkurve WL2 Temperatur | `sensor.wp_fsv_5016` | Sensor | FSV 5016 | °C |
+| FSV 5017 - Smart Grid Heizkurve WL1 Temperatur | `sensor.wp_fsv_5017` | Sensor | FSV 5017 | °C |
+| FSV 5018 - Smart Grid Heizkurve WL2 Temperatur | `sensor.wp_fsv_5018` | Sensor | FSV 5018 | °C |
+| FSV 5019 - Smart Grid Warmwasser Speichertemperatur | `sensor.wp_fsv_5019` | Sensor | FSV 5019 | °C |
+| FSV 5021 - Warmwasser Sparbetrieb Temperaturabsenkung | `sensor.wp_fsv_5021` | Sensor | FSV 5021 | °C |
+| FSV 5022 - Warmwasser Sparbetrieb aktiviert | `binary_sensor.wp_fsv_5022` | Binärsensor | FSV 5022 |  |
+| FSV 5023 - Warmwasser Sparbetrieb Thermo-Ein Temperatur | `sensor.wp_fsv_5023` | Sensor | FSV 5023 | °C |
 | FSV 5031 Rohwert (0x427D) | `sensor.wp_fsv_5031_rohwert` | Sensor | NASA 0x427D |  |
 | FSV 5032 Rohwert (0x427E) | `sensor.wp_fsv_5032_rohwert` | Sensor | NASA 0x427E |  |
-| FSV 5033 - TDM Vorrang Klimagerät oder Warmwasser (nur TDM) | `sensor.wp_fsv_5033` | Sensor | berechnet (Template) |  |
-| FSV 5041 - Netzbetreiber Fernsteuerung aktiviert | `binary_sensor.wp_fsv_5041` | Binärsensor | berechnet (Template) |  |
-| FSV 5042 - Waermequelle bei Betriebsbegrenzung | `sensor.wp_fsv_5042` | Text | berechnet (Template) |  |
-| FSV 5043 - Kontaktlogik Benefit kWh | `sensor.wp_fsv_5043` | Text | berechnet (Template) |  |
-| FSV 5051 - Verdichter Frequenzbegrenzungsfunktion aktiviert | `binary_sensor.wp_fsv_5051` | Binärsensor | berechnet (Template) |  |
+| FSV 5033 - TDM Vorrang Klimagerät oder Warmwasser (nur TDM) | `sensor.wp_fsv_5033` | Sensor | FSV 5033 |  |
+| FSV 5041 - Netzbetreiber Fernsteuerung aktiviert | `binary_sensor.wp_fsv_5041` | Binärsensor | FSV 5041 |  |
+| FSV 5042 - Waermequelle bei Betriebsbegrenzung | `sensor.wp_fsv_5042` | Text | FSV 5042 |  |
+| FSV 5043 - Kontaktlogik Benefit kWh | `sensor.wp_fsv_5043` | Text | FSV 5043 |  |
+| FSV 5051 - Verdichter Frequenzbegrenzungsfunktion aktiviert | `binary_sensor.wp_fsv_5051` | Binärsensor | FSV 5051 |  |
 | FSV 5061 Rohwert (0x40B4) | `sensor.wp_fsv_5061_rohwert` | Sensor | NASA 0x40B4 |  |
 | FSV 5071 Rohwert (0x4280) | `sensor.wp_fsv_5071_rohwert` | Sensor | NASA 0x4280 |  |
-| FSV 5081 - Photovoltaiksteuerung aktiviert | `binary_sensor.wp_fsv_5081` | Binärsensor | berechnet (Template) |  |
-| FSV 5082 - Photovoltaik Kühlung Temperaturversatz | `sensor.wp_fsv_5082` | Sensor | berechnet (Template) | °C |
-| FSV 5083 - Photovoltaik Heizung Temperaturversatz | `sensor.wp_fsv_5083` | Sensor | berechnet (Template) | °C |
-| FSV 5091 - Smart Grid Regelung aktiviert | `binary_sensor.wp_fsv_5091` | Binärsensor | berechnet (Template) |  |
-| FSV 5092 - Smart Grid Heizung Temperaturänderung | `sensor.wp_fsv_5092` | Sensor | berechnet (Template) | °C |
-| FSV 5093 - Smart Grid Warmwasser Temperaturänderung | `sensor.wp_fsv_5093` | Sensor | berechnet (Template) | °C |
-| FSV 5094 - Smart Grid Warmwasser Betriebsart | `binary_sensor.wp_fsv_5094` | Binärsensor | berechnet (Template) |  |
-| FSV 6022 - Mindestlaufzeit nach Thermo-on | `sensor.wp_fsv_6022` | Sensor | berechnet (Template) | min |
-| FSV 6031 - Heizen optionales Thermo-Ein-Aus | `sensor.wp_fsv_6031` | Sensor | berechnet (Template) |  |
+| FSV 5081 - Photovoltaiksteuerung aktiviert | `binary_sensor.wp_fsv_5081` | Binärsensor | FSV 5081 |  |
+| FSV 5082 - Photovoltaik Kühlung Temperaturversatz | `sensor.wp_fsv_5082` | Sensor | FSV 5082 | °C |
+| FSV 5083 - Photovoltaik Heizung Temperaturversatz | `sensor.wp_fsv_5083` | Sensor | FSV 5083 | °C |
+| FSV 5091 - Smart Grid Regelung aktiviert | `binary_sensor.wp_fsv_5091` | Binärsensor | FSV 5091 |  |
+| FSV 5092 - Smart Grid Heizung Temperaturänderung | `sensor.wp_fsv_5092` | Sensor | FSV 5092 | °C |
+| FSV 5093 - Smart Grid Warmwasser Temperaturänderung | `sensor.wp_fsv_5093` | Sensor | FSV 5093 | °C |
+| FSV 5094 - Smart Grid Warmwasser Betriebsart | `binary_sensor.wp_fsv_5094` | Binärsensor | FSV 5094 |  |
+| FSV 6022 - Mindestlaufzeit nach Thermo-on | `sensor.wp_fsv_6022` | Sensor | FSV 6022 | min |
+| FSV 6031 - Heizen optionales Thermo-Ein-Aus | `sensor.wp_fsv_6031` | Sensor | FSV 6031 |  |
 | FSV Laden und Speichern Status | `sensor.wp_nasa_4125` | Sensor | NASA 0x4125 |  |
 | FSV über FSV-Info lesen (0x4612) | `button.wp_fsv_info_lesen` | Taste | berechnet (Template) |  |
 

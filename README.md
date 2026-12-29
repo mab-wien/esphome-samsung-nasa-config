@@ -1,7 +1,7 @@
 # Samsung EHS – ESPHome & Home Assistant
 
 ESPHome-Konfiguration für eine Samsung-EHS-Wärmepumpe (ClimateHub Mono, Inneneinheit AE260RNWMGG, Außeneinheit
-AE140BXYDGG) am internen NASA-Bus (RS485) – Messwerte, FSV-Lesekopien und ausgewählte Steuerungen in Home Assistant.
+AE140BXYDGG) am internen NASA-Bus (RS485) – Messwerte, FSV-Anzeigen und ausgewählte Steuerungen in Home Assistant.
 
 > ⚠️ **Sicherheitshinweis**
 >
@@ -58,8 +58,8 @@ docker run --rm --network host -v "$PWD/esphome:/config" esphome/esphome:2026.12
 
 ## Namensschema
 
-Deutsche Anzeigenamen ohne Geräte-Präfix; entity_ids einheitlich `wp_<name>`, FSV-Lesekopien `wp_fsv_NNNN`.
-FSV-Einstellungen selbst bleiben `internal` (nicht schreibbar aus HA); sichtbar sind nur ihre Lesekopien. Ausnahmen sind
+Deutsche Anzeigenamen ohne Geräte-Präfix; entity_ids einheitlich `wp_<name>`, FSV-Anzeigen `wp_fsv_NNNN`.
+FSV sind reine Anzeigen (`sensor`, `text_sensor` oder `binary_sensor` mit `fsv:`, nicht schreibbar aus HA). Ausnahmen sind
 die unter [`docs/firmware.md`](docs/firmware.md) genannten schreibbaren FSV.
 
 ## Nicht enthalten
@@ -72,8 +72,8 @@ Komponente unterstützt es, siehe [README der Komponente](https://github.com/Beo
 - **Zone 2** (Sollwerte, Ein/Aus, Raum- und Vorlauftemperatur) – hier nur als interne Rohwerte, da nicht verbaut.
 - **Kühlbetrieb** und Klimageräte-Werte (z. B. Luftfeuchte) – nicht genutzt.
 - **Fremdthermostate** (Anforderungssignale Zone 1/2) – nur als Rohwerte.
-- **Übrige FSV schreiben** – bis auf die unter [`docs/firmware.md`](docs/firmware.md) genannten sind FSV nur als
-  Lesekopien sichtbar; Einstellungen erfolgen am Bedienteil.
+- **Übrige FSV schreiben** – bis auf die unter [`docs/firmware.md`](docs/firmware.md) genannten sind FSV nur
+  lesbar; Einstellungen erfolgen am Bedienteil.
 - **Fehlerhistorie löschen** (0x40D6) – bewusst nicht enthalten.
 
 ## Warnung

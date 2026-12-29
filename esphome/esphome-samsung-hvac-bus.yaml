@@ -1,5 +1,5 @@
 # Samsung EHS (ClimateHub Mono) – NASA-Bus über ESPHome, Komponente: Beormund/esphome-samsung-nasa.
-# Bereinigt am 22.10.2026: deutsche Entitätsnamen ohne Präfix; HA-entity_ids einheitlich wp_*. FSV-Einstellungen bleiben internal; sichtbar sind nur Lesekopien.
+# Bereinigt am 22.10.2026: deutsche Entitätsnamen ohne Präfix; HA-entity_ids einheitlich wp_*. FSV werden mit fsv: nur lesend als sensor/text_sensor/binary_sensor angezeigt.
 # Diagnose (Schalter „Debug & Syslog“) startet AUS, endet automatisch nach 20 min oder bei wenig freiem Speicher;
 # Syslog-Zeilen tragen Laufnummer q, am ESP verworfene (d) und gekürzte (k) Zeilen werden gezählt.
 # Kommentare „vermutet“ bei NASA-Rohwerten sind aus Messreihen abgeleitet und nicht gesichert, „bestätigt“ ist geprüft.
@@ -225,7 +225,7 @@ uart:
 
 
 external_components:
-  - source: github://Beormund/esphome-samsung-nasa@0bca5f038ef8698fbb6c596c310b9b94d0a0d6a6   # Beormund test (enthält #154–#160, #174, #176, #178)
+  - source: github://mab-wien/esphome-samsung-nasa@cf65355cdd9762ca61beec7f970adeb23660a126   # Beormund test + #180 (structure_reads) + fsv:-Sensoren + globales delta, bis Beormund sie übernommen hat
     components: [samsung_nasa]
 
 samsung_nasa:
@@ -237,6 +237,8 @@ samsung_nasa:
   # eigene Absenderadresse statt 80.ff.00: andere Geräte am Bus mit 80.ff.00 bekommen sonst unsere Antworten
   # und wir ihre (Lesen/Schreiben mit 80.ff.02 an Innen- und Außengerät geprüft 09.11.2026)
   source_address: 80.ff.02
+  structure_reads: true
+  delta: 0  # alle NASA-Sensoren senden nur Änderungen; Ausnahme je Sensor mit delta: null
   devices:
     - address: 20.00.00
       id: samsung_indoor
@@ -248,7 +250,7 @@ samsung_nasa:
       id: samsung_wifikit
 
 # ACHTUNG: number/select/switch sind bei Beormund schreibfaehig. Nur Bestandssteuerungen
-# fuer den Nutzer freigegeben (dazu FSV 3026, 3032, 4013, 4024, 4052, 2093 und 2091 als deutsche Template-Auswahl); zusaetzliche FSV-Daten intern und als Lesekopien.
+# fuer den Nutzer freigegeben (dazu FSV 3026, 3032, 4013, 4024, 4052, 2093 und 2091 als deutsche Template-Auswahl); alle FSV-Anzeigen sind nur lesende Sensoren mit fsv:.
 
 number:
   - platform: samsung_nasa
@@ -271,169 +273,7 @@ number:
     nasa_device_id: samsung_indoor
     name: 'Heizkurvenversatz'
     id: water_law_target
-  # FSV-Basiswerte: absichtlich nur lokal, nicht als beschreibbare HA-Entitaet.
-  - platform: samsung_nasa
-    fsv: 1011
-    nasa_device_id: samsung_indoor
-    name: 'FSV 1011 - Kühlbetrieb maximale Vorlauftemperatur (intern)'
-    id: fsv_1011
-    internal: true
-  - platform: samsung_nasa
-    fsv: 1012
-    nasa_device_id: samsung_indoor
-    name: 'FSV 1012 - Kühlbetrieb minimale Vorlauftemperatur (intern)'
-    id: fsv_1012
-    internal: true
-  - platform: samsung_nasa
-    fsv: 1021
-    nasa_device_id: samsung_indoor
-    name: 'FSV 1021 - Kühlbetrieb maximale Raumtemperatur (intern)'
-    id: fsv_1021
-    internal: true
-  - platform: samsung_nasa
-    fsv: 1022
-    nasa_device_id: samsung_indoor
-    name: 'FSV 1022 - Kühlbetrieb minimale Raumtemperatur (intern)'
-    id: fsv_1022
-    internal: true
-  - platform: samsung_nasa
-    fsv: 1031
-    nasa_device_id: samsung_indoor
-    name: 'FSV 1031 - Heizbetrieb maximale Vorlauftemperatur (intern)'
-    id: fsv_1031
-    internal: true
-  - platform: samsung_nasa
-    fsv: 1032
-    nasa_device_id: samsung_indoor
-    name: 'FSV 1032 - Heizbetrieb minimale Vorlauftemperatur (intern)'
-    id: fsv_1032
-    internal: true
-  - platform: samsung_nasa
-    fsv: 1041
-    nasa_device_id: samsung_indoor
-    name: 'FSV 1041 - Heizbetrieb maximale Raumtemperatur (intern)'
-    id: fsv_1041
-    internal: true
-  - platform: samsung_nasa
-    fsv: 1042
-    nasa_device_id: samsung_indoor
-    name: 'FSV 1042 - Heizbetrieb minimale Raumtemperatur (intern)'
-    id: fsv_1042
-    internal: true
-  - platform: samsung_nasa
-    fsv: 1051
-    nasa_device_id: samsung_indoor
-    name: 'FSV 1051 - Warmwasserspeicher maximale Temperatur (intern)'
-    id: fsv_1051
-    internal: true
-  - platform: samsung_nasa
-    fsv: 1052
-    nasa_device_id: samsung_indoor
-    name: 'FSV 1052 - Warmwasserspeicher minimale Temperatur (intern)'
-    id: fsv_1052
-    internal: true
-  - platform: samsung_nasa
-    fsv: 2011
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2011 - Heizkurve Außentemperatur bei Kälte (intern)'
-    id: fsv_2011
-    internal: true
-  - platform: samsung_nasa
-    fsv: 2012
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2012 - Heizkurve Außentemperatur bei Wärme (intern)'
-    id: fsv_2012
-    internal: true
-  - platform: samsung_nasa
-    fsv: 2021
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2021 - Heizkurve WL1 Vorlauf bei Kälte (intern)'
-    id: fsv_2021
-    internal: true
-  - platform: samsung_nasa
-    fsv: 2022
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2022 - Heizkurve WL1 Vorlauf bei Wärme (intern)'
-    id: fsv_2022
-    internal: true
-  - platform: samsung_nasa
-    fsv: 2031
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2031 - Heizkurve WL2 Vorlauf bei Kälte (intern)'
-    id: fsv_2031
-    internal: true
-  - platform: samsung_nasa
-    fsv: 2032
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2032 - Heizkurve WL2 Vorlauf bei Wärme (intern)'
-    id: fsv_2032
-    internal: true
-  - platform: samsung_nasa
-    fsv: 2051
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2051 - Kühlkurve Außentemperatur untere Grenze (intern)'
-    id: fsv_2051
-    internal: true
-  - platform: samsung_nasa
-    fsv: 2052
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2052 - Kühlkurve Außentemperatur obere Grenze (intern)'
-    id: fsv_2052
-    internal: true
-  - platform: samsung_nasa
-    fsv: 2061
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2061 - Kühlkurve WL1 maximale Vorlauftemperatur (intern)'
-    id: fsv_2061
-    internal: true
-  - platform: samsung_nasa
-    fsv: 2062
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2062 - Kühlkurve WL1 minimale Vorlauftemperatur (intern)'
-    id: fsv_2062
-    internal: true
-  - platform: samsung_nasa
-    fsv: 2071
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2071 - Kühlkurve WL2 maximale Vorlauftemperatur (intern)'
-    id: fsv_2071
-    internal: true
-  - platform: samsung_nasa
-    fsv: 2072
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2072 - Kühlkurve WL2 minimale Vorlauftemperatur (intern)'
-    id: fsv_2072
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3021
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3021 - Warmwasser maximale Wärmepumpentemperatur (intern)'
-    id: fsv_3021
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3022
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3022 - Warmwasser Ausschalthysterese (intern)'
-    id: fsv_3022
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3023
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3023 - Warmwasser Einschalthysterese (intern)'
-    id: fsv_3023
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3024
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3024 - Raumheizung Mindestlaufzeit (intern)'
-    id: fsv_3024
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3025
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3025 - Warmwasser Wärmepumpe maximale Laufzeit (intern)'
-    id: fsv_3025
-    internal: true
+  # Freigegebene FSV; alle anderen FSV gibt es nur lesend (sensor/text_sensor/binary_sensor mit fsv:).
   - platform: samsung_nasa
     fsv: 3026
     nasa_device_id: samsung_indoor
@@ -449,66 +289,6 @@ number:
     device_id: fsv_3
     entity_category: config
   - platform: samsung_nasa
-    fsv: 3033
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3033 - Warmwasser Heizstab Temperaturüberschwingung (intern)'
-    id: fsv_3033
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3043
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3043 - Warmwasser thermische Desinfektion Startstunde (intern)'
-    id: fsv_3043
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3044
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3044 - Warmwasser thermische Desinfektion Zieltemperatur (intern)'
-    id: fsv_3044
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3045
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3045 - Warmwasser thermische Desinfektion Dauer (intern)'
-    id: fsv_3045
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3052
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3052 - Warmwasser Timer-Aus Zeitdauer (intern)'
-    id: fsv_3052
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3046
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3046 - Warmwasser thermische Desinfektion Zeitlimit (intern)'
-    id: fsv_3046
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3081
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3081 - Zusatzheizung Stufe 1 Nennleistung (intern)'
-    id: fsv_3081
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3082
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3082 - Zusatzheizung Stufe 2 Nennleistung (intern)'
-    id: fsv_3082
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3083
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3083 - Warmwasser Heizstab Nennleistung (intern)'
-    id: fsv_3083
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4012
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4012 - Außentemperatur für Vorrangregelung (intern)'
-    id: fsv_4012
-    internal: true
-  - platform: samsung_nasa
     fsv: 4013
     nasa_device_id: samsung_indoor
     name: 'FSV 4013 - Heizgrenze (Heizung aus über Außentemperatur)'
@@ -523,151 +303,12 @@ number:
     device_id: fsv_4
     entity_category: config
   - platform: samsung_nasa
-    fsv: 4025
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4025 - Zusatzheizung Abtauunterstützung Temperaturschwelle (intern)'
-    id: fsv_4025
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4033
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4033 - Externe Wärmequelle Außentemperaturschwelle (intern)'
-    id: fsv_4033
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4042
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4042 - Mischventil Heizen Sollspreizung (intern)'
-    id: fsv_4042
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4043
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4043 - Mischventil Kühlen Sollspreizung (intern)'
-    id: fsv_4043
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4044
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4044 - Mischventil Regelfaktor (intern)'
-    id: fsv_4044
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4045
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4045 - Mischventil Regelintervall (intern)'
-    id: fsv_4045
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4046
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4046 - Mischventil Stellzeit (intern)'
-    id: fsv_4046
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5011
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5011 - Smart Grid Kühlung Vorlauftemperatur (intern)'
-    id: fsv_5011
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5012
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5012 - Smart Grid Kühlung Raumtemperatur (intern)'
-    id: fsv_5012
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5013
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5013 - Smart Grid Heizung Vorlauftemperatur (intern)'
-    id: fsv_5013
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5014
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5014 - Smart Grid Heizung Raumtemperatur (intern)'
-    id: fsv_5014
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5015
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5015 - Smart Grid Kühlkurve WL1 Temperatur (intern)'
-    id: fsv_5015
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5016
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5016 - Smart Grid Kühlkurve WL2 Temperatur (intern)'
-    id: fsv_5016
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5017
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5017 - Smart Grid Heizkurve WL1 Temperatur (intern)'
-    id: fsv_5017
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5018
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5018 - Smart Grid Heizkurve WL2 Temperatur (intern)'
-    id: fsv_5018
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5019
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5019 - Smart Grid Warmwasser Speichertemperatur (intern)'
-    id: fsv_5019
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5021
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5021 - Warmwasser Sparbetrieb Temperaturabsenkung (intern)'
-    id: fsv_5021
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5023
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5023 - Warmwasser Sparbetrieb Thermo-Ein Temperatur (intern)'
-    id: fsv_5023
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5082
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5082 - Photovoltaik Kühlung Temperaturversatz (intern)'
-    id: fsv_5082
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5083
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5083 - Photovoltaik Heizung Temperaturversatz (intern)'
-    id: fsv_5083
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5092
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5092 - Smart Grid Heizung Temperaturänderung (intern)'
-    id: fsv_5092
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5093
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5093 - Smart Grid Warmwasser Temperaturänderung (intern)'
-    id: fsv_5093
-    internal: true
-  - platform: samsung_nasa
     fsv: 4052
     nasa_device_id: samsung_indoor
     name: 'FSV 4052 - Inverterpumpe Sollspreizung'
     id: fsv_4052
     device_id: fsv_4
     entity_category: config
-
-  - platform: samsung_nasa
-    fsv: 4053
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4053 - Inverterpumpe Regelfaktor (intern)'
-    id: fsv_4053
-    internal: true
 
 
 select:
@@ -687,101 +328,17 @@ select:
     name: 'Temperaturreferenz'
     id: temp_reference
   - platform: samsung_nasa
-    fsv: 2041
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2041 - Heizkurve WL1 oder WL2 Auswahl (intern)'
-    id: fsv_2041
-    internal: true
-  - platform: samsung_nasa
-    fsv: 2081
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2081 - Kühlkurve WL1 oder WL2 Auswahl (intern)'
-    id: fsv_2081
-    internal: true
-  - platform: samsung_nasa
     fsv: 2091
     nasa_device_id: samsung_indoor
     name: 'FSV 2091 - Externer Raumthermostat Zone 1 (intern)'
     id: fsv_2091
     internal: true  # in HA als deutsche Auswahl fsv_2091_auswahl (Bibliotheks-Texte nicht änderbar)
   - platform: samsung_nasa
-    fsv: 2092
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2092 - Externer Raumthermostat Zone 2 (intern)'
-    id: fsv_2092
-    internal: true
-  - platform: samsung_nasa
     fsv: 2093
     nasa_device_id: samsung_indoor
     name: 'FSV 2093 - Raumtemperaturregelung Betriebsart'
     id: fsv_2093
     device_id: fsv_2
-  - platform: samsung_nasa
-    fsv: 3011
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3011 - Warmwasserbereitung aktivierte Betriebsart (intern)'
-    id: fsv_3011
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3042
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3042 - Warmwasser thermische Desinfektion Wochentag (intern)'
-    id: fsv_3042
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3061
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3061 - Solarthermie oder Warmwasserthermostat aktiviert (intern)'
-    id: fsv_3061
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3071
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3071 - Dreiwegeventil Ausrichtung (intern)'
-    id: fsv_3071
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4011
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4011 - Vorrang Raumheizung oder Warmwasser (intern)'
-    id: fsv_4011
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4021
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4021 - Elektrische Zusatzheizung Betriebsart (intern)'
-    id: fsv_4021
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4022
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4022 - Zusatzheizung und Warmwasser Heizstab Priorität (intern)'
-    id: fsv_4022
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4041
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4041 - Mischventil Installation und Betriebsart (intern)'
-    id: fsv_4041
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4051
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4051 - Inverterpumpe PWM Regelmodus (intern)'
-    id: fsv_4051
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5042
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5042 - Wärmequelle bei Betriebsbegrenzung (intern)'
-    id: fsv_5042
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5043
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5043 - Kontaktlogik Benefit kWh (intern)'
-    id: fsv_5043
-    internal: true
   # FSV 2091 mit Texten nach MIM-E03EN-Handbuch S. 28; Index = FSV-Wert, schreibt über fsv_2091
   - platform: template
     name: 'FSV 2091 - Externer Raumthermostat Zone 1'
@@ -876,84 +433,6 @@ switch:
     nasa_device_id: samsung_indoor
     name: 'Automatische Reinigung'
     id: auto_clean
-  - platform: samsung_nasa
-    fsv: 3031
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3031 - Warmwasser Heizstab Freigabe (intern)'
-    id: fsv_3031
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3041
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3041 - Warmwasser thermische Desinfektion aktiv (intern)'
-    id: fsv_3041
-    internal: true
-  - platform: samsung_nasa
-    fsv: 3051
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3051 - Warmwasser Timer-Aus aktiviert (intern)'
-    id: fsv_3051
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4023
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4023 - Zusatzheizung Kältekompensation (intern)'
-    id: fsv_4023
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4031
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4031 - Externe Wärmequelle Freigabe (intern)'
-    id: fsv_4031
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4032
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4032 - Externe Wärmequelle Priorität (intern)'
-    id: fsv_4032
-    internal: true
-  - platform: samsung_nasa
-    fsv: 4061
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4061 - Zonenregelung aktiviert (intern)'
-    id: fsv_4061
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5022
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5022 - Warmwasser Sparbetrieb aktiviert (intern)'
-    id: fsv_5022
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5041
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5041 - Netzbetreiber Fernsteuerung aktiviert (intern)'
-    id: fsv_5041
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5051
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5051 - Verdichter Frequenzbegrenzungsfunktion aktiviert (intern)'
-    id: fsv_5051
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5081
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5081 - Photovoltaiksteuerung aktiviert (intern)'
-    id: fsv_5081
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5091
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5091 - Smart Grid Regelung aktiviert (intern)'
-    id: fsv_5091
-    internal: true
-  - platform: samsung_nasa
-    fsv: 5094
-    nasa_device_id: samsung_indoor
-    name: 'FSV 5094 - Smart Grid Warmwasser Betriebsart (intern)'
-    id: fsv_5094
-    internal: true
 
 sensor:
   # Elektrische Heizer: Leistung aus Status x Nennleistung (FSV 3081/3082 Backup-Heater, FSV 3083 Heizstab, je kW),
@@ -966,6 +445,7 @@ sensor:
     message: 0x406C
     nasa_device_id: samsung_indoor
     name: 'Elektrische Zusatzheizung Stufe (intern)'
+    delta: null  # jeden Empfang weitergeben
     id: zusatzheizung_stufe
     internal: true
     filters:
@@ -1044,6 +524,7 @@ sensor:
     message: 0x824A
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x824A (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_824a
     entity_category: diagnostic
@@ -1055,6 +536,7 @@ sensor:
     message: 0x8289
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x8289 (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_8289
     entity_category: diagnostic
@@ -1063,6 +545,7 @@ sensor:
     message: 0x828A
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x828A (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_828a
     entity_category: diagnostic
@@ -1071,6 +554,7 @@ sensor:
     message: 0x828B
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x828B (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_828b
     entity_category: diagnostic
@@ -1079,6 +563,7 @@ sensor:
     message: 0x828C
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x828C (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_828c
     entity_category: diagnostic
@@ -1093,8 +578,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x828E
     nasa_device_id: samsung_outdoor
@@ -1104,8 +587,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x828F
     nasa_device_id: samsung_outdoor
@@ -1115,8 +596,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8290
     nasa_device_id: samsung_outdoor
@@ -1126,8 +605,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8291
     nasa_device_id: samsung_outdoor
@@ -1137,12 +614,11 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8292  # veränderlicher Regelwert (65-89), bisher immer gleich der Verdichterlast 0x8239; Bedeutung offen
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8292'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_nasa_8292
     entity_category: diagnostic
@@ -1161,6 +637,7 @@ sensor:
     message: 0x8297
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x8297 (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_8297
     entity_category: diagnostic
@@ -1169,6 +646,7 @@ sensor:
     message: 0x829E
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x829E (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_829e
     entity_category: diagnostic
@@ -1177,6 +655,7 @@ sensor:
     message: 0x826A
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x826A (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_826a
     entity_category: diagnostic
@@ -1185,6 +664,7 @@ sensor:
     message: 0x827B
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x827B (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_827b
     entity_category: diagnostic
@@ -1193,6 +673,7 @@ sensor:
     message: 0x827D
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x827D (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_827d
     entity_category: diagnostic
@@ -1201,6 +682,7 @@ sensor:
     message: 0x82AB
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x82AB (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_82ab
     entity_category: diagnostic
@@ -1211,6 +693,7 @@ sensor:
     message: 0x80B7
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x80B7 (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_80b7
     entity_category: diagnostic
@@ -1219,6 +702,7 @@ sensor:
     message: 0x82B0
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x82B0 (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_82b0
     entity_category: diagnostic
@@ -1227,6 +711,7 @@ sensor:
     message: 0x82B1
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x82B1 (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_82b1
     entity_category: diagnostic
@@ -1235,6 +720,7 @@ sensor:
     message: 0x82AC
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x82AC (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_82ac
     entity_category: diagnostic
@@ -1243,6 +729,7 @@ sensor:
     message: 0x82AD
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x82AD (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_82ad
     entity_category: diagnostic
@@ -1251,6 +738,7 @@ sensor:
     message: 0x823A
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x823A (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_823a
     entity_category: diagnostic
@@ -1259,6 +747,7 @@ sensor:
     message: 0x8283  # bestätigt: gleicher Fühler wie 0x821C, Rohwert / 10 = °C
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x8283 (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_8283
     entity_category: diagnostic
@@ -1267,6 +756,7 @@ sensor:
     message: 0x82C6
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x82C6 (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_82c6
     entity_category: diagnostic
@@ -1275,6 +765,7 @@ sensor:
     message: 0x82F3
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x82F3 (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_82f3
     entity_category: diagnostic
@@ -1283,6 +774,7 @@ sensor:
     message: 0x8299
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x8299 (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_8299
     entity_category: diagnostic
@@ -1291,6 +783,7 @@ sensor:
     message: 0x808A
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x808A (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_808a
     entity_category: diagnostic
@@ -1299,12 +792,12 @@ sensor:
     message: 0x8257
     nasa_device_id: samsung_outdoor
     name: 'Neu 0x8257 (unbekannt)'
+    delta: null  # jeden Empfang weitergeben
     device_id: nasa_roh
     id: wp_neu_8257
     entity_category: diagnostic
     force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
   # Abfrage 22.10.2026: FSV 2094 (0x412A) fehlt in der Fork-Bibliothek, daher als Rohwert.
-  # FSV 5012/5042/5043 kommen seit 23.10.2026 aus der Bibliothek (fsv:), Lesekopien unten.
   - platform: samsung_nasa
     message: 0x412A
     nasa_device_id: samsung_indoor
@@ -1314,8 +807,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # FSV ohne Bibliothekseintrag (05.11.2026), Kennungen am Bus per Read bestaetigt (Antwort = Bedienteilwert).
   # Nur lesen (sensor), Rohwert ohne Skalierung; Bedeutung laut Bedienteil-Handbuch, nicht am Bus bestaetigt.
   - platform: samsung_nasa
@@ -1326,8 +817,6 @@ sensor:
     device_id: fsv_3
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x426F
     nasa_device_id: samsung_indoor
@@ -1336,8 +825,6 @@ sensor:
     device_id: fsv_4
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x427D
     nasa_device_id: samsung_indoor
@@ -1346,8 +833,6 @@ sensor:
     device_id: fsv_5
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x427E
     nasa_device_id: samsung_indoor
@@ -1356,8 +841,6 @@ sensor:
     device_id: fsv_5
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x40B4
     nasa_device_id: samsung_indoor
@@ -1366,8 +849,6 @@ sensor:
     device_id: fsv_5
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4280
     nasa_device_id: samsung_indoor
@@ -1376,108 +857,109 @@ sensor:
     device_id: fsv_5
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # Weitere FSV, gelesen über die FSV-Info-Abfrage 0x4612 (Bibliothek kennt dafür keine eigene Kennung), Bezeichnungen laut Samsung-Bedienhandbuch. Nur lesend.
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1061
+    nasa_device_id: samsung_indoor
     name: 'FSV 1061 - Vorlauf-Hysterese Heizen'
     id: fsvinfo_1061
     device_id: fsv_1
     entity_category: diagnostic
-    update_interval: never
     unit_of_measurement: 'K'
     accuracy_decimals: 1
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1062
+    nasa_device_id: samsung_indoor
     name: 'FSV 1062 - Vorlauf-Hysterese Kühlen'
     id: fsvinfo_1062
     device_id: fsv_1
     entity_category: diagnostic
-    update_interval: never
     unit_of_measurement: 'K'
     accuracy_decimals: 1
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1063
+    nasa_device_id: samsung_indoor
     name: 'FSV 1063 - Raum-Hysterese Heizen'
     id: fsvinfo_1063
     device_id: fsv_1
     entity_category: diagnostic
-    update_interval: never
     unit_of_measurement: 'K'
     accuracy_decimals: 1
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1064
+    nasa_device_id: samsung_indoor
     name: 'FSV 1064 - Raum-Hysterese Kühlen'
     id: fsvinfo_1064
     device_id: fsv_1
     entity_category: diagnostic
-    update_interval: never
     unit_of_measurement: 'K'
     accuracy_decimals: 1
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4054
+    nasa_device_id: samsung_indoor
     name: 'FSV 4054 - Inverterpumpe Mindestansteuerung (Code)'
     id: fsvinfo_4054
     device_id: fsv_4
     entity_category: diagnostic
-    update_interval: never
     accuracy_decimals: 0
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4062
+    nasa_device_id: samsung_indoor
     name: 'FSV 4062 - Zonenpumpe 1 bei Thermo-off (Code)'
     id: fsvinfo_4062
     device_id: fsv_4
     entity_category: diagnostic
-    update_interval: never
     accuracy_decimals: 0
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4063
+    nasa_device_id: samsung_indoor
     name: 'FSV 4063 - Zonenpumpe 2 bei Thermo-off (Code)'
     id: fsvinfo_4063
     device_id: fsv_4
     entity_category: diagnostic
-    update_interval: never
     accuracy_decimals: 0
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5033
+    nasa_device_id: samsung_indoor
     name: 'FSV 5033 - TDM Vorrang Klimagerät oder Warmwasser (nur TDM)'
     id: fsvinfo_5033
     device_id: fsv_5
     entity_category: diagnostic
-    update_interval: never
     accuracy_decimals: 0
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 6022
+    nasa_device_id: samsung_indoor
     name: 'FSV 6022 - Mindestlaufzeit nach Thermo-on'
     id: fsvinfo_6022
     device_id: fsv_6
     entity_category: diagnostic
-    update_interval: never
     unit_of_measurement: 'min'
     accuracy_decimals: 0
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 6031
+    nasa_device_id: samsung_indoor
     name: 'FSV 6031 - Heizen optionales Thermo-Ein-Aus'
     id: fsvinfo_6031
     device_id: fsv_6
     entity_category: diagnostic
-    update_interval: never
     accuracy_decimals: 0
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 6041
+    nasa_device_id: samsung_indoor
     name: 'FSV 6041 - Ausgangstyp Zusatzausgang (Code)'
     id: fsvinfo_6041
     internal: true  # 11.11.2026 ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
     device_id: fsv_6
     entity_category: diagnostic
-    update_interval: never
     accuracy_decimals: 0
-  # Lesekopie FSV 5012 (22.10.2026: 30 °C).
-  - platform: template
+  # FSV 5012 (22.10.2026: 30 °C).
+  - platform: samsung_nasa
+    fsv: 5012
+    nasa_device_id: samsung_indoor
     name: 'FSV 5012 - Smart Grid Kuehlung Raumtemperatur'
     device_id: fsv_5
-    id: fsv_5012_readonly
-    entity_category: diagnostic
-    device_class: temperature
+    id: fsv_5012
     state_class: measurement
-    unit_of_measurement: '°C'
-    accuracy_decimals: 1
-    update_interval: 10s
-    lambda: |-
-      if (!id(fsv_5012).has_state()) return NAN;
-      return id(fsv_5012).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # --- NASA-Rohwerte (22.10.2026): beobachtete bzw. bei Beormund vordefinierte Kennungen, neutral benannt, unskaliert; Bedeutung unbestätigt ---
   - platform: samsung_nasa
     message: 0x0202
@@ -1488,7 +970,6 @@ sensor:
     accuracy_decimals: 0
     filters:
       - filter_out: 65535
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0207
     nasa_device_id: samsung_outdoor
@@ -1498,8 +979,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0210
     nasa_device_id: samsung_indoor
@@ -1509,8 +988,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0217
     nasa_device_id: samsung_outdoor
@@ -1520,8 +997,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0401
     nasa_device_id: samsung_indoor
@@ -1531,8 +1006,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0402
     nasa_device_id: samsung_indoor
@@ -1542,8 +1015,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0408
     nasa_device_id: samsung_indoor
@@ -1553,8 +1024,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0409
     nasa_device_id: samsung_indoor
@@ -1564,8 +1033,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x040A
     nasa_device_id: samsung_indoor
@@ -1575,8 +1042,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x040B
     nasa_device_id: samsung_indoor
@@ -1586,8 +1051,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x040C
     nasa_device_id: samsung_indoor
@@ -1597,8 +1060,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x040D
     nasa_device_id: samsung_indoor
@@ -1608,8 +1069,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x040E
     nasa_device_id: samsung_indoor
@@ -1619,8 +1078,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0410
     nasa_device_id: samsung_outdoor
@@ -1630,8 +1087,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0411
     nasa_device_id: samsung_indoor
@@ -1641,8 +1096,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0412
     nasa_device_id: samsung_indoor
@@ -1652,8 +1105,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0413
     nasa_device_id: samsung_indoor
@@ -1663,8 +1114,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0414
     nasa_device_id: samsung_indoor
@@ -1674,8 +1123,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0415
     nasa_device_id: samsung_indoor
@@ -1685,8 +1132,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0416
     nasa_device_id: samsung_indoor
@@ -1696,8 +1141,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0417
     nasa_device_id: samsung_indoor
@@ -1707,8 +1150,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0418  # bestätigt: zufällige Adresse bei der Anmeldung am Bus
     nasa_device_id: samsung_indoor
@@ -1717,8 +1158,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x0419
     nasa_device_id: samsung_indoor
@@ -1728,8 +1167,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x041B
     nasa_device_id: samsung_outdoor
@@ -1739,8 +1176,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x2000
     nasa_device_id: samsung_outdoor
@@ -1749,8 +1184,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x2003
     nasa_device_id: samsung_outdoor
@@ -1759,8 +1192,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x2004
     nasa_device_id: samsung_outdoor
@@ -1769,8 +1200,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x200F
     nasa_device_id: samsung_outdoor
@@ -1779,8 +1208,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x2012
     nasa_device_id: samsung_outdoor
@@ -1789,8 +1216,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x2015
     nasa_device_id: samsung_outdoor
@@ -1799,8 +1224,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x20FF
     nasa_device_id: samsung_outdoor
@@ -1809,8 +1232,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x22F7  # bestätigt: Bus-Auslastung des Geräts in %
     nasa_device_id: samsung_outdoor
@@ -1819,8 +1240,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x22F8
     nasa_device_id: samsung_indoor
@@ -1830,8 +1249,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x22F9
     nasa_device_id: samsung_outdoor
@@ -1841,8 +1258,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x22FA
     nasa_device_id: samsung_outdoor
@@ -1852,8 +1267,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x22FB  # vermutet: Zähler A der Bus-Statistik
     nasa_device_id: samsung_outdoor
@@ -1862,8 +1275,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x22FC  # vermutet: Zähler B der Bus-Statistik
     nasa_device_id: samsung_outdoor
@@ -1872,8 +1283,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x22FD  # vermutet: Zähler C der Bus-Statistik
     nasa_device_id: samsung_outdoor
@@ -1882,8 +1291,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x22FE  # vermutet: Zähler D der Bus-Statistik
     nasa_device_id: samsung_outdoor
@@ -1892,8 +1299,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x22FF
     nasa_device_id: samsung_outdoor
@@ -1903,8 +1308,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x2400
     nasa_device_id: samsung_outdoor
@@ -1914,8 +1317,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x2401
     nasa_device_id: samsung_outdoor
@@ -1925,8 +1326,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x24FB
     nasa_device_id: samsung_outdoor
@@ -1936,8 +1335,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4006
     nasa_device_id: samsung_indoor
@@ -1946,8 +1343,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x400F
     nasa_device_id: samsung_indoor
@@ -1956,8 +1351,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4010
     nasa_device_id: samsung_indoor
@@ -1966,8 +1359,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4015
     nasa_device_id: samsung_indoor
@@ -1976,8 +1367,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4019
     nasa_device_id: samsung_indoor
@@ -1986,8 +1375,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x401B
     nasa_device_id: samsung_indoor
@@ -1996,8 +1383,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4023
     nasa_device_id: samsung_indoor
@@ -2006,8 +1391,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4024
     nasa_device_id: samsung_indoor
@@ -2016,8 +1399,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4027
     nasa_device_id: samsung_indoor
@@ -2026,8 +1407,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4029
     nasa_device_id: samsung_indoor
@@ -2036,8 +1415,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x402A  # vermutet: Verdichter-Anforderung des Innengeräts (0/1)
     nasa_device_id: samsung_indoor
@@ -2045,8 +1422,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x402B
     nasa_device_id: samsung_indoor
@@ -2055,8 +1430,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x402D
     nasa_device_id: samsung_indoor
@@ -2065,8 +1438,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4031
     nasa_device_id: samsung_indoor
@@ -2075,8 +1446,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4035
     nasa_device_id: samsung_indoor
@@ -2085,8 +1454,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4038
     nasa_device_id: samsung_indoor
@@ -2094,8 +1461,6 @@ sensor:
     device_id: nasa_roh
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4043
     nasa_device_id: samsung_indoor
@@ -2104,8 +1469,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4046
     nasa_device_id: samsung_indoor
@@ -2113,8 +1476,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4047
     nasa_device_id: samsung_indoor
@@ -2123,8 +1484,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4048
     nasa_device_id: samsung_indoor
@@ -2133,8 +1492,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x404F
     nasa_device_id: samsung_indoor
@@ -2143,8 +1500,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4051
     nasa_device_id: samsung_indoor
@@ -2153,8 +1508,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4059  # vermutet: Status rund um die Heizwasserpumpe (0/1)
     nasa_device_id: samsung_indoor
@@ -2162,8 +1515,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x405F
     nasa_device_id: samsung_indoor
@@ -2172,8 +1523,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4060
     nasa_device_id: samsung_indoor
@@ -2182,8 +1531,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4068
     nasa_device_id: samsung_indoor
@@ -2192,8 +1539,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4069
     nasa_device_id: samsung_indoor
@@ -2201,8 +1546,6 @@ sensor:
     device_id: nasa_roh
     # Thermostat-Eingang Zone 1 (B20/B22): 0 aus, 1 Kühlen, 2 Heizen – sichtbar für Thermostatbetrieb (FSV 2091)
     entity_category: diagnostic
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x406A
     nasa_device_id: samsung_indoor
@@ -2210,8 +1553,6 @@ sensor:
     device_id: nasa_roh
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x406B
     nasa_device_id: samsung_indoor
@@ -2220,8 +1561,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x406D
     nasa_device_id: samsung_indoor
@@ -2230,8 +1569,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4070
     nasa_device_id: samsung_indoor
@@ -2240,8 +1577,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4073
     nasa_device_id: samsung_indoor
@@ -2250,8 +1585,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4074
     nasa_device_id: samsung_indoor
@@ -2260,8 +1593,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4077
     nasa_device_id: samsung_indoor
@@ -2270,8 +1601,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x407B
     nasa_device_id: samsung_indoor
@@ -2280,8 +1609,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x407D
     nasa_device_id: samsung_indoor
@@ -2290,8 +1617,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x407E
     nasa_device_id: samsung_indoor
@@ -2300,8 +1625,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4085
     nasa_device_id: samsung_indoor
@@ -2310,8 +1633,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4086
     nasa_device_id: samsung_indoor
@@ -2320,16 +1641,12 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x408A  # bestätigt: 3 = Warmwasser, 2 = Heizen (Betriebsart Heizen), 0 = Heizen in Betriebsart Auto oder Ruhe
     nasa_device_id: samsung_indoor
     name: 'Ventilstellung Code (3 = Warmwasser)'
     device_id: nasa_roh
     entity_category: diagnostic
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x40B5
     nasa_device_id: samsung_indoor
@@ -2338,8 +1655,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x40C5
     nasa_device_id: samsung_indoor
@@ -2348,8 +1663,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x40C6
     nasa_device_id: samsung_indoor
@@ -2358,8 +1671,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x40E3
     nasa_device_id: samsung_outdoor
@@ -2368,8 +1679,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4117
     nasa_device_id: samsung_indoor
@@ -2378,8 +1687,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x411E
     nasa_device_id: samsung_indoor
@@ -2388,8 +1695,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4124
     nasa_device_id: samsung_indoor
@@ -2398,8 +1703,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4125
     nasa_device_id: samsung_indoor
@@ -2407,8 +1710,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4202
     nasa_device_id: samsung_indoor
@@ -2417,8 +1718,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4204  # bestätigt: Vorlauf Tw2 - 2,0 K, interne Regelgröße des Innengeräts, kein eigener Fühler
     nasa_device_id: samsung_indoor
@@ -2426,8 +1725,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x420C
     nasa_device_id: samsung_indoor
@@ -2436,8 +1733,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # Einheit/Skalierung aus der Komponenten-Bibliothek (PR #135 an Beormund, 30.10.2026)
   - platform: samsung_nasa
     message: 0x4211
@@ -2458,8 +1753,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4217
     nasa_device_id: samsung_indoor
@@ -2469,8 +1762,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4229
     nasa_device_id: samsung_indoor
@@ -2480,8 +1771,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x423E
     nasa_device_id: samsung_indoor
@@ -2491,8 +1780,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x428C
     nasa_device_id: samsung_indoor
@@ -2502,8 +1789,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x428D
     nasa_device_id: samsung_indoor
@@ -2513,8 +1798,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x42D6
     nasa_device_id: samsung_indoor
@@ -2524,8 +1807,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x42D7
     nasa_device_id: samsung_indoor
@@ -2535,8 +1816,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x42F1
     nasa_device_id: samsung_indoor
@@ -2546,8 +1825,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4301  # vermutet: Warmwasser-Statusbits
     nasa_device_id: samsung_indoor
@@ -2556,8 +1833,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4401  # bestätigt: geschätzte Leistungsaufnahme Innengerät in W (Pumpe, Regelung, eingeschaltete Heizer), keine Messung
     nasa_device_id: samsung_indoor
@@ -2566,8 +1841,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x440A
     nasa_device_id: samsung_indoor
@@ -2577,8 +1850,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x440E  # bestätigt: Bitfeld; Bit 0 = Innengerät ein, Bit 1 = Verdichterbetrieb, Bits 8-11 = Betriebsart (4 = Heizen, 14 = Auto-Heizen)
     nasa_device_id: samsung_indoor
@@ -2587,8 +1858,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x440F
     nasa_device_id: samsung_indoor
@@ -2597,8 +1866,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8005
     nasa_device_id: samsung_outdoor
@@ -2606,8 +1873,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8031
     nasa_device_id: samsung_outdoor
@@ -2615,8 +1880,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8032  # vermutet: Betriebsstatus-Code A
     nasa_device_id: samsung_outdoor
@@ -2624,8 +1887,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8033  # vermutet: Betriebsstatus-Code B
     nasa_device_id: samsung_outdoor
@@ -2633,8 +1894,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x803C
     nasa_device_id: samsung_outdoor
@@ -2643,8 +1902,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x803F  # vermutet: Fehlerstatus, nur im Fehlerzustand ungleich 0
     nasa_device_id: samsung_outdoor
@@ -2652,8 +1909,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
     # jeder Empfang (vor dem Filter) setzt den Empfangszeitpunkt
     on_raw_value:
       then:
@@ -2666,8 +1921,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8046
     nasa_device_id: samsung_outdoor
@@ -2676,8 +1929,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8048
     nasa_device_id: samsung_outdoor
@@ -2686,8 +1937,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x805E  # vermutet: Anforderung aktiv (0/1)
     nasa_device_id: samsung_outdoor
@@ -2695,8 +1944,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8062
     nasa_device_id: samsung_outdoor
@@ -2704,8 +1951,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8063
     nasa_device_id: samsung_outdoor
@@ -2713,8 +1958,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8065
     nasa_device_id: samsung_indoor
@@ -2723,8 +1966,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8066
     nasa_device_id: samsung_outdoor
@@ -2733,8 +1974,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8075
     nasa_device_id: samsung_outdoor
@@ -2743,8 +1982,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8077
     nasa_device_id: samsung_outdoor
@@ -2752,8 +1989,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8078  # vermutet: ändert sich mit dem Dreiwegeventil
     nasa_device_id: samsung_outdoor
@@ -2761,8 +1996,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8079
     nasa_device_id: samsung_outdoor
@@ -2770,8 +2003,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x807A
     nasa_device_id: samsung_outdoor
@@ -2780,8 +2011,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x807B
     nasa_device_id: samsung_outdoor
@@ -2790,8 +2019,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x807C
     nasa_device_id: samsung_outdoor
@@ -2800,8 +2027,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x807D
     nasa_device_id: samsung_outdoor
@@ -2810,8 +2035,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x807E
     nasa_device_id: samsung_outdoor
@@ -2820,8 +2043,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x807F  # vermutet: Betriebsstatus-Code C (80 im Betrieb, 255 im Stillstand)
     nasa_device_id: samsung_outdoor
@@ -2829,8 +2050,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8081
     nasa_device_id: samsung_outdoor
@@ -2839,8 +2058,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8083
     nasa_device_id: samsung_outdoor
@@ -2849,8 +2066,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x808D
     nasa_device_id: samsung_outdoor
@@ -2859,8 +2074,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x808E
     nasa_device_id: samsung_outdoor
@@ -2869,8 +2082,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x809C
     nasa_device_id: samsung_outdoor
@@ -2879,8 +2090,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x809D
     nasa_device_id: samsung_outdoor
@@ -2889,8 +2098,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x80A7
     nasa_device_id: samsung_outdoor
@@ -2899,8 +2106,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x80A9
     nasa_device_id: samsung_outdoor
@@ -2909,8 +2114,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x80AA
     nasa_device_id: samsung_outdoor
@@ -2919,8 +2122,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x80B1
     nasa_device_id: samsung_outdoor
@@ -2929,8 +2130,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x80B2
     nasa_device_id: samsung_outdoor
@@ -2939,8 +2138,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x80B6
     nasa_device_id: samsung_outdoor
@@ -2949,8 +2146,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x80BC
     nasa_device_id: samsung_outdoor
@@ -2959,8 +2154,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x80BF
     nasa_device_id: samsung_outdoor
@@ -2969,8 +2162,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x80CE
     nasa_device_id: samsung_outdoor
@@ -2979,8 +2170,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x80D8
     nasa_device_id: samsung_outdoor
@@ -2989,8 +2178,6 @@ sensor:
     internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8200
     nasa_device_id: samsung_outdoor
@@ -3000,8 +2187,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8202
     nasa_device_id: samsung_outdoor
@@ -3011,8 +2196,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8224  # vermutet: interne Größe nahe DSH1 (0x827A)
     nasa_device_id: samsung_outdoor
@@ -3024,7 +2207,6 @@ sensor:
     state_class: measurement
     filters:
       - throttle_average: 60s  # Dauersender (~850/h), Doppel von 0x827A DSH1 x10
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8225  # bestätigt: Sollwert der Kondensationstemperatur im Heizen, Rohwert / 10 = °C
     nasa_device_id: samsung_outdoor
@@ -3033,8 +2215,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8227
     nasa_device_id: samsung_outdoor
@@ -3044,8 +2224,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8231
     nasa_device_id: samsung_outdoor
@@ -3054,8 +2232,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x823C  # vermutet: Betriebsstatus Verdichter
     nasa_device_id: samsung_outdoor
@@ -3064,8 +2240,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8243  # vermutet: Sperrwert bei Fehler (0/200)
     nasa_device_id: samsung_outdoor
@@ -3074,8 +2248,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8244
     nasa_device_id: samsung_outdoor
@@ -3085,8 +2257,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8245
     nasa_device_id: samsung_outdoor
@@ -3095,8 +2265,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8247
     nasa_device_id: samsung_outdoor
@@ -3105,8 +2273,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8248
     nasa_device_id: samsung_outdoor
@@ -3115,8 +2281,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8249  # vermutet: Betriebsschritt Außengerät
     nasa_device_id: samsung_outdoor
@@ -3125,8 +2289,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x824B
     nasa_device_id: samsung_outdoor
@@ -3135,8 +2297,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x824C  # bestätigt: zählt mit dem Verdichter, Neubeginn an jeder Abtauung, Stand liegt im EEPROM-Modul; Einheit offen
     nasa_device_id: samsung_outdoor
@@ -3145,8 +2305,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x825A
     nasa_device_id: samsung_outdoor
@@ -3156,8 +2314,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x825B
     nasa_device_id: samsung_outdoor
@@ -3167,8 +2323,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x825C
     nasa_device_id: samsung_outdoor
@@ -3178,8 +2332,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x825D
     nasa_device_id: samsung_outdoor
@@ -3189,8 +2341,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8278
     nasa_device_id: samsung_outdoor
@@ -3204,7 +2354,6 @@ sensor:
     state_class: measurement
     filters:
       - throttle_average: 60s  # springt im Sekundentakt zwischen 100 und 110 (OCT1 10,0 ↔ 11,0 °C)
-      - delta: 0  # nur echte Änderungen senden
   - platform: template
     name: 'OCT1 Temperatur'
     id: oct1_temperature
@@ -3235,8 +2384,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x829A
     nasa_device_id: samsung_outdoor
@@ -3246,8 +2393,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x829B
     nasa_device_id: samsung_outdoor
@@ -3257,8 +2402,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82A2
     nasa_device_id: samsung_outdoor
@@ -3267,8 +2410,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82A8
     nasa_device_id: samsung_outdoor
@@ -3277,8 +2418,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82A9
     nasa_device_id: samsung_outdoor
@@ -3287,8 +2426,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82AA
     nasa_device_id: samsung_outdoor
@@ -3298,8 +2435,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82B2  # vermutet: interne Größe nahe DSH1 (0x827A)
     nasa_device_id: samsung_outdoor
@@ -3311,7 +2446,6 @@ sensor:
     state_class: measurement
     filters:
       - throttle_average: 60s  # Dauersender (~270/h), Doppel von 0x827A DSH1 x10
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82B5
     nasa_device_id: samsung_outdoor
@@ -3320,8 +2454,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82B8
     nasa_device_id: samsung_outdoor
@@ -3331,8 +2463,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82BC
     nasa_device_id: samsung_outdoor
@@ -3342,8 +2472,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82D1
     nasa_device_id: samsung_outdoor
@@ -3353,8 +2481,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82D5
     nasa_device_id: samsung_outdoor
@@ -3364,8 +2490,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82D6
     nasa_device_id: samsung_outdoor
@@ -3375,8 +2499,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82D7
     nasa_device_id: samsung_outdoor
@@ -3386,8 +2508,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82D8
     nasa_device_id: samsung_outdoor
@@ -3397,8 +2517,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82DE  # bestätigt: gleicher Fühler wie 0x821C
     nasa_device_id: samsung_outdoor
@@ -3406,8 +2524,6 @@ sensor:
     device_id: nasa_roh
     entity_category: diagnostic
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # Einheit/Skalierung aus der Komponenten-Bibliothek (PR #135 an Beormund, 30.10.2026)
   - platform: samsung_nasa
     message: 0x82E3
@@ -3423,8 +2539,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82ED
     nasa_device_id: samsung_outdoor
@@ -3433,8 +2547,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82F6  # vermutet: folgt dem EVI-Ventil
     nasa_device_id: samsung_outdoor
@@ -3443,8 +2555,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8401
     nasa_device_id: samsung_outdoor
@@ -3454,8 +2564,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8404
     nasa_device_id: samsung_outdoor
@@ -3464,8 +2572,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
     # Gleitkommawert verliert bei Werten > 2^24 die unteren Bits (z. B. Bit 1); exakt: Text-Sensor „NASA 0x8404 Rohwert exakt“
     on_raw_value:
       then:
@@ -3478,8 +2584,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8408  # vermutet: Betriebswert, folgt Verdichter/Anforderung
     nasa_device_id: samsung_outdoor
@@ -3488,8 +2592,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8409
     nasa_device_id: samsung_outdoor
@@ -3499,8 +2601,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x840B
     nasa_device_id: samsung_outdoor
@@ -3510,8 +2610,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x840C
     nasa_device_id: samsung_outdoor
@@ -3521,8 +2619,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8417
     nasa_device_id: samsung_outdoor
@@ -3532,8 +2628,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x841A
     nasa_device_id: samsung_outdoor
@@ -3543,8 +2637,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x841F
     nasa_device_id: samsung_outdoor
@@ -3554,8 +2646,6 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: template
     name: 'Freier Speicher'
     id: diag_freier_speicher
@@ -3584,29 +2674,21 @@ sensor:
     name: 'Inneneinheit Raumtemperatur Rohwert (intern)'
     id: room_temp_raw
     internal: true
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4237
     nasa_device_id: samsung_indoor
     name: 'Warmwasser Temperatur'
     id: warm_water
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4236
     nasa_device_id: samsung_indoor
     name: 'Heizwasser Rücklauf Tw1'
     id: water_in
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4238
     nasa_device_id: samsung_indoor
     name: 'Heizwasser Vorlauf Tw2'
     id: water_out
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # Register/Skalierung modellabhaengig: an der Anlage verifizieren.
   - platform: samsung_nasa
     message: 0x4239
@@ -3622,63 +2704,46 @@ sensor:
       - lambda: |-
           if (!std::isfinite(x) || x < -40.0 || x > 120.0) return NAN;
           return x;
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x42e9
     nasa_device_id: samsung_indoor
     name: 'Heizwasser Volumenstrom'
     id: water_flow
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x42e8
     nasa_device_id: samsung_indoor
     name: 'Durchflusssensor Messsignal (NASA)'
     id: flow_voltage
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x40c4
     nasa_device_id: samsung_indoor
     name: 'Heizwasserpumpe PWM Ansteuerung'
     id: pump_pwm
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4002
     nasa_device_id: samsung_indoor
     name: 'Inneneinheit Betriebsart Code'
     id: indoor_mode_code
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4205
     nasa_device_id: samsung_indoor
     name: 'Inneneinheit Wärmetauscher Eintrittstemperatur'
     id: evain
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4206
     nasa_device_id: samsung_indoor
     name: 'Inneneinheit Wärmetauscher Austrittstemperatur'
     id: evaout
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x42d4
     nasa_device_id: samsung_indoor
     name: 'Zone 2 Raumtemperatur'
     id: zone2_room
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x427f
     nasa_device_id: samsung_indoor
     name: 'Heizkurve Vorlauf Soll'
     id: water_law_current
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # Register/Skalierung modellabhaengig: an der Anlage verifizieren.
   - platform: samsung_nasa
     message: 0x42d8
@@ -3690,7 +2755,6 @@ sensor:
       - lambda: |-
           if (!std::isfinite(x) || x > 100.0 || x < -40.0) return NAN;
           return x;
-      - delta: 0  # nur echte Änderungen senden
   # Register/Skalierung modellabhaengig: an der Anlage verifizieren.
   - platform: samsung_nasa
     message: 0x42d9
@@ -3702,15 +2766,12 @@ sensor:
       - lambda: |-
           if (!std::isfinite(x) || x > 100.0 || x < -40.0) return NAN;
           return x;
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4427
     nasa_device_id: samsung_indoor
     name: 'Wärme erzeugt gesamt'
     id: total_produced_energy
     accuracy_decimals: 1
-    filters:
-      - delta: 0  # nur echte Änderungen senden
     # nach den Filtern (kWh; roh kommt Wh), nur bei Änderung
     on_value:
       then:
@@ -3724,8 +2785,6 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'Wärmeleistung'
     id: instant_power_out
-    filters:
-      - delta: 0  # nur echte Änderungen senden
     on_raw_value:
       then:
         - lambda: 'id(cop_waerme_frisch) = true;'
@@ -3735,30 +2794,22 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'Tage seit Inbetriebnahme'
     id: since_install
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4424
     nasa_device_id: samsung_indoor
     name: 'Aktive Betriebsstunden seit Inbetriebnahme'
     id: active_since_install
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x4284
     nasa_device_id: samsung_indoor
     name: 'Inneneinheit Leistungsaufnahme (NASA)'
     id: indoor_power_consumption
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8414
     nasa_device_id: samsung_outdoor
     name: 'Strom verbraucht gesamt'
     id: total_consumed_energy
     accuracy_decimals: 1
-    filters:
-      - delta: 0  # nur echte Änderungen senden
     # nach den Filtern (kWh; roh kommt Wh), nur bei Änderung
     on_value:
       then:
@@ -3771,8 +2822,6 @@ sensor:
     name: 'Außeneinheit Energie gesamt'
     id: outdoor_cumulative_energy
     accuracy_decimals: 1
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # Systemgrenze: 0x8413 = 0x8411 (Außengerät) + 0x4401 (Schätzung Innengerät: Pumpe, Regelung, eingeschaltete Heizer).
   # 0x8414 zählt 0x8413 auf. Geprüft 25.12.2026 mit laufendem Heizstab: 4387 = 1355 + 3032 W.
   - platform: samsung_nasa
@@ -3780,8 +2829,6 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'Leistungsaufnahme'
     id: instant_power_in
-    filters:
-      - delta: 0  # nur echte Änderungen senden
     on_raw_value:
       then:
         - lambda: 'id(cop_strom_frisch) = true;'
@@ -3794,7 +2841,6 @@ sensor:
     accuracy_decimals: 1
     filters:
       - throttle_average: 10s  # springt oft zwischen zwei Werten (Median 2 s), 10-s-Mittel reicht
-      - delta: 0  # nur echte Änderungen senden
     # bei jedem Empfang (nicht nur bei Änderung): Betriebsart sicher bestimmen, auch wenn Ventil/Abtauung
     # nach dem Start erst später einen Wert haben
     on_raw_value:
@@ -3808,22 +2854,17 @@ sensor:
     accuracy_decimals: 1
     filters:
       - throttle_average: 10s  # springt oft zwischen zwei Werten (Median 2 s), 10-s-Mittel reicht
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8236
     nasa_device_id: samsung_outdoor
     name: 'Verdichter angeforderte Frequenz'
     id: order_compressor_frequency
     accuracy_decimals: 1
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x823d
     nasa_device_id: samsung_outdoor
     name: 'Lüfter Drehzahl'
     id: fan_speed_rpm
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # Nur für Modelle mit zweitem Lüfter bzw. zweitem Invertermodul, an dieser Anlage nicht vorhanden und nicht geprüft.
   # Skalierung vom jeweils ersten Modul übernommen (0x823D, 0x8217, 0x823B, 0x8254, 0x8278), bei Bedarf einkommentieren.
   #   - platform: samsung_nasa
@@ -3893,8 +2934,6 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'Vorlauftemperatur Samsung'
     id: flow_temperature
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # Diagnose-Rohregister: Aussage vor Ort verifizieren.
   - platform: samsung_nasa
     message: 0x8229
@@ -3903,8 +2942,6 @@ sensor:
     id: main_eev1
     state_class: measurement
     unit_of_measurement: 'Schritte'
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # Diagnose-Rohregister: Aussage vor Ort verifizieren.
   - platform: samsung_nasa
     message: 0x823f
@@ -3913,23 +2950,17 @@ sensor:
     id: main_eev_step
     state_class: measurement
     unit_of_measurement: 'Schritte'
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8001
     nasa_device_id: samsung_outdoor
     name: 'Betriebsmodus Code'
     id: operation_mode
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # Diagnose-Rohregister: Aussage vor Ort verifizieren.
   - platform: samsung_nasa
     message: 0x8233
     nasa_device_id: samsung_outdoor
     name: 'Regelzustand Code'
     id: control_state_code
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # Diagnose-Rohregister: Aussage vor Ort verifizieren.
   - platform: samsung_nasa
     message: 0x8239
@@ -3937,15 +2968,11 @@ sensor:
     name: 'Verdichter Last'
     id: compressor_load
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x820a
     nasa_device_id: samsung_outdoor
     name: 'Verdichter Heißgastemperatur'
     id: discharge_temp
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # Diagnose-Rohregister: Aussage vor Ort verifizieren.
   - platform: samsung_nasa
     message: 0x8234
@@ -3961,15 +2988,12 @@ sensor:
       - lambda: |-
           if (!std::isfinite(x) || x < -40.0 || x > 120.0) return NAN;
           return x;
-      - delta: 0  # nur echte Änderungen senden
   # Altcode 0x823B ist DC-Link-Spannung, NICHT Verdichterstrom.
   - platform: samsung_nasa
     message: 0x823b
     nasa_device_id: samsung_outdoor
     name: 'Wechselrichter Gleichspannungszwischenkreis'
     id: dc_link_voltage
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8206
     nasa_device_id: samsung_outdoor
@@ -3979,7 +3003,6 @@ sensor:
     unit_of_measurement: bar
     filters:
       - multiply: 0.01
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8208
     nasa_device_id: samsung_outdoor
@@ -3989,7 +3012,6 @@ sensor:
     unit_of_measurement: bar
     filters:
       - multiply: 0.01
-      - delta: 0  # nur echte Änderungen senden
   # Diagnose-Rohregister: Aussage vor Ort verifizieren.
   - platform: samsung_nasa
     message: 0x8226
@@ -3997,78 +3019,56 @@ sensor:
     name: 'Außeneinheit Lüfterstufe'
     id: fan_step
     state_class: measurement
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8204
     nasa_device_id: samsung_outdoor
     name: 'Außentemperatur'
     id: outdoor_temperature
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8217
     nasa_device_id: samsung_outdoor
     name: 'Außeneinheit Strom'
     id: outdoor_current
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x24fc
     nasa_device_id: samsung_outdoor
     name: 'Außeneinheit Spannung'
     id: outdoor_voltage
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8411
     nasa_device_id: samsung_outdoor
     name: 'Außeneinheit Leistung'
     id: outdoor_instantaneous_power
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8218
     nasa_device_id: samsung_outdoor
     name: 'Außenwärmetauscher Austrittstemperatur'
     id: condout
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x821a
     nasa_device_id: samsung_outdoor
     name: 'Verdichter Ansaugtemperatur'
     id: suction
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x821c  # bestätigt: Kältemittel am Plattenwärmetauscher, im Heizen flüssig am Verflüssigeraustritt
     nasa_device_id: samsung_outdoor
     name: 'Doppelrohr Wärmetauscher Temperatur'
     id: doubletube
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x821e
     nasa_device_id: samsung_outdoor
     name: 'EVI Einspritzkreislauf Eintrittstemperatur'
     id: eviin
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8220
     nasa_device_id: samsung_outdoor
     name: 'EVI Einspritzkreislauf Austrittstemperatur'
     id: eviout
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8254
     nasa_device_id: samsung_outdoor
     name: 'Wechselrichter Leistungsmodul IPM1 Temperatur'
     id: ipm1
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # Kein Fühler, sondern berechnete Überhitzung (K). Hauptsoftware 260310: max(Heißgas, TOP1) - Hochdruck-Sättigung.
   # Mit 220706 entsprach der Wert der Heißgasüberhitzung; ob dort anders gerechnet wurde, ist nicht belegt (TOP1 lag immer darunter).
   - platform: samsung_nasa
@@ -4076,64 +3076,46 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'Verdichter Überhitzungsfühler DSH1 Temperatur'
     id: dsh1
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8280
     nasa_device_id: samsung_outdoor
     name: 'Verdichter Gehäusetemperatur TOP1'
     id: top1
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x829f
     nasa_device_id: samsung_outdoor
     name: 'Kältekreis Hochdruck Sättigungstemperatur'
     id: sat_high
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82a0
     nasa_device_id: samsung_outdoor
     name: 'Kältekreis Niederdruck Sättigungstemperatur'
     id: sat_low
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x82df
     nasa_device_id: samsung_outdoor
     name: 'Heizwasser Rücklauf Tw1 Außeneinheit Spiegelwert'
     id: water_in_odumirror
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8240
     nasa_device_id: samsung_outdoor
     name: 'Außeneinheit gemeldete Leistung'
     id: outdoor_capacity
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8000
     nasa_device_id: samsung_outdoor
     name: 'Außeneinheit Servicebetriebsart Code'
     id: outdoor_service_code
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8061
     nasa_device_id: samsung_outdoor
     name: 'Abtauung Ablaufcode'
     id: defrost_step_code
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   - platform: samsung_nasa
     message: 0x8235
     nasa_device_id: samsung_outdoor
     name: 'Fehlercode'
     id: error_code
-    filters:
-      - delta: 0  # nur echte Änderungen senden
     # Fehlerhistorie 0x461E nachlesen, sobald sich der Fehlercode ändert (neuer Fehler oder Reset)
     on_value:
       then:
@@ -4158,8 +3140,6 @@ sensor:
     state_class: measurement
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
   - platform: samsung_nasa
     message: 0x82FC
@@ -4170,8 +3150,6 @@ sensor:
     state_class: measurement
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
   - platform: samsung_nasa
     message: 0x8022
@@ -4182,8 +3160,6 @@ sensor:
     internal: true  # 11.11.2026 ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
   - platform: samsung_nasa
     message: 0x8023
@@ -4194,8 +3170,6 @@ sensor:
     internal: true  # 11.11.2026 ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
   - platform: samsung_nasa
     message: 0x8223
@@ -4206,8 +3180,6 @@ sensor:
     internal: true  # 11.11.2026 ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
   # 0x422B VAR_IN_TEMP_DISCHARGE_HEAT_TARGET_F (Ziel-Heißgas Heizen, Innengerät), liefert bei uns 65535
   - platform: samsung_nasa
     message: 0x422B
@@ -4217,8 +3189,6 @@ sensor:
     id: target_discharge_heat_raw
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
   # Abgeleitete Temperaturdifferenzen, nur waehrend Verdichterbetrieb.
   # Verschiedene Busnachrichten treffen zeitversetzt ein: kein synchroner Messsatz.
@@ -4602,883 +3572,530 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1011
+    nasa_device_id: samsung_indoor
     name: 'FSV 1011 - Kühlbetrieb maximale Vorlauftemperatur'
     device_id: fsv_1
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_1011
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_1011).has_state()) return NAN;
-      return id(fsv_1011).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1012
+    nasa_device_id: samsung_indoor
     name: 'FSV 1012 - Kühlbetrieb minimale Vorlauftemperatur'
     device_id: fsv_1
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_1012
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_1012).has_state()) return NAN;
-      return id(fsv_1012).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1021
+    nasa_device_id: samsung_indoor
     name: 'FSV 1021 - Kühlbetrieb maximale Raumtemperatur'
     device_id: fsv_1
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_1021
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_1021).has_state()) return NAN;
-      return id(fsv_1021).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1022
+    nasa_device_id: samsung_indoor
     name: 'FSV 1022 - Kühlbetrieb minimale Raumtemperatur'
     device_id: fsv_1
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_1022
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_1022).has_state()) return NAN;
-      return id(fsv_1022).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1031
+    nasa_device_id: samsung_indoor
     name: 'FSV 1031 - Heizbetrieb maximale Vorlauftemperatur'
     device_id: fsv_1
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_1031
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_1031).has_state()) return NAN;
-      return id(fsv_1031).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1032
+    nasa_device_id: samsung_indoor
     name: 'FSV 1032 - Heizbetrieb minimale Vorlauftemperatur'
     device_id: fsv_1
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_1032
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_1032).has_state()) return NAN;
-      return id(fsv_1032).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1041
+    nasa_device_id: samsung_indoor
     name: 'FSV 1041 - Heizbetrieb maximale Raumtemperatur'
     device_id: fsv_1
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_1041
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_1041).has_state()) return NAN;
-      return id(fsv_1041).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1042
+    nasa_device_id: samsung_indoor
     name: 'FSV 1042 - Heizbetrieb minimale Raumtemperatur'
     device_id: fsv_1
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_1042
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_1042).has_state()) return NAN;
-      return id(fsv_1042).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1051
+    nasa_device_id: samsung_indoor
     name: 'FSV 1051 - Warmwasserspeicher maximale Temperatur'
     device_id: fsv_1
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_1051
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_1051).has_state()) return NAN;
-      return id(fsv_1051).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 1052
+    nasa_device_id: samsung_indoor
     name: 'FSV 1052 - Warmwasserspeicher minimale Temperatur'
     device_id: fsv_1
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_1052
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_1052).has_state()) return NAN;
-      return id(fsv_1052).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2011
+    nasa_device_id: samsung_indoor
     name: 'FSV 2011 - Heizkurve Außentemperatur bei Kälte'
     device_id: fsv_2
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_2011
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2011).has_state()) return NAN;
-      return id(fsv_2011).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2012
+    nasa_device_id: samsung_indoor
     name: 'FSV 2012 - Heizkurve Außentemperatur bei Wärme'
     device_id: fsv_2
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_2012
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2012).has_state()) return NAN;
-      return id(fsv_2012).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2021
+    nasa_device_id: samsung_indoor
     name: 'FSV 2021 - Heizkurve WL1 Vorlauf bei Kälte'
     device_id: fsv_2
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_2021
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2021).has_state()) return NAN;
-      return id(fsv_2021).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2022
+    nasa_device_id: samsung_indoor
     name: 'FSV 2022 - Heizkurve WL1 Vorlauf bei Wärme'
     device_id: fsv_2
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_2022
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2022).has_state()) return NAN;
-      return id(fsv_2022).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2031
+    nasa_device_id: samsung_indoor
     name: 'FSV 2031 - Heizkurve WL2 Vorlauf bei Kälte'
     device_id: fsv_2
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_2031
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2031).has_state()) return NAN;
-      return id(fsv_2031).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2032
+    nasa_device_id: samsung_indoor
     name: 'FSV 2032 - Heizkurve WL2 Vorlauf bei Wärme'
     device_id: fsv_2
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_2032
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2032).has_state()) return NAN;
-      return id(fsv_2032).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2051
+    nasa_device_id: samsung_indoor
     name: 'FSV 2051 - Kühlkurve Außentemperatur untere Grenze'
     device_id: fsv_2
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_2051
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2051).has_state()) return NAN;
-      return id(fsv_2051).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2052
+    nasa_device_id: samsung_indoor
     name: 'FSV 2052 - Kühlkurve Außentemperatur obere Grenze'
     device_id: fsv_2
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_2052
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2052).has_state()) return NAN;
-      return id(fsv_2052).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2061
+    nasa_device_id: samsung_indoor
     name: 'FSV 2061 - Kühlkurve WL1 maximale Vorlauftemperatur'
     device_id: fsv_2
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_2061
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2061).has_state()) return NAN;
-      return id(fsv_2061).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2062
+    nasa_device_id: samsung_indoor
     name: 'FSV 2062 - Kühlkurve WL1 minimale Vorlauftemperatur'
     device_id: fsv_2
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_2062
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2062).has_state()) return NAN;
-      return id(fsv_2062).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2071
+    nasa_device_id: samsung_indoor
     name: 'FSV 2071 - Kühlkurve WL2 maximale Vorlauftemperatur'
     device_id: fsv_2
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_2071
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2071).has_state()) return NAN;
-      return id(fsv_2071).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2072
+    nasa_device_id: samsung_indoor
     name: 'FSV 2072 - Kühlkurve WL2 minimale Vorlauftemperatur'
     device_id: fsv_2
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_2072
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2072).has_state()) return NAN;
-      return id(fsv_2072).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3021
+    nasa_device_id: samsung_indoor
     name: 'FSV 3021 - Warmwasser maximale Wärmepumpentemperatur'
     device_id: fsv_3
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_3021
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3021).has_state()) return NAN;
-      return id(fsv_3021).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3022
+    nasa_device_id: samsung_indoor
     name: 'FSV 3022 - Warmwasser Ausschalthysterese'
     device_id: fsv_3
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_3022
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3022).has_state()) return NAN;
-      return id(fsv_3022).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3023
+    nasa_device_id: samsung_indoor
     name: 'FSV 3023 - Warmwasser Einschalthysterese'
     device_id: fsv_3
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_3023
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3023).has_state()) return NAN;
-      return id(fsv_3023).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3024
+    nasa_device_id: samsung_indoor
     name: 'FSV 3024 - Raumheizung Mindestlaufzeit'
     device_id: fsv_3
-    unit_of_measurement: 'min'
+    id: fsv_3024
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3024).has_state()) return NAN;
-      return id(fsv_3024).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3025
+    nasa_device_id: samsung_indoor
     name: 'FSV 3025 - Warmwasser Wärmepumpe maximale Laufzeit'
     device_id: fsv_3
-    unit_of_measurement: 'min'
+    id: fsv_3025
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3025).has_state()) return NAN;
-      return id(fsv_3025).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3026
+    nasa_device_id: samsung_indoor
     name: 'FSV 3026 - Raumheizung maximale Laufzeit zwischen Warmwasser'
     device_id: fsv_3
-    unit_of_measurement: 'h'
+    id: fsv_3026_anzeige
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3026).has_state()) return NAN;
-      return id(fsv_3026).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3032
+    nasa_device_id: samsung_indoor
     name: 'FSV 3032 - Warmwasser Heizstab Einschaltverzögerung'
     device_id: fsv_3
-    unit_of_measurement: 'min'
+    id: fsv_3032_anzeige
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3032).has_state()) return NAN;
-      return id(fsv_3032).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3033
+    nasa_device_id: samsung_indoor
     name: 'FSV 3033 - Warmwasser Heizstab Temperaturüberschwingung'
     device_id: fsv_3
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_3033
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3033).has_state()) return NAN;
-      return id(fsv_3033).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3043
+    nasa_device_id: samsung_indoor
     name: 'FSV 3043 - Warmwasser thermische Desinfektion Startstunde'
     device_id: fsv_3
-    unit_of_measurement: 'h'
+    id: fsv_3043
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3043).has_state()) return NAN;
-      return id(fsv_3043).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3044
+    nasa_device_id: samsung_indoor
     name: 'FSV 3044 - Warmwasser thermische Desinfektion Zieltemperatur'
     device_id: fsv_3
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_3044
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3044).has_state()) return NAN;
-      return id(fsv_3044).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3045
+    nasa_device_id: samsung_indoor
     name: 'FSV 3045 - Warmwasser thermische Desinfektion Dauer'
     device_id: fsv_3
-    unit_of_measurement: 'min'
+    id: fsv_3045
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3045).has_state()) return NAN;
-      return id(fsv_3045).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3052
+    nasa_device_id: samsung_indoor
     name: 'FSV 3052 - Warmwasser Timer-Aus Zeitdauer'
     device_id: fsv_3
-    unit_of_measurement: 'min'
+    id: fsv_3052
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3052).has_state()) return NAN;
-      return id(fsv_3052).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3046
+    nasa_device_id: samsung_indoor
     name: 'FSV 3046 - Warmwasser thermische Desinfektion Zeitlimit'
     device_id: fsv_3
-    unit_of_measurement: 'h'
+    id: fsv_3046
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3046).has_state()) return NAN;
-      return id(fsv_3046).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3081
+    nasa_device_id: samsung_indoor
     name: 'FSV 3081 - Zusatzheizung Stufe 1 Nennleistung'
     device_id: fsv_3
-    unit_of_measurement: 'kW'
+    id: fsv_3081
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3081).has_state()) return NAN;
-      return id(fsv_3081).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3082
+    nasa_device_id: samsung_indoor
     name: 'FSV 3082 - Zusatzheizung Stufe 2 Nennleistung'
     device_id: fsv_3
-    unit_of_measurement: 'kW'
+    id: fsv_3082
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3082).has_state()) return NAN;
-      return id(fsv_3082).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3083
+    nasa_device_id: samsung_indoor
     name: 'FSV 3083 - Warmwasser Heizstab Nennleistung'
     device_id: fsv_3
-    unit_of_measurement: 'kW'
+    id: fsv_3083
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3083).has_state()) return NAN;
-      return id(fsv_3083).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4012
+    nasa_device_id: samsung_indoor
     name: 'FSV 4012 - Außentemperatur für Vorrangregelung'
     device_id: fsv_4
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_4012
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4012).has_state()) return NAN;
-      return id(fsv_4012).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4013
+    nasa_device_id: samsung_indoor
     name: 'FSV 4013 - Heizung Abschalttemperatur außen'
     device_id: fsv_4
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_4013_anzeige
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4013).has_state()) return NAN;
-      return id(fsv_4013).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4024
+    nasa_device_id: samsung_indoor
     name: 'FSV 4024 - Zusatzheizung Außentemperaturschwelle'
     device_id: fsv_4
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_4024_anzeige
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4024).has_state()) return NAN;
-      return id(fsv_4024).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4025
+    nasa_device_id: samsung_indoor
     name: 'FSV 4025 - Zusatzheizung Abtauunterstützung Temperaturschwelle'
     device_id: fsv_4
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_4025
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4025).has_state()) return NAN;
-      return id(fsv_4025).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4033
+    nasa_device_id: samsung_indoor
     name: 'FSV 4033 - Externe Wärmequelle Außentemperaturschwelle'
     device_id: fsv_4
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_4033
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4033).has_state()) return NAN;
-      return id(fsv_4033).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4042
+    nasa_device_id: samsung_indoor
     name: 'FSV 4042 - Mischventil Heizen Sollspreizung'
     device_id: fsv_4
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_4042
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4042).has_state()) return NAN;
-      return id(fsv_4042).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4043
+    nasa_device_id: samsung_indoor
     name: 'FSV 4043 - Mischventil Kühlen Sollspreizung'
     device_id: fsv_4
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_4043
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4043).has_state()) return NAN;
-      return id(fsv_4043).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4044
+    nasa_device_id: samsung_indoor
     name: 'FSV 4044 - Mischventil Regelfaktor'
     device_id: fsv_4
+    id: fsv_4044
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4044).has_state()) return NAN;
-      return id(fsv_4044).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4045
+    nasa_device_id: samsung_indoor
     name: 'FSV 4045 - Mischventil Regelintervall'
     device_id: fsv_4
-    unit_of_measurement: 'min'
+    id: fsv_4045
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4045).has_state()) return NAN;
-      return id(fsv_4045).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4046
+    nasa_device_id: samsung_indoor
     name: 'FSV 4046 - Mischventil Stellzeit'
     device_id: fsv_4
-    unit_of_measurement: 's'
+    id: fsv_4046
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4046).has_state()) return NAN;
-      return id(fsv_4046).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5011
+    nasa_device_id: samsung_indoor
     name: 'FSV 5011 - Smart Grid Kühlung Vorlauftemperatur'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5011
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5011).has_state()) return NAN;
-      return id(fsv_5011).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5013
+    nasa_device_id: samsung_indoor
     name: 'FSV 5013 - Smart Grid Heizung Vorlauftemperatur'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5013
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5013).has_state()) return NAN;
-      return id(fsv_5013).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5014
+    nasa_device_id: samsung_indoor
     name: 'FSV 5014 - Smart Grid Heizung Raumtemperatur'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5014
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5014).has_state()) return NAN;
-      return id(fsv_5014).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5015
+    nasa_device_id: samsung_indoor
     name: 'FSV 5015 - Smart Grid Kühlkurve WL1 Temperatur'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5015
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5015).has_state()) return NAN;
-      return id(fsv_5015).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5016
+    nasa_device_id: samsung_indoor
     name: 'FSV 5016 - Smart Grid Kühlkurve WL2 Temperatur'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5016
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5016).has_state()) return NAN;
-      return id(fsv_5016).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5017
+    nasa_device_id: samsung_indoor
     name: 'FSV 5017 - Smart Grid Heizkurve WL1 Temperatur'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5017
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5017).has_state()) return NAN;
-      return id(fsv_5017).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5018
+    nasa_device_id: samsung_indoor
     name: 'FSV 5018 - Smart Grid Heizkurve WL2 Temperatur'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5018
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5018).has_state()) return NAN;
-      return id(fsv_5018).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5019
+    nasa_device_id: samsung_indoor
     name: 'FSV 5019 - Smart Grid Warmwasser Speichertemperatur'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5019
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5019).has_state()) return NAN;
-      return id(fsv_5019).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5021
+    nasa_device_id: samsung_indoor
     name: 'FSV 5021 - Warmwasser Sparbetrieb Temperaturabsenkung'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5021
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5021).has_state()) return NAN;
-      return id(fsv_5021).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5023
+    nasa_device_id: samsung_indoor
     name: 'FSV 5023 - Warmwasser Sparbetrieb Thermo-Ein Temperatur'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5023
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5023).has_state()) return NAN;
-      return id(fsv_5023).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5082
+    nasa_device_id: samsung_indoor
     name: 'FSV 5082 - Photovoltaik Kühlung Temperaturversatz'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5082
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5082).has_state()) return NAN;
-      return id(fsv_5082).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5083
+    nasa_device_id: samsung_indoor
     name: 'FSV 5083 - Photovoltaik Heizung Temperaturversatz'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5083
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5083).has_state()) return NAN;
-      return id(fsv_5083).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5092
+    nasa_device_id: samsung_indoor
     name: 'FSV 5092 - Smart Grid Heizung Temperaturänderung'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5092
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5092).has_state()) return NAN;
-      return id(fsv_5092).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5093
+    nasa_device_id: samsung_indoor
     name: 'FSV 5093 - Smart Grid Warmwasser Temperaturänderung'
     device_id: fsv_5
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_5093
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_5093).has_state()) return NAN;
-      return id(fsv_5093).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4052
+    nasa_device_id: samsung_indoor
     name: 'FSV 4052 - Inverterpumpe Sollspreizung'
     device_id: fsv_4
-    unit_of_measurement: '°C'
-    device_class: temperature
+    id: fsv_4052_anzeige
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4052).has_state()) return NAN;
-      return id(fsv_4052).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4053
+    nasa_device_id: samsung_indoor
     name: 'FSV 4053 - Inverterpumpe Regelfaktor'
     device_id: fsv_4
+    id: fsv_4053
     state_class: measurement
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4053).has_state()) return NAN;
-      return id(fsv_4053).state;
-    filters:
-      - delta: 0  # nur echte Änderungen senden
+    accuracy_decimals: 1
 
 
   # interne Zahlenwerte für die Aktion der Climate-Kacheln
@@ -5628,109 +4245,96 @@ binary_sensor:
     message: 0x80d7
     nasa_device_id: samsung_outdoor
     name: 'Plattenwärmetauscher Zusatzheizung Status'
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3031
+    nasa_device_id: samsung_indoor
     name: 'FSV 3031 - Warmwasser Heizstab Freigabe'
     device_id: fsv_3
-    entity_category: diagnostic
-    lambda: |-
-      if (!id(fsv_3031).has_state()) return {};
-      return id(fsv_3031).state;
+    id: fsv_3031
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3041
+    nasa_device_id: samsung_indoor
     name: 'FSV 3041 - Warmwasser thermische Desinfektion aktiv'
     device_id: fsv_3
-    entity_category: diagnostic
-    lambda: |-
-      if (!id(fsv_3041).has_state()) return {};
-      return id(fsv_3041).state;
+    id: fsv_3041
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3051
+    nasa_device_id: samsung_indoor
     name: 'FSV 3051 - Warmwasser Timer-Aus aktiviert'
     device_id: fsv_3
-    entity_category: diagnostic
-    lambda: |-
-      if (!id(fsv_3051).has_state()) return {};
-      return id(fsv_3051).state;
+    id: fsv_3051
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4023
+    nasa_device_id: samsung_indoor
     name: 'FSV 4023 - Zusatzheizung Kältekompensation'
     device_id: fsv_4
-    entity_category: diagnostic
-    lambda: |-
-      if (!id(fsv_4023).has_state()) return {};
-      return id(fsv_4023).state;
+    id: fsv_4023
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4031
+    nasa_device_id: samsung_indoor
     name: 'FSV 4031 - Externe Wärmequelle Freigabe'
     device_id: fsv_4
-    entity_category: diagnostic
-    lambda: |-
-      if (!id(fsv_4031).has_state()) return {};
-      return id(fsv_4031).state;
+    id: fsv_4031
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4032
+    nasa_device_id: samsung_indoor
     name: 'FSV 4032 - Externe Wärmequelle Priorität'
     device_id: fsv_4
-    entity_category: diagnostic
-    lambda: |-
-      if (!id(fsv_4032).has_state()) return {};
-      return id(fsv_4032).state;
+    id: fsv_4032
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4061
+    nasa_device_id: samsung_indoor
     name: 'FSV 4061 - Zonenregelung aktiviert'
     device_id: fsv_4
-    entity_category: diagnostic
-    lambda: |-
-      if (!id(fsv_4061).has_state()) return {};
-      return id(fsv_4061).state;
+    id: fsv_4061
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5022
+    nasa_device_id: samsung_indoor
     name: 'FSV 5022 - Warmwasser Sparbetrieb aktiviert'
     device_id: fsv_5
-    entity_category: diagnostic
-    lambda: |-
-      if (!id(fsv_5022).has_state()) return {};
-      return id(fsv_5022).state;
+    id: fsv_5022
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5041
+    nasa_device_id: samsung_indoor
     name: 'FSV 5041 - Netzbetreiber Fernsteuerung aktiviert'
     device_id: fsv_5
-    entity_category: diagnostic
-    lambda: |-
-      if (!id(fsv_5041).has_state()) return {};
-      return id(fsv_5041).state;
+    id: fsv_5041
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5051
+    nasa_device_id: samsung_indoor
     name: 'FSV 5051 - Verdichter Frequenzbegrenzungsfunktion aktiviert'
     device_id: fsv_5
-    entity_category: diagnostic
-    lambda: |-
-      if (!id(fsv_5051).has_state()) return {};
-      return id(fsv_5051).state;
+    id: fsv_5051
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5081
+    nasa_device_id: samsung_indoor
     name: 'FSV 5081 - Photovoltaiksteuerung aktiviert'
     device_id: fsv_5
-    entity_category: diagnostic
-    lambda: |-
-      if (!id(fsv_5081).has_state()) return {};
-      return id(fsv_5081).state;
+    id: fsv_5081
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5091
+    nasa_device_id: samsung_indoor
     name: 'FSV 5091 - Smart Grid Regelung aktiviert'
     device_id: fsv_5
-    entity_category: diagnostic
-    lambda: |-
-      if (!id(fsv_5091).has_state()) return {};
-      return id(fsv_5091).state;
+    id: fsv_5091
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 5094
+    nasa_device_id: samsung_indoor
     name: 'FSV 5094 - Smart Grid Warmwasser Betriebsart'
     device_id: fsv_5
-    entity_category: diagnostic
-    lambda: |-
-      if (!id(fsv_5094).has_state()) return {};
-      return id(fsv_5094).state;
+    id: fsv_5094
 
   - platform: template
     name: 'Nachtfenster aktiv (20–06)'
@@ -5844,38 +4448,13 @@ text_sensor:
     name: 'Fehlerhistorie Innengerät'
     device_id: nasa_roh
     entity_category: diagnostic
-  # FSV-Info 0x4612 (Antwort auf Leseanfrage mit FSV-Nummer): [FSV 2B] 01 [Typ] 01 [Min 2B] [Max 2B] [Wert 2B] 01 00 00 00
+  # FSV-Info 0x4612: letzte Antwort als Hex; die Werte liefern die Sensoren mit fsv:
   - platform: samsung_nasa
     message: 0x4612
     nasa_device_id: samsung_indoor
     name: 'FSV-Info Antwort (0x4612)'
     id: fsv_info_antwort
     entity_category: diagnostic
-    on_value:
-      - lambda: |-
-          // Antwort als Hex-Text: [FSV 2B] 01 [Typ] [x] [Min 2B] [Max 2B] [Wert 2B] ...; Typ 0x0A = Wert x 0,1
-          std::vector<uint8_t> b;
-          for (size_t i = 0; i + 1 < x.size(); i += 3) b.push_back((uint8_t) strtol(x.substr(i, 2).c_str(), nullptr, 16));
-          if (b.size() < 11) return;
-          const int nr = (b[0] << 8) | b[1];
-          const int16_t roh = (int16_t) ((b[9] << 8) | b[10]);
-          // Typ 0x0A und die Hysterese-FSV 1061-1064 in 0,1 K; -1 (FFFF) = nicht belegt
-          const bool zehntel = b[3] == 0x0A || (nr >= 1061 && nr <= 1064);
-          const float w = roh == -1 ? NAN : (zehntel ? roh / 10.0f : (float) roh);
-          switch (nr) {
-              case 1061: id(fsvinfo_1061).publish_state(w); break;
-              case 1062: id(fsvinfo_1062).publish_state(w); break;
-              case 1063: id(fsvinfo_1063).publish_state(w); break;
-              case 1064: id(fsvinfo_1064).publish_state(w); break;
-              case 4054: id(fsvinfo_4054).publish_state(w); break;
-              case 4062: id(fsvinfo_4062).publish_state(w); break;
-              case 4063: id(fsvinfo_4063).publish_state(w); break;
-              case 5033: id(fsvinfo_5033).publish_state(w); break;
-              case 6022: id(fsvinfo_6022).publish_state(w); break;
-              case 6031: id(fsvinfo_6031).publish_state(w); break;
-              case 6041: id(fsvinfo_6041).publish_state(w); break;
-              default: break;
-          }
   # --- NASA-Strukturen (23.10.2026): Inhalt als Text, wenn druckbar, sonst Hex; Bedeutung unbestätigt ---
   - platform: samsung_nasa
     message: 0x0600
@@ -5961,25 +4540,19 @@ text_sensor:
     device_id: nasa_roh
     entity_category: diagnostic
   # Lesende Anzeigen; keine select-Plattform und damit keine Schreibsteuerung.
-  # FSV 5042/5043: Optionstexte aus der Fork-Bibliothek (22.10.2026: 5042 = All, 5043 = High).
-  - platform: template
+  # FSV 5042/5043: Optionstexte aus der Bibliothek (22.10.2026: 5042 = All, 5043 = High).
+  - platform: samsung_nasa
+    fsv: 5042
+    nasa_device_id: samsung_indoor
     name: 'FSV 5042 - Waermequelle bei Betriebsbegrenzung'
     device_id: fsv_5
-    id: fsv_5042_readonly
-    entity_category: diagnostic
-    update_interval: 10s
-    lambda: |-
-      if (!id(fsv_5042).has_state()) return {};
-      return id(fsv_5042).current_option().str();
-  - platform: template
+    id: fsv_5042
+  - platform: samsung_nasa
+    fsv: 5043
+    nasa_device_id: samsung_indoor
     name: 'FSV 5043 - Kontaktlogik Benefit kWh'
     device_id: fsv_5
-    id: fsv_5043_readonly
-    entity_category: diagnostic
-    update_interval: 10s
-    lambda: |-
-      if (!id(fsv_5043).has_state()) return {};
-      return id(fsv_5043).current_option().str();
+    id: fsv_5043
   # --- NASA-Rohwerte (22.10.2026): beobachtete bzw. bei Beormund vordefinierte Kennungen, neutral benannt, unskaliert; Bedeutung unbestätigt ---
   - platform: samsung_nasa
     message: 0x8003
@@ -6087,131 +4660,103 @@ text_sensor:
     message: 0x8235
     nasa_device_id: samsung_outdoor
     name: 'Samsung Fehlerbeschreibung'
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2041
+    nasa_device_id: samsung_indoor
     name: 'FSV 2041 - Heizkurve WL1 oder WL2 Auswahl'
     device_id: fsv_2
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2041).has_state()) return {};
-      return id(fsv_2041).current_option().str();
+    id: fsv_2041
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2081
+    nasa_device_id: samsung_indoor
     name: 'FSV 2081 - Kühlkurve WL1 oder WL2 Auswahl'
     device_id: fsv_2
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2081).has_state()) return {};
-      return id(fsv_2081).current_option().str();
+    id: fsv_2081
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2091
+    nasa_device_id: samsung_indoor
     name: 'FSV 2091 - Externer Raumthermostat Zone 1'
     device_id: fsv_2
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2091).has_state()) return {};
-      return id(fsv_2091).current_option().str();
+    id: fsv_2091_anzeige
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2092
+    nasa_device_id: samsung_indoor
     name: 'FSV 2092 - Externer Raumthermostat Zone 2'
     device_id: fsv_2
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2092).has_state()) return {};
-      return id(fsv_2092).current_option().str();
+    id: fsv_2092
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 2093
+    nasa_device_id: samsung_indoor
     name: 'FSV 2093 - Raumtemperaturregelung Betriebsart'
     device_id: fsv_2
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_2093).has_state()) return {};
-      return id(fsv_2093).current_option().str();
+    id: fsv_2093_anzeige
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3011
+    nasa_device_id: samsung_indoor
     name: 'FSV 3011 - Warmwasserbereitung aktivierte Betriebsart'
     device_id: fsv_3
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3011).has_state()) return {};
-      return id(fsv_3011).current_option().str();
+    id: fsv_3011
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3042
+    nasa_device_id: samsung_indoor
     name: 'FSV 3042 - Warmwasser thermische Desinfektion Wochentag'
     device_id: fsv_3
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3042).has_state()) return {};
-      return id(fsv_3042).current_option().str();
+    id: fsv_3042
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3061
+    nasa_device_id: samsung_indoor
     name: 'FSV 3061 - Solarthermie oder Warmwasserthermostat aktiviert'
     device_id: fsv_3
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3061).has_state()) return {};
-      return id(fsv_3061).current_option().str();
+    id: fsv_3061
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 3071
+    nasa_device_id: samsung_indoor
     name: 'FSV 3071 - Dreiwegeventil Ausrichtung'
     device_id: fsv_3
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_3071).has_state()) return {};
-      return id(fsv_3071).current_option().str();
+    id: fsv_3071
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4011
+    nasa_device_id: samsung_indoor
     name: 'FSV 4011 - Vorrang Raumheizung oder Warmwasser'
     device_id: fsv_4
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4011).has_state()) return {};
-      return id(fsv_4011).current_option().str();
+    id: fsv_4011
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4021
+    nasa_device_id: samsung_indoor
     name: 'FSV 4021 - Elektrische Zusatzheizung Betriebsart'
     device_id: fsv_4
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4021).has_state()) return {};
-      return id(fsv_4021).current_option().str();
+    id: fsv_4021
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4022
+    nasa_device_id: samsung_indoor
     name: 'FSV 4022 - Zusatzheizung und Warmwasser Heizstab Priorität'
     device_id: fsv_4
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4022).has_state()) return {};
-      return id(fsv_4022).current_option().str();
+    id: fsv_4022
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4041
+    nasa_device_id: samsung_indoor
     name: 'FSV 4041 - Mischventil Installation und Betriebsart'
     device_id: fsv_4
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4041).has_state()) return {};
-      return id(fsv_4041).current_option().str();
+    id: fsv_4041
 
-  - platform: template
+  - platform: samsung_nasa
+    fsv: 4051
+    nasa_device_id: samsung_indoor
     name: 'FSV 4051 - Inverterpumpe PWM Regelmodus'
     device_id: fsv_4
-    entity_category: diagnostic
-    update_interval: 15s
-    lambda: |-
-      if (!id(fsv_4051).has_state()) return {};
-      return id(fsv_4051).current_option().str();
+    id: fsv_4051
 
 
 
@@ -6464,7 +5009,7 @@ button:
                 data_type: write
 
   # Fehlerdaten des Aussengeraets abfragen (Telegramme 31.10.2026 am Bus mitgeschnitten). Antworten nur im Rohbyte-Mitschnitt
-  # (Debug & Syslog + NASA Rohbytes), Auswertung: docker-ki-environment/scripts/wp-860b-dekodieren.py.
+  # (Debug & Syslog + NASA Rohbytes), Auswertung mit einem eigenen Skript.
   # Weitere FSV über FSV-Info lesen (0x4612, NASA READ an 20.00.00, Nutzdaten = FSV-Nummer + 13 x 0), wie das WLAN-Modul beim Start. Nur lesend.
   - platform: template
     name: 'FSV über FSV-Info lesen (0x4612)'
@@ -6564,10 +5109,10 @@ script:
       - samsung_nasa.request_read:
           id: [wp_nasa_8287_capa, wp_nasa_82e3_capa]  # statische Gerätedaten
       - delay: 2s
-      - script.execute: fsv_info_lesen
-      - script.wait: fsv_info_lesen
-      - script.execute: geraetedaten_lesen
-      - script.wait: geraetedaten_lesen
+      # Gerätedaten und FSV-Info liest die Komponente beim Start selbst (structure_reads, fsv:)
+      - samsung_nasa.request_read:
+          addressed: true
+          id: [wp_nasa_0025_wifikit]
       # Werte, die sonst erst mit der nächsten Rundsendung kämen
       - samsung_nasa.request_read:
           id: [zone1_target, dhw_target, outlet_target, water_law_target, pump_pwm, since_install,
@@ -6802,69 +5347,6 @@ script:
   - id: fsv_info_lesen
     mode: single
     then:
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x4612
-          data_type: read
-          payload: [0x04, 0x25, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x4612
-          data_type: read
-          payload: [0x04, 0x26, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x4612
-          data_type: read
-          payload: [0x04, 0x27, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x4612
-          data_type: read
-          payload: [0x04, 0x28, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x4612
-          data_type: read
-          payload: [0x0F, 0xD6, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x4612
-          data_type: read
-          payload: [0x0F, 0xDE, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x4612
-          data_type: read
-          payload: [0x0F, 0xDF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x4612
-          data_type: read
-          payload: [0x17, 0x86, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x4612
-          data_type: read
-          payload: [0x13, 0xA9, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x4612
-          data_type: read
-          payload: [0x17, 0x8F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x4612
-          data_type: read
-          payload: [0x17, 0x99, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
+      - samsung_nasa.request_read:
+          id: [fsvinfo_1061, fsvinfo_1062, fsvinfo_1063, fsvinfo_1064, fsvinfo_4054, fsvinfo_4062, fsvinfo_4063, fsvinfo_5033,
+               fsvinfo_6022, fsvinfo_6031, fsvinfo_6041]

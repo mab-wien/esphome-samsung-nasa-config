@@ -22,7 +22,14 @@ die Zähler „Backup-Heater Energie“ und „Heizstab Energie“ zurück.
 - Busadresse des WLAN-Moduls wird selbst erkannt (`62.xx.xx`, #178); ein Sensor zeigt die aktuelle, denn sie kann wechseln
 - Angepasst an ESPHome 2026.12
 - Vorlauf-Soll und Vorlaufabweichung rechnen mit dem wirksamen Ziel (0x4202), auch im Thermostatbetrieb
-- Komponente `samsung_nasa` auf `0bca5f0`: unvollständige Pakete werden sicher verworfen (#174) und nicht mehr mehrfach
+- FSV-Anzeigen sind jetzt echte Nur-Lese-Sensoren der Komponente (`fsv:`) statt interner Einstellung plus Template-Kopie;
+  Namen und entity_ids bleiben gleich, 13 FSV haben zusätzlich eine Geräteklasse (Dauer, Leistung)
+- `delta: 0` gilt einmal für alle NASA-Sensoren statt je Sensor; Gerätedaten liest die Komponente nach dem Start selbst
+  (`structure_reads`)
+- FSV 3026 und 3046 zeigen auch Teile einer Stunde (vorher auf ganze Stunden abgeschnitten); die Zahl der angezeigten
+  Nachkommastellen bleibt bei allen FSV wie bisher
+- Komponente `samsung_nasa` vorerst aus dem Fork (`cf65355`), bis die Erweiterungen bei Beormund übernommen sind;
+  unvollständige Pakete werden sicher verworfen (#174) und nicht mehr mehrfach
   als Fehler gezählt (#176)
 
 ## Entfernt

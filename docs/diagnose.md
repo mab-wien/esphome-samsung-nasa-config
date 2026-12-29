@@ -28,7 +28,7 @@ solche, die der ESP verwerfen musste: jede Lücke in `q` ist ein Verlust, am ESP
 
 ## NASA-Katalog (Analyse-Server)
 
-Der Dienst `nasa-katalog` (docker-ki-environment, `docker/syslog-analyse`) liest die Syslog-Dateien mit und speichert in
+Der Dienst `nasa-katalog` (eigener Dienst auf dem Analyse-Server) liest die Syslog-Dateien mit und speichert in
 TimescaleDB (Schema `nasa`): ersten Wert und jede Änderung je Kennung und Quellgerät, Paketköpfe und Leseanfragen,
 Rohtelegramme, Störungen, Erfassungsfenster und manuelle Zeitmarken. Fremdnamen (Beormund, EHS-Sentinel) sind nur
 Hinweise; eigene Zuordnungen tragen den Status `vermutet` oder `bestaetigt` mit Beleg.
