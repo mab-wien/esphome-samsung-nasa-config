@@ -225,7 +225,7 @@ uart:
 
 
 external_components:
-  - source: github://Beormund/esphome-samsung-nasa@ddf2e878ce18046c5e9fb97c335d832950c39e1a   # Beormund main (enthält #154–#160, #174, #176)
+  - source: github://Beormund/esphome-samsung-nasa@0bca5f038ef8698fbb6c596c310b9b94d0a0d6a6   # Beormund test (enthält #154–#160, #174, #176, #178)
     components: [samsung_nasa]
 
 samsung_nasa:
@@ -242,10 +242,9 @@ samsung_nasa:
       id: samsung_indoor
     - address: 10.00.00
       id: samsung_outdoor
-    # WLAN-Modul MIM-H04EN (dezimal: 62.00.142). Stromausschalten am 29.12.2026 änderte die Adresse nicht, gewechselt hat sie
-    # beim EEPROM-Tausch am 15./16.12.2026 (vorher 62.00.91).
-    # Bleibt die MAC-Adresse „unbekannt“, die Adresse aus dem Sensor „WLAN-Modul Busadresse“ hier eintragen.
-    - address: 62.00.8e
+    # WLAN-Modul MIM-H04EN: 62.xx.xx = die Komponente übernimmt die Adresse selbst, sobald das Modul sendet (#178).
+    # Sie kann wechseln (EEPROM-Tausch 15./16.12.2026: 62.00.91 wurde 62.00.8e); der Sensor „WLAN-Modul Busadresse“ zeigt sie.
+    - address: 62.xx.xx
       id: samsung_wifikit
 
 # ACHTUNG: number/select/switch sind bei Beormund schreibfaehig. Nur Bestandssteuerungen
@@ -4070,8 +4069,8 @@ sensor:
     id: ipm1
     filters:
       - delta: 0  # nur echte Änderungen senden
-  # Kein Fühler, sondern berechnete Überhitzung (K). Bezug je nach Hauptsoftware des Außengeräts:
-  # 220706 = Heißgas - Hochdruck-Sättigung, 260310 = TOP1 - Hochdruck-Sättigung (~8 K höher). Stände nicht vergleichen.
+  # Kein Fühler, sondern berechnete Überhitzung (K). Hauptsoftware 260310: max(Heißgas, TOP1) - Hochdruck-Sättigung.
+  # Mit 220706 entsprach der Wert der Heißgasüberhitzung; ob dort anders gerechnet wurde, ist nicht belegt (TOP1 lag immer darunter).
   - platform: samsung_nasa
     message: 0x827a
     nasa_device_id: samsung_outdoor

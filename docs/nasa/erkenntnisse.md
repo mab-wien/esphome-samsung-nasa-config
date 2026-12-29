@@ -43,15 +43,16 @@ Weitere vermutete Bedeutungen stehen als Kommentar direkt bei den Rohwerten in d
 Geprüft am 25.12.2026 mit laufendem Heizstab: 4387 W = 1355 W + 3032 W. Backup-Heater und Heizstab sind in 0x8413 und
 0x8414 also schon enthalten, ihre eigenen Energiesensoren nicht noch einmal dazuzählen.
 
-**DSH1 (0x827A)** ist kein Fühler, sondern eine berechnete Überhitzung in K. Der Bezug hängt von der Hauptsoftware des
-Außengeräts ab:
+**DSH1 (0x827A)** ist kein Fühler, sondern eine berechnete Überhitzung in K. Mit Hauptsoftware 260310 gilt:
 
-| Hauptsoftware | DSH1 |
-|---|---|
-| 220706 | Heißgas (0x820A) − Hochdruck-Sättigung (0x829F) |
-| 260310 | TOP1 (0x8280) − Hochdruck-Sättigung, im Betrieb etwa 8 K höher |
+DSH1 = max(Heißgas 0x820A, TOP1 0x8280) − Hochdruck-Sättigung 0x829F
 
-Werte beider Stände nicht direkt vergleichen.
+Meist liegt TOP1 höher, DSH1 ist dann etwa 7 K größer als die Heißgasüberhitzung. In den 138 Minutenwerten mit höherem
+Heißgas folgte DSH1 dem Heißgas (Median der Abweichung in beiden Fällen unter 0,1 K).
+
+Mit Hauptsoftware 220706 entsprach DSH1 in den Messungen der Heißgasüberhitzung. TOP1 lag dort aber immer unter dem Heißgas,
+die Formel mit max() ergäbe also dasselbe. Eine andere Berechnung ist deshalb nicht belegt. Werte beider Stände trotzdem
+nicht direkt vergleichen.
 
 **Wärmeleistung (0x4426) und Wärmezähler (0x4427)** sind berechnet: Volumenstrom × (Tw2 − Tw1) × 4,18 × 0,995 / 60 in kW,
 dazu die Nennleistung eingeschalteter Heizer. Negative Spreizung (Abtauung) zählt als 0. Nachgerechnet über 3 Tage:

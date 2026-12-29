@@ -5,7 +5,7 @@ Aktuell auf dem ESP (Stand 29.12.2026):
 | | |
 |---|---|
 | ESPHome | 2026.12.3 |
-| Komponente `samsung_nasa` | [Beormund/esphome-samsung-nasa](https://github.com/Beormund/esphome-samsung-nasa) @ `ddf2e87` (`main`, enthält #154–#160, #174 und #176) |
+| Komponente `samsung_nasa` | [Beormund/esphome-samsung-nasa](https://github.com/Beormund/esphome-samsung-nasa) @ `0bca5f0` (`test`, enthält #154–#160, #174, #176 und #178) |
 | Absenderadresse | `80.ff.02` (`source_address`) |
 | Druckwerte | Hoch-/Niederdruck in bar (Überdruck) |
 | Flashen | OTA vom Server, siehe [README](../README.md#bauen-und-flashen) |

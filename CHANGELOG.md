@@ -19,10 +19,10 @@ die Zähler „Backup-Heater Energie“ und „Heizstab Energie“ zurück.
   10 Minuten unbekannt und die Energie zählt nicht weiter; die Laufzeit wird nur für vollständig gesehene Läufe gemeldet
 - Backup-Heater mit zweiter Stufe (FSV 3082) berücksichtigt, an einer zweistufigen Anlage noch nicht geprüft
 - Bedeutung vieler NASA-Rohwerte als Kommentar in der YAML, gesicherte Erkenntnisse in `docs/nasa/erkenntnisse.md`
-- Busadresse des WLAN-Moduls aktualisiert; ein Sensor zeigt die aktuelle, denn sie kann wechseln
+- Busadresse des WLAN-Moduls wird selbst erkannt (`62.xx.xx`, #178); ein Sensor zeigt die aktuelle, denn sie kann wechseln
 - Angepasst an ESPHome 2026.12
 - Vorlauf-Soll und Vorlaufabweichung rechnen mit dem wirksamen Ziel (0x4202), auch im Thermostatbetrieb
-- Komponente `samsung_nasa` auf `ddf2e87`: unvollständige Pakete werden sicher verworfen (#174) und nicht mehr mehrfach
+- Komponente `samsung_nasa` auf `0bca5f0`: unvollständige Pakete werden sicher verworfen (#174) und nicht mehr mehrfach
   als Fehler gezählt (#176)
 
 ## Entfernt

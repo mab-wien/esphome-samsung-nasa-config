@@ -26,7 +26,7 @@ Abgleich 29.10. 23:58–23:59:58: Zahl der Wertwechsel in der Datenbank gleich d
 
 ## Befunde (beobachtet / vermutet / bestätigt)
 
-- 0x827A: Rohwert /10 = K. Mit Hauptsoftware 220706 gleich 0x820A − 0x829F (Heißgas minus Hochdruck-Sättigung), mit 260310 gleich 0x8280 − 0x829F (TOP1). Kein Fühler, siehe [Erkenntnisse](erkenntnisse.md#bestätigt).
+- 0x827A: Rohwert /10 = K. Mit Hauptsoftware 260310 gleich max(0x820A, 0x8280) − 0x829F (Heißgas oder TOP1 minus Hochdruck-Sättigung); mit 220706 entsprach der Wert 0x820A − 0x829F, eine andere Berechnung ist nicht belegt. Kein Fühler, siehe [Erkenntnisse](erkenntnisse.md#bestätigt).
 - 0x8404: beobachtet als Zustands-Bitfeld der Außeneinheit. Vermutet: Bit 26 Freigabe (fehlt in Prohibit), Bit 15 Regelbetrieb, Bit 9 Anforderung, Bit 6 Stillstand. Nicht bestätigt.
 - 0x8404 = 0x800040 tritt auch bei Stopp ohne Fehler auf (23.10.2026), also nicht E438-spezifisch.
 - 0x803F: beobachtet 0 im Normalbetrieb, 32 im E438-Fehlertelegramm, danach 43 bis zum Reset. Bedeutung offen, andere Fehler bisher nicht gesehen.
