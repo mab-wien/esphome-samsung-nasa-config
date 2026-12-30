@@ -1,6 +1,6 @@
 # Firmware-Stand
 
-Aktuell auf dem ESP (Stand 30.12.2026), entspricht der YAML in diesem Repository:
+Gebaut und geprüft mit (Stand 30.12.2026):
 
 | | |
 |---|---|
@@ -9,7 +9,6 @@ Aktuell auf dem ESP (Stand 30.12.2026), entspricht der YAML in diesem Repository
 | Absenderadresse | `80.ff.02` (`source_address`) |
 | Druckwerte | Hoch-/Niederdruck in bar (Überdruck) |
 | Flashen | OTA, siehe [README](../README.md#bauen-und-flashen) |
-| Schreibbare FSV | FSV 3026 (max. Heizzeit zwischen WW, 0,5–10 h), FSV 3032 (Heizstab-Verzögerung, 20–95 min), FSV 4013 (Heizgrenze außen, 10–35 °C), FSV 4024 (Außentemperaturschwelle der Zusatzheizung) und FSV 4052 (Inverterpumpe Sollspreizung, 2–8 K) als Zahl, FSV 2093 (Raumtemperaturregelung Betriebsart, 1–4) und FSV 2091 (Externer Raumthermostat Zone 1, 0–4, deutsche Texte nach MIM-E03EN-Handbuch S. 28) als Auswahl in HA |
 
 Der Thermostat-Eingang Zone 1 (NASA 0x4069, Klemmen B20/B22: 0 aus, 1 Kühlen, 2 Heizen) ist in HA sichtbar, um den
 Thermostatbetrieb (FSV 2091) zu kontrollieren.
@@ -43,11 +42,5 @@ Der Commit `ee01146` im Fork bleibt erhalten, solange die YAML darauf zeigt.
 
 ## Kennungen, die nur auf Anfrage kommen
 
-Diese Kennungen sendet das Außengerät nicht von sich aus. Der ESP liest sie alle 10 Minuten gezielt (`request_read` mit
-`addressed: true` an 10.00.00, nur lesend): 0x808A, 0x80B7, 0x823A, 0x824A, 0x8257, 0x826A, 0x827B, 0x827D, 0x8283, 0x8289 bis
-0x8292, 0x8297, 0x8299, 0x829E, 0x82AB, 0x82AC, 0x82AD, 0x82B0, 0x82B1, 0x82C6, 0x82F3 und 0x840D.
-
-- In HA heißen die ungeklärten „Neu 0x… (unbekannt)“: Rohwerte ohne Skalierung, Bedeutung unbestätigt.
-- Sie haben `force_update: true` und keinen Änderungsfilter, damit HA auch unveränderte Antworten mit Empfangszeit speichert.
-- 0x840D ist ein Text mit `numeric_format: hex`, weil ein Gleitkommawert die unteren Bits von 32 Bit verliert.
-- Eine Abfrage vieler Kennungen auf einmal per Rundsendung brachte keine Antworten und kostete viel freien Speicher.
+Die EVI-Magnetventile 0x8022 und 0x8023 sendet das Außengerät nicht von sich aus. Der ESP liest sie alle 10 Minuten gezielt
+(`request_read` mit `addressed: true` an 10.00.00, nur lesend).

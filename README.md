@@ -1,16 +1,15 @@
 # Samsung EHS – ESPHome & Home Assistant
 
 ESPHome-Konfiguration für eine Samsung-EHS-Wärmepumpe (ClimateHub Mono, Inneneinheit AE260RNWMGG, Außeneinheit
-AE140BXYDGG) am internen NASA-Bus (RS485) – Messwerte, FSV-Anzeigen und ausgewählte Steuerungen in Home Assistant.
+AE140BXYDGG) am internen NASA-Bus (RS485) – Messwerte und FSV-Anzeigen in Home Assistant, nur lesend.
 
 > ⚠️ **Sicherheitshinweis**
 >
-> Nutzung auf eigene Verantwortung. Schreibende Aktionen – schreibbare Zahlen, Auswahlfelder und Schalter,
-> `request_write`, `request_write_as`, `send_structure` mit Datentyp Write und die Tasten in dieser Konfiguration –
-> verändern Einstellungen der Wärmepumpe. Nicht jede Kennung und nicht jeder Wert wird von jedem Gerät und jeder
-> Firmware unterstützt: nur senden, was die eigene Anlage nachweislich annimmt. Siehe [Warnung](#warnung) und die
-> Sicherheitshinweise im [README der Komponente](https://github.com/Beormund/esphome-samsung-nasa#readme) – beide
-> vor der Nutzung lesen.
+> Diese Konfiguration liest nur: Sie enthält keine Entität und keinen Befehl, der Einstellungen der Wärmepumpe ändert. Der
+> ESP sendet aber Leseanfragen auf dem internen Bus, Nutzung daher auf eigene Verantwortung. Siehe [Warnung](#warnung) und
+> die Sicherheitshinweise im [README der Komponente](https://github.com/Beormund/esphome-samsung-nasa#readme) – beide vor
+> der Nutzung lesen. Mit der Komponente lassen sich auch schreibende Entitäten anlegen (`number`, `select`, `switch`,
+> `climate`), hier sind sie bewusst nicht enthalten.
 >
 > Die Konfiguration ist auf genau diese Anlage abgestimmt und als Beispiel gedacht. Andere Geräte, Firmware-Stände
 > und Installationen (Zusatzheizung, mehrere Zonen, weitere Pumpen, externe Zähler) unterscheiden sich in
@@ -23,10 +22,10 @@ AE140BXYDGG) am internen NASA-Bus (RS485) – Messwerte, FSV-Anzeigen und ausgew
 
 | Pfad | Inhalt |
 |---|---|
-| [`esphome/esphome-samsung-hvac-bus.yaml`](esphome/esphome-samsung-hvac-bus.yaml) | vollständige Gerätekonfiguration (ESP32 M5Stack Atom) |
+| [`esphome/esphome-samsung-hvac-bus_ro.yaml`](esphome/esphome-samsung-hvac-bus_ro.yaml) | Gerätekonfiguration, nur lesend (ESP32 M5Stack Atom) |
 | [`esphome/secrets.example.yaml`](esphome/secrets.example.yaml) | Vorlage für `secrets.yaml` (echte Werte nie ins Repo) |
 | [`docs/entitaeten.md`](docs/entitaeten.md) | alle Entitäten mit Name, entity_id (`wp_*`), Quelle und Einheit |
-| [`docs/diagnose.md`](docs/diagnose.md) | Debug-Mitschnitt, Rohbytes, Syslog-Format, Fehlerdaten des Außengeräts |
+| [`docs/diagnose.md`](docs/diagnose.md) | Debug-Mitschnitt, Rohbytes, Syslog-Format, Geräte- und Fehlerdaten |
 | [`docs/firmware.md`](docs/firmware.md) | aktueller Firmware-Stand (ESPHome-Version, Komponente) |
 | [`CHANGELOG.md`](CHANGELOG.md) | Änderungen im Überblick |
 | [`docs/nasa/`](docs/nasa/) | Erkenntnisse zu NASA-Kennungen, Busadressen, Diagnose E438 |
@@ -69,8 +68,8 @@ Maßgeblich ist dieses Repository. Kompiliert wird in einem ESPHome-Container (g
 [`docs/firmware.md`](docs/firmware.md) aktualisieren.
 
 ```bash
-docker run --rm -v "$PWD/esphome:/config" esphome/esphome:2026.12.3 compile esphome-samsung-hvac-bus.yaml
-docker run --rm --network host -v "$PWD/esphome:/config" esphome/esphome:2026.12.3 upload esphome-samsung-hvac-bus.yaml --device <IP>
+docker run --rm -v "$PWD/esphome:/config" esphome/esphome:2026.12.3 compile esphome-samsung-hvac-bus_ro.yaml
+docker run --rm --network host -v "$PWD/esphome:/config" esphome/esphome:2026.12.3 upload esphome-samsung-hvac-bus_ro.yaml --device <IP>
 ```
 
 ## Namensschema
@@ -78,29 +77,25 @@ docker run --rm --network host -v "$PWD/esphome:/config" esphome/esphome:2026.12
 Deutsche Anzeigenamen ohne Geräte-Präfix; entity_ids einheitlich `wp_<name>`, FSV-Anzeigen `wp_fsv_NNNN`.
 Namen in der YAML nicht ändern: Home Assistant erkennt die Entitäten daran, ein neuer Name wäre eine neue Entität ohne
 Verlauf. Andere Anzeigenamen nur in Home Assistant vergeben.
-FSV sind reine Anzeigen (`sensor`, `text_sensor` oder `binary_sensor` mit `fsv:`, nicht schreibbar aus HA). Ausnahmen sind
-die unter [`docs/firmware.md`](docs/firmware.md) genannten schreibbaren FSV.
+FSV sind reine Anzeigen (`sensor`, `text_sensor` oder `binary_sensor` mit `fsv:`), Einstellungen erfolgen am Bedienteil.
 
 ## Nicht enthalten
 
 Diese Konfiguration deckt nur ab, was diese Anlage nutzt. Für andere Installationen kann Folgendes fehlen; die
 Komponente unterstützt es, siehe [README der Komponente](https://github.com/Beormund/esphome-samsung-nasa#readme):
 
-- **Climate-Kachel für den Heizungs-Sollwert** – die Kachel „Heizung“ zeigt nur Ein/Aus, Vorlauf und
-  Anforderung, weil die Anlage nach Heizkurve regelt (Versatz als eigene Zahl).
+- **Bedienung aus Home Assistant** (Ein/Aus, Sollwerte, Betriebsarten, FSV, Climate-Kacheln, Reset- und Servicebefehle) –
+  bewusst nicht enthalten. Diese Fassung liest nur.
 - **Zone 2** (Sollwerte, Ein/Aus, Raum- und Vorlauftemperatur) – hier nur als interne Rohwerte, da nicht verbaut.
 - **Kühlbetrieb** und Klimageräte-Werte (z. B. Luftfeuchte) – nicht genutzt.
 - **Fremdthermostate** (Anforderungssignale Zone 1/2) – nur als Rohwerte.
-- **Übrige FSV schreiben** – bis auf die unter [`docs/firmware.md`](docs/firmware.md) genannten sind FSV nur
-  lesbar; Einstellungen erfolgen am Bedienteil.
-- **Fehlerhistorie löschen** (0x40D6) – bewusst nicht enthalten.
+- **Ungeklärte Kennungen gezielt abfragen** – bewusst nicht enthalten.
 
 ## Warnung
 
-Das Projekt kommuniziert direkt mit dem internen Bus der Wärmepumpe. Schreibbare Entitäten wirken unmittelbar auf die
-Anlage. Falsche oder unbeabsichtigte Schreibvorgänge können Einstellungen verstellen, den Betrieb stören, Störungen
-auslösen oder die Anlage beschädigen. Nur Werte schreiben, deren Bedeutung und zulässigen Bereich man an der eigenen
-Anlage kennt. Nicht jede Kennung und nicht jeder Wert wird von jedem Gerät und jeder Firmware unterstützt. Die
+Das Projekt kommuniziert direkt mit dem internen Bus der Wärmepumpe. Diese Konfiguration sendet dort nur Leseanfragen. Auch
+damit sind Störungen der Buskommunikation nicht ausgeschlossen, zum Beispiel durch falschen Anschluss. Wer sie um schreibende
+Entitäten erweitert, kann Einstellungen verstellen, den Betrieb stören, Störungen auslösen oder die Anlage beschädigen. Die
 Sicherheitshinweise und Warnungen im [README der Komponente](https://github.com/Beormund/esphome-samsung-nasa#readme)
 gelten ebenso und sind vor der Nutzung zu lesen. Nutzung auf eigene Verantwortung.
 

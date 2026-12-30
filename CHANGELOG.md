@@ -7,14 +7,15 @@ die Zähler „Backup-Heater Energie“ und „Heizstab Energie“ zurück.
 
 - Lizenz: Apache License 2.0
 - Backup-Heater und Heizstab: Leistung, Energie und letzte Laufzeit (berechnet aus Ein/Aus × Nennleistung, FSV 3081/3083)
-- In Home Assistant einstellbar: FSV 2091, 2093, 3026, 3032, 4013, 4024 und 4052
-- Taste „Heizwasserpumpe auf Automatik“ (hebt eine feste Drehzahl-Vorgabe auf)
-- Weitere Rohwerte des Außengeräts für die Diagnose, darunter die EVI-Magnetventile, alle 10 Minuten gelesen
-- Diagnosesensoren für 0x0025, 0x828D–0x8292, 0x860A, 0x860D und 0x860F
+- EVI-Magnetventile werden alle 10 Minuten gelesen
+- Diagnosesensoren für 0x0025, 0x860A, 0x860D und 0x860F
 - NASA-Rohwerte als eigenes Untergerät, Thermostat-Eingang Zone 1 wieder sichtbar
 
 ## Geändert
 
+- Diese Konfiguration liest nur noch und heißt jetzt `esphome-samsung-hvac-bus_ro.yaml`. Entfallen sind alle Entitäten, die an die
+  Anlage schreiben (Ein/Aus, Sollwerte, Betriebsarten, einstellbare FSV, Climate-Kacheln, Reset- und Servicetasten), und die
+  Abfragen ungeklärter Kennungen. Sollwerte, Betriebsarten und Ein/Aus gibt es als Anzeige mit neuer entity_id
 - Backup-Heater und Heizstab: Leistung schaltet sofort mit dem Status, ohne Bus-Telegramme werden Status und Leistung nach
   10 Minuten unbekannt und die Energie zählt nicht weiter; die Laufzeit wird nur für vollständig gesehene Läufe gemeldet
 - Backup-Heater mit zweiter Stufe (FSV 3082) berücksichtigt, an einer zweistufigen Anlage noch nicht geprüft
@@ -37,13 +38,13 @@ die Zähler „Backup-Heater Energie“ und „Heizstab Energie“ zurück.
   Telegramme; 0x823F („Haupt-EEV Schritt“) ist kein Ventilschritt, 0x8234 („Verdampfer Temperatur“) keine Verdampfertemperatur,
   ihre Bedeutung ist unbestätigt. Die Namen in der YAML bleiben, weil Home Assistant die Sensoren daran erkennt
 - 0x440F zeigt nur noch den Fehlercode (untere 16 Bit), der neue Sensor „NASA 0x440F Rohwert“ den ganzen Wert
-- Einheit und Umrechnung für 0x22F7 (%), 0x4401 (W), 0x8405 (h), 0x8225, 0x8283 und 0x420C (Rohwert / 10 = °C) sowie 0x82A8
+- Einheit und Umrechnung für 0x22F7 (%), 0x4401 (W), 0x8405 (h), 0x8225 und 0x420C (Rohwert / 10 = °C) sowie 0x82A8
   und 0x82A9 (Rohwert / 8,6 = kW). Die bisherigen Rohwerte dieser Sensoren enden mit dem Umstieg
 - „OCT1 Temperatur“ und „Raumtemperatur“ kommen direkt vom Bus statt über Template-Sensoren; Werte und Namen bleiben gleich
 - Rund 240 überflüssige Zeilen in der YAML entfernt
 - Gerätedaten und Fehlerhistorie werden auch auf Tastendruck über `request_read` gelesen statt über einzelne
   `send_structure`-Blöcke; die Telegramme sind dieselben
-- `docs/entitaeten.md` enthält jetzt alle 380 Entitäten; übrige Dokumentation und Kommentare auf das gekürzt, was für andere
+- `docs/entitaeten.md` enthält jetzt alle Entitäten; übrige Dokumentation und Kommentare auf das gekürzt, was für andere
   Nutzer wichtig ist, Quellenangaben im README ergänzt
 
 ## Entfernt

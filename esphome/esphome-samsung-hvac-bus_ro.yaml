@@ -252,122 +252,6 @@ samsung_nasa:
     - address: 62.xx.xx
       id: samsung_wifikit
 
-# ACHTUNG: number/select/switch sind bei Beormund schreibfaehig. Nur Bestandssteuerungen
-# fuer den Nutzer freigegeben (dazu FSV 3026, 3032, 4013, 4024, 4052, 2093 und 2091 als deutsche Template-Auswahl); alle FSV-Anzeigen sind nur lesende Sensoren mit fsv:.
-
-number:
-  - platform: samsung_nasa
-    message: 0x4201
-    nasa_device_id: samsung_indoor
-    name: 'Raum Solltemperatur'
-    id: zone1_target
-  - platform: samsung_nasa
-    message: 0x4235
-    nasa_device_id: samsung_indoor
-    name: 'Warmwasser Solltemperatur'
-    id: dhw_target
-  - platform: samsung_nasa
-    message: 0x4247
-    nasa_device_id: samsung_indoor
-    name: 'Vorlauf Solltemperatur'
-    id: outlet_target
-  - platform: samsung_nasa
-    message: 0x4248
-    nasa_device_id: samsung_indoor
-    name: 'Heizkurvenversatz'
-    id: water_law_target
-  # Freigegebene FSV; alle anderen FSV gibt es nur lesend (sensor/text_sensor/binary_sensor mit fsv:).
-  - platform: samsung_nasa
-    fsv: 3026
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3026 - Raumheizung maximale Laufzeit zwischen Warmwasser'
-    id: fsv_3026
-    device_id: fsv_3
-    entity_category: config
-  - platform: samsung_nasa
-    fsv: 3032
-    nasa_device_id: samsung_indoor
-    name: 'FSV 3032 - Warmwasser Heizstab Einschaltverzögerung'
-    id: fsv_3032
-    device_id: fsv_3
-    entity_category: config
-  - platform: samsung_nasa
-    fsv: 4013
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4013 - Heizgrenze (Heizung aus über Außentemperatur)'
-    id: fsv_4013
-    device_id: fsv_4
-    entity_category: config
-  - platform: samsung_nasa
-    fsv: 4024
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4024 - Zusatzheizung Außentemperaturschwelle'
-    id: fsv_4024
-    device_id: fsv_4
-    entity_category: config
-  - platform: samsung_nasa
-    fsv: 4052
-    nasa_device_id: samsung_indoor
-    name: 'FSV 4052 - Inverterpumpe Sollspreizung'
-    id: fsv_4052
-    device_id: fsv_4
-    entity_category: config
-
-
-select:
-  - platform: samsung_nasa
-    message: 0x4001
-    nasa_device_id: samsung_indoor
-    name: 'Betriebsmodus'
-    id: heat_mode
-  - platform: samsung_nasa
-    message: 0x4066
-    nasa_device_id: samsung_indoor
-    name: 'Warmwasser Betriebsart'
-    id: dhw_mode
-  - platform: samsung_nasa
-    message: 0x406f
-    nasa_device_id: samsung_indoor
-    name: 'Temperaturreferenz'
-    id: temp_reference
-  - platform: samsung_nasa
-    fsv: 2091
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2091 - Externer Raumthermostat Zone 1 (intern)'
-    id: fsv_2091
-    internal: true  # in HA als deutsche Auswahl fsv_2091_auswahl (Bibliotheks-Texte nicht änderbar)
-  - platform: samsung_nasa
-    fsv: 2093
-    nasa_device_id: samsung_indoor
-    name: 'FSV 2093 - Raumtemperaturregelung Betriebsart'
-    id: fsv_2093
-    device_id: fsv_2
-  # FSV 2091 mit Texten nach MIM-E03EN-Handbuch S. 28; Index = FSV-Wert, schreibt über fsv_2091
-  - platform: template
-    name: 'FSV 2091 - Externer Raumthermostat Zone 1'
-    id: fsv_2091_auswahl
-    device_id: fsv_2
-    entity_category: config
-    icon: mdi:thermostat
-    update_interval: 15s
-    options:
-      - '0 – kein Thermostat'
-      - '1 – nur Thermostat'
-      - '2 – Thermostat oder Heizkurve, Pumpe aus'
-      - '3 – Thermostat oder Heizkurve, Pumpe ein'
-      - '4 – Thermostat oder Heizkurve, Pumpe 3 Min ein / 7 Min aus'
-    lambda: |-
-      if (!id(fsv_2091).has_state()) return {};
-      auto i = id(fsv_2091).active_index();
-      if (!i.has_value()) return {};
-      auto o = id(fsv_2091_auswahl).at(*i);
-      if (!o.has_value()) return {};
-      return std::string(*o);
-    set_action:
-      - select.set_index:
-          id: fsv_2091
-          index: !lambda 'return id(fsv_2091_auswahl).index_of(x).value_or(0);'
-
 switch:
   - platform: template
     name: 'Debug & Syslog'
@@ -421,21 +305,6 @@ switch:
           id(samsung_nasa_controller).set_debug_log_messages_raw(false);
           id(samsung_nasa_controller).set_debug_log_messages(id(debug_stream_enabled));
           id(samsung_nasa_controller).set_debug_log_undefined_messages(id(debug_stream_enabled));
-  - platform: samsung_nasa
-    message: 0x4000
-    nasa_device_id: samsung_indoor
-    name: 'Heizung Ein'
-    id: heating_power
-  - platform: samsung_nasa
-    message: 0x4065
-    nasa_device_id: samsung_indoor
-    name: 'Warmwasser Ein'
-    id: dhw_power
-  - platform: samsung_nasa
-    message: 0x4111
-    nasa_device_id: samsung_indoor
-    name: 'Automatische Reinigung'
-    id: auto_clean
 
 sensor:
   # Elektrische Heizer: Leistung aus Status x Nennleistung (FSV 3081/3082 Backup-Heater, FSV 3083 Heizstab, je kW),
@@ -521,107 +390,49 @@ sensor:
     unit_of_measurement: min
     accuracy_decimals: 1
     update_interval: never
-  # Neu/unbekannt, zweite Gruppe: in Abfragen veränderlich. Ohne Filter: jede Antwort wird veröffentlicht,
-  # HA führt die Empfangszeit als last_reported (auch bei gleichem Wert). Rohwert unskaliert, Bedeutung unbestätigt.
   - platform: samsung_nasa
-    message: 0x824A
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x824A (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_824a
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  # 0x8289-0x828C: Grenzkennlinien über der Außentemperatur Ta (°C), an 10.000 Messwerten geprüft (r = -1,000), Einheit offen:
-  # 0x8289 Kühlen leise = 680 - 13 x Ta, 0x828A Heizen leise = 446 - 13 x Ta,
-  # 0x828B Kühlen normal = 560 - 9 x Ta, 0x828C Heizen normal = 422 - 11 x Ta. Namen bleiben wegen der Entity-IDs.
-  - platform: samsung_nasa
-    message: 0x8289
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x8289 (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_8289
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x828A
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x828A (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_828a
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x828B
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x828B (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_828b
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x828C
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x828C (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_828c
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  # Feste Grenz- und Prozentwerte (60/50/85/100/65), je Kennung nicht zugeordnet; antworten nur auf gezielte Abfrage
-  - platform: samsung_nasa
-    message: 0x828D
-    nasa_device_id: samsung_outdoor
-    name: 'NASA 0x828D'
-    device_id: nasa_roh
-    id: wp_nasa_828d
-    entity_category: diagnostic
+    message: 0x4201
+    nasa_device_id: samsung_indoor
+    name: 'Raum Solltemperatur'
+    id: zone1_target
+    unit_of_measurement: '°C'
+    device_class: temperature
     state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - lambda: 'return (int16_t) (int32_t) x * 0.1f;'
   - platform: samsung_nasa
-    message: 0x828E
-    nasa_device_id: samsung_outdoor
-    name: 'NASA 0x828E'
-    device_id: nasa_roh
-    id: wp_nasa_828e
-    entity_category: diagnostic
+    message: 0x4235
+    nasa_device_id: samsung_indoor
+    name: 'Warmwasser Solltemperatur'
+    id: dhw_target
+    unit_of_measurement: '°C'
+    device_class: temperature
     state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - lambda: 'return (int16_t) (int32_t) x * 0.1f;'
   - platform: samsung_nasa
-    message: 0x828F
-    nasa_device_id: samsung_outdoor
-    name: 'NASA 0x828F'
-    device_id: nasa_roh
-    id: wp_nasa_828f
-    entity_category: diagnostic
+    message: 0x4247
+    nasa_device_id: samsung_indoor
+    name: 'Vorlauf Solltemperatur'
+    id: outlet_target
+    unit_of_measurement: '°C'
+    device_class: temperature
     state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - lambda: 'return (int16_t) (int32_t) x * 0.1f;'
   - platform: samsung_nasa
-    message: 0x8290
-    nasa_device_id: samsung_outdoor
-    name: 'NASA 0x8290'
-    device_id: nasa_roh
-    id: wp_nasa_8290
-    entity_category: diagnostic
+    message: 0x4248
+    nasa_device_id: samsung_indoor
+    name: 'Heizkurvenversatz'
+    id: water_law_target
+    unit_of_measurement: 'K'
     state_class: measurement
-  - platform: samsung_nasa
-    message: 0x8291
-    nasa_device_id: samsung_outdoor
-    name: 'NASA 0x8291'
-    device_id: nasa_roh
-    id: wp_nasa_8291
-    entity_category: diagnostic
-    state_class: measurement
-  - platform: samsung_nasa
-    message: 0x8292  # veränderlicher Regelwert (65-89), bisher immer gleich der Verdichterlast 0x8239; Bedeutung offen
-    nasa_device_id: samsung_outdoor
-    name: 'NASA 0x8292'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_nasa_8292
-    entity_category: diagnostic
-    state_class: measurement
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
+    accuracy_decimals: 1
+    filters:
+      - lambda: 'return (int16_t) (int32_t) x * 0.1f;'
   - platform: samsung_nasa
     message: 0x0025  # Multi-Tenant-Adresse; 255 = nicht verwendet (melden hier auch Innen- und Außengerät)
     nasa_device_id: samsung_wifikit
@@ -629,171 +440,6 @@ sensor:
     device_id: nasa_roh
     id: wp_nasa_0025_wifikit
     entity_category: diagnostic
-  - platform: samsung_nasa
-    message: 0x8297
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x8297 (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_8297
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x829E
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x829E (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_829e
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x826A
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x826A (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_826a
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x827B
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x827B (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_827b
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x827D
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x827D (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_827d
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x82AB
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x82AB (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_82ab
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  # Neu/unbekannt: Kennungen, die das Außengerät nicht von sich aus sendet.
-  # Gezielt (addressed) an 10.00.00 alle 10 min gelesen, nur lesend; Bedeutung unbekannt.
-  - platform: samsung_nasa
-    message: 0x80B7
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x80B7 (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_80b7
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x82B0
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x82B0 (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_82b0
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x82B1
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x82B1 (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_82b1
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x82AC
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x82AC (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_82ac
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x82AD
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x82AD (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_82ad
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x823A
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x823A (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_823a
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x8283  # gleicher Fühler wie 0x821C
-    preset: true
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x8283 (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_8283
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x82C6
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x82C6 (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_82c6
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x82F3
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x82F3 (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_82f3
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x8299
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x8299 (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_8299
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x808A
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x808A (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_808a
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  - platform: samsung_nasa
-    message: 0x8257
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x8257 (unbekannt)'
-    delta: null  # jeden Empfang weitergeben
-    device_id: nasa_roh
-    id: wp_neu_8257
-    entity_category: diagnostic
-    force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
   # FSV 2094 (0x412A) hat in der Komponente keinen Eintrag, daher als Rohwert.
   - platform: samsung_nasa
     message: 0x412A
@@ -1833,13 +1479,6 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8063'
     device_id: nasa_roh
-    entity_category: diagnostic
-  - platform: samsung_nasa
-    message: 0x8065
-    nasa_device_id: samsung_indoor
-    name: 'NASA 0x8065 OUTDOOR_SYSTEM_RESET'
-    device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x8066
@@ -3699,21 +3338,19 @@ sensor:
     accuracy_decimals: 1
 
 
-  # interne Zahlenwerte für die Aktion der Climate-Kacheln
-  - platform: samsung_nasa
-    message: 0x4067
-    nasa_device_id: samsung_indoor
-    name: 'Dreiwegeventil Code (intern)'
-    id: ventil_code
-    internal: true
-  - platform: samsung_nasa
-    message: 0x4028
-    nasa_device_id: samsung_indoor
-    name: 'Thermoanforderung Code (intern)'
-    id: thermo_code
-    internal: true
-
 binary_sensor:
+  - platform: samsung_nasa
+    message: 0x4000
+    nasa_device_id: samsung_indoor
+    name: 'Heizung Ein'
+  - platform: samsung_nasa
+    message: 0x4065
+    nasa_device_id: samsung_indoor
+    name: 'Warmwasser Ein'
+  - platform: samsung_nasa
+    message: 0x4111
+    nasa_device_id: samsung_indoor
+    name: 'Automatische Reinigung'
   # Einzelbits von 0x8404, nur beobachtete Bits, ohne Funktionszuordnung
   - platform: template
     name: 'NASA 0x8404 Bit 01'
@@ -3953,15 +3590,20 @@ binary_sensor:
       return id(fan_speed_rpm).state <= 320 && id(target_compressor_frequency).state <= 45;
 
 text_sensor:
-  # Neu/unbekannt: 0x840D (32 Bit) exakt als Hex-Text; ein Sensor (Float) würde die unteren Bits verlieren.
   - platform: samsung_nasa
-    message: 0x840D
-    nasa_device_id: samsung_outdoor
-    name: 'Neu 0x840D (unbekannt, hex)'
-    device_id: nasa_roh
-    id: wp_neu_840d
-    numeric_format: hex
-    entity_category: diagnostic
+    message: 0x4001
+    nasa_device_id: samsung_indoor
+    name: 'Betriebsmodus'
+    mapping:
+      0: 'Auto'
+      1: 'Kühlen'
+      2: 'Entfeuchten'
+      3: 'Lüften'
+      4: 'Heizen'
+  - platform: samsung_nasa
+    message: 0x4066
+    nasa_device_id: samsung_indoor
+    name: 'Warmwasser Betriebsart'
   # 0x8404 exakt (Ganzzahl ohne Gleitkommaverlust) und hexadezimal; Bedeutung offen
   - platform: samsung_nasa
     message: 0x8404
@@ -4375,68 +4017,14 @@ text_sensor:
     device_id: fsv_4
     id: fsv_4051
 
-# Climate-Kacheln (Komponente): Warmwasser mit Soll, Ist und Betriebsart als Preset; Heizung nur Ein/Aus, Vorlauf
-# und Anforderung – kein Sollwert, weil die Anlage nach Heizkurve regelt (Versatz bleibt eigene Zahl).
-climate:
-  - platform: samsung_nasa
-    name: 'Warmwasser'
-    id: climate_warmwasser
-    power_switch_id: dhw_power
-    current_temp_sensor_id: warm_water
-    target_temp_number_id: dhw_target
-    custom_preset_select_id: dhw_mode
-    action_mode_sensor:
-      id: ventil_code
-      mappings:
-        0: CLIMATE_ACTION_IDLE
-        1: CLIMATE_ACTION_HEATING
-    visual:
-      min_temperature: 30
-      max_temperature: 60
-      temperature_step:
-        target_temperature: 1
-        current_temperature: 0.1
-  - platform: samsung_nasa
-    name: 'Heizung'
-    id: climate_heizung
-    power_switch_id: heating_power
-    current_temp_sensor_id: water_out
-    action_mode_sensor:
-      id: thermo_code
-      mappings:
-        0: CLIMATE_ACTION_IDLE
-        1: CLIMATE_ACTION_HEATING
-    visual:
-      min_temperature: 15
-      max_temperature: 60
-      temperature_step:
-        target_temperature: 1
-        current_temperature: 0.1
-
 interval:
-  # Neu/unbekannt: alle 10 min gezielt beim Außengerät lesen (nur lesend)
+  # Alle 10 min gezielt beim Außengerät lesen, was es nicht von sich aus sendet (nur lesend)
   - interval: 600s
     then:
-      - samsung_nasa.request_read:
-          addressed: true
-          id: [wp_neu_80b7, wp_neu_82b0, wp_neu_82b1, wp_neu_82ac, wp_neu_82ad, wp_neu_823a, wp_neu_8283, wp_neu_82c6]
-      - delay: 3s
-      - samsung_nasa.request_read:
-          addressed: true
-          id: [wp_neu_82f3, wp_neu_8299, wp_neu_808a, wp_neu_8257, wp_neu_824a, wp_neu_8289, wp_neu_828a, wp_neu_828b]
-      - delay: 3s
-      - samsung_nasa.request_read:
-          addressed: true
-          id: [wp_neu_828c, wp_neu_8297, wp_neu_829e, wp_neu_826a, wp_neu_827b, wp_neu_827d, wp_neu_82ab, wp_neu_840d]
-      - delay: 3s
       # EVI-Magnetventile 0x8022/0x8023 werden nicht mehr von sich aus gesendet
       - samsung_nasa.request_read:
           addressed: true
           id: [evi_sol1_raw, evi_sol2_raw]
-      - delay: 3s
-      - samsung_nasa.request_read:
-          addressed: true
-          id: [wp_nasa_828d, wp_nasa_828e, wp_nasa_828f, wp_nasa_8290, wp_nasa_8291, wp_nasa_8292]
   # Heißgas-Sollwerte 0x8223/0x422B: gezielte Abfrage getestet, Außen- und Innengerät antworten
   # mit 65535 (= bei diesem Modell nicht vorhanden). Daher keine regelmäßige Abfrage.
   # Empfangszeitpunkte 0x803F/0x8404 einmal pro Minute veröffentlichen, nur wenn neu
@@ -4480,145 +4068,7 @@ interval:
       - script.execute: fsv_info_lesen
 
 button:
-  # Einmal-Abfrage weiterer Kennungen (gezielt an 10.00.00, nur lesend); Antworten erscheinen im Debug-Mitschnitt
-  # als 'Undefined'. Vorher 'Debug & Syslog' einschalten.
-  - platform: template
-    name: 'Unbekannte Kennungen einmal lesen'
-    id: unbekannte_kennungen_lesen
-    icon: mdi:magnify-scan
-    entity_category: diagnostic
-    on_press:
-      - lambda: |-
-          id(samsung_nasa_controller).set_debug_log_undefined_messages(true);
-      - lambda: |-
-          id(samsung_nasa_controller).read_from("10.00.00", {0x40A8, 0x40EA, 0x4109, 0x415A, 0x428E, 0x428F, 0x441C, 0x8002, 0x8004, 0x8006});
-      - delay: 4s
-      - lambda: |-
-          id(samsung_nasa_controller).read_from("10.00.00", {0x8007, 0x8008, 0x8009, 0x800A, 0x800B, 0x800E, 0x8030, 0x8036, 0x8043, 0x8057});
-      - delay: 4s
-      - lambda: |-
-          id(samsung_nasa_controller).read_from("10.00.00", {0x805F, 0x806B, 0x806C, 0x806D, 0x806E, 0x806F, 0x8070, 0x8071, 0x8072, 0x8073});
-      - delay: 4s
-      - lambda: |-
-          id(samsung_nasa_controller).read_from("10.00.00", {0x8074, 0x8076, 0x8082, 0x8084, 0x8085, 0x8086, 0x8087, 0x8088, 0x8089, 0x808B});
-      - delay: 4s
-      - lambda: |-
-          id(samsung_nasa_controller).read_from("10.00.00", {0x808C, 0x8090, 0x8091, 0x8093, 0x8094, 0x809B, 0x80C0, 0x80C2, 0x80C4, 0x80CF});
-      - delay: 4s
-      - lambda: |-
-          id(samsung_nasa_controller).read_from("10.00.00", {0x80DF, 0x8246, 0x824A, 0x824F, 0x8258, 0x8259, 0x825E, 0x8269, 0x826A, 0x827B});
-      - delay: 4s
-      - lambda: |-
-          id(samsung_nasa_controller).read_from("10.00.00", {0x827D, 0x8284, 0x8285, 0x8288, 0x8289, 0x828A, 0x828B, 0x828C, 0x828D, 0x828E});
-      - delay: 4s
-      - lambda: |-
-          id(samsung_nasa_controller).read_from("10.00.00", {0x828F, 0x8290, 0x8291, 0x8292, 0x8293, 0x8294, 0x8295, 0x8296, 0x8297, 0x829C});
-      - delay: 4s
-      - lambda: |-
-          id(samsung_nasa_controller).read_from("10.00.00", {0x829D, 0x829E, 0x82A1, 0x82A6, 0x82AB, 0x82AF, 0x82B4, 0x82B9, 0x82E2, 0x840A});
-      - delay: 4s
-      - lambda: |-
-          id(samsung_nasa_controller).read_from("10.00.00", {0x840D, 0x8418, 0x841B, 0x841C, 0x841D});
-      - delay: 4s
-      - delay: 20s
-      - lambda: |-
-          id(samsung_nasa_controller).set_debug_log_undefined_messages(false);
 
-  # EXPERIMENTELL: NASA 0x8065 = 1; Wirkung als K3-Reset nicht bestaetigt.
-  # Ausschliesslich manueller Aufruf. Keine automatische Fehlerquittierung.
-  - platform: template
-    name: 'E438 Reset-Test 0x8065'
-    id: e438_reset_test
-    icon: mdi:restart-alert
-    entity_category: diagnostic
-    on_press:
-      - if:
-          condition:
-            lambda: |-
-              if (!id(error_code).has_state() || !id(compressor_frequency).has_state() ||
-                  id(error_code).state != 438.0f || id(compressor_frequency).state != 0.0f) {
-                ESP_LOGW("reset_test", "Nicht gesendet: benoetigt E438 und Verdichter 0 Hz; Fehler=%.0f, Hz=%.1f",
-                         id(error_code).state, id(compressor_frequency).state);
-                return false;
-              }
-              static uint32_t last_attempt = 0;
-              const uint32_t now_ms = millis();
-              if (last_attempt != 0 && (uint32_t)(now_ms - last_attempt) < 60000) {
-                ESP_LOGW("reset_test", "Nicht gesendet: 60 Sekunden Abstand zwischen Testversuchen erforderlich");
-                return false;
-              }
-              last_attempt = now_ms;
-              ESP_LOGW("reset_test", "EXPERIMENT: NASA Request an 10.00.00: 0x8065 = 1; Resetwirkung NICHT bestaetigt");
-              return true;
-          then:
-            - samsung_nasa.request_write_as:
-                nasa_device_id: samsung_outdoor
-                message: 0x8065
-                value: 1
-                data_type: request
-
-  # Fehler-Reset: NASA WRITE (nicht Request) 0x8065 = 2 an 10.00.00.
-  # Wert 1 (obiger Test) setzte beim Reset auch Einstellungen zurück; Wert 2 wird als normaler Fehler-Reset vermutet.
-  # Nur manuell, nur bei E438 und stehendem Verdichter, 60 s Abstand. Nicht automatisch.
-  - platform: template
-    name: 'Fehler zurücksetzen (E438)'
-    id: e438_reset_write2
-    icon: mdi:restart
-    on_press:
-      - if:
-          condition:
-            lambda: |-
-              if (!id(error_code).has_state() || !id(compressor_frequency).has_state() ||
-                  id(error_code).state != 438.0f || id(compressor_frequency).state != 0.0f) {
-                ESP_LOGW("reset_test", "Nicht gesendet: benoetigt E438 und Verdichter 0 Hz; Fehler=%.0f, Hz=%.1f",
-                         id(error_code).state, id(compressor_frequency).state);
-                return false;
-              }
-              static uint32_t last_attempt = 0;
-              const uint32_t now_ms = millis();
-              if (last_attempt != 0 && (uint32_t)(now_ms - last_attempt) < 60000) {
-                ESP_LOGW("reset_test", "Nicht gesendet: 60 Sekunden Abstand erforderlich");
-                return false;
-              }
-              last_attempt = now_ms;
-              ESP_LOGW("reset_test", "NASA Write an 10.00.00: 0x8065 = 2 (Fehler-Reset)");
-              return true;
-          then:
-            - samsung_nasa.request_write_as:
-                nasa_device_id: samsung_outdoor
-                message: 0x8065
-                value: 2
-                data_type: write
-
-  # Heizwasserpumpe: Eine feste Drehzahl-Vorgabe über 0x40C4 (Werte 25–100) bleibt im Innengerät gespeichert und
-  # übersteuert die Regelung nach Sollspreizung (FSV 4052). 255 hebt die Vorgabe auf. Nur manuell, 60 s Abstand.
-  - platform: template
-    name: 'Heizwasserpumpe auf Automatik (0x40C4 = 255)'
-    id: pumpe_pwm_automatik
-    icon: mdi:pump
-    entity_category: config
-    on_press:
-      - if:
-          condition:
-            lambda: |-
-              static uint32_t last_attempt = 0;
-              const uint32_t now_ms = millis();
-              if (last_attempt != 0 && (uint32_t)(now_ms - last_attempt) < 60000) {
-                ESP_LOGW("pumpe", "Nicht gesendet: 60 Sekunden Abstand erforderlich");
-                return false;
-              }
-              last_attempt = now_ms;
-              ESP_LOGW("pumpe", "NASA Write an 20.00.00: 0x40C4 = 255 (feste Pumpendrehzahl aufheben)");
-              return true;
-          then:
-            - samsung_nasa.request_write_as:
-                nasa_device_id: samsung_indoor
-                message: 0x40c4
-                value: 255
-                data_type: write
-
-  # Fehlerdaten des Aussengeraets abfragen (Telegramme am Bus mitgeschnitten). Antworten nur im Rohbyte-Mitschnitt
-  # (Debug & Syslog + NASA Rohbytes), Auswertung mit einem eigenen Skript.
   # FSV ohne eigene Kennung über die FSV-Info lesen (0x4612 an 20.00.00), wie das WLAN-Modul beim Start. Nur lesend.
   - platform: template
     name: 'FSV über FSV-Info lesen (0x4612)'
@@ -4648,60 +4098,6 @@ button:
           format: "Lese 0x461E (Fehlerhistorie) von 20.00.00"
       - samsung_nasa.request_read:
           id: geraet_innen_fehlerhistorie
-  # 0x860B Zyklusdaten vor dem Fehler (Aussengeraet): Anfrage als Datentyp 2 (Write) an 10.00.00
-  # mit Nutzdaten 00 01 00 00 00 00 als Abrufbefehl; das Aussengeraet streamt 30 Datensaetze (1/min) x 13 Pakete.
-  # Exakte Wiederholung des mitgeschnittenen Telegramms, aendert laut Mitschnitt keine Einstellung. Mindestabstand 5 min.
-  - platform: template
-    name: 'Zyklusdaten vor Fehler 0x860B abrufen'
-    id: zyklusdaten_860b_abrufen
-    icon: mdi:chart-timeline-variant
-    entity_category: diagnostic
-    on_press:
-      - if:
-          condition:
-            lambda: |-
-              static uint32_t letzter = 0;
-              const uint32_t jetzt = millis();
-              if (letzter != 0 && (uint32_t)(jetzt - letzter) < 300000) {
-                ESP_LOGW("fehlerdaten", "0x860B nicht gesendet: 5 min Abstand erforderlich");
-                return false;
-              }
-              letzter = jetzt;
-              ESP_LOGW("fehlerdaten", "Rufe 0x860B (Zyklusdaten vor Fehler) von 10.00.00 ab");
-              return true;
-          then:
-            - samsung_nasa.send_structure:
-                nasa_device_id: samsung_outdoor
-                message: 0x860B
-                data_type: write
-                payload: [0x00, 0x01, 0x00, 0x00, 0x00, 0x00]
-  # 0x860B Betriebsart 3: Fehlercode-Historie des Aussengeraets (Ringspeicher 200 Eintraege, ohne Zeiten).
-  # Antwort 16 Pakete; Aufbau siehe README der Komponente (Abschnitt 0x860B request modes).
-  # Nur die getesteten Betriebsarten 1-4 und 6 verwenden.
-  - platform: template
-    name: 'Fehlercodes Aussengeraet 0x860B abrufen'
-    id: fehlercodes_860b_abrufen
-    icon: mdi:alert-circle-outline
-    entity_category: diagnostic
-    on_press:
-      - if:
-          condition:
-            lambda: |-
-              static uint32_t letzter = 0;
-              const uint32_t jetzt = millis();
-              if (letzter != 0 && (uint32_t)(jetzt - letzter) < 300000) {
-                ESP_LOGW("fehlerdaten", "0x860B/3 nicht gesendet: 5 min Abstand erforderlich");
-                return false;
-              }
-              letzter = jetzt;
-              ESP_LOGW("fehlerdaten", "Rufe 0x860B Betriebsart 3 (Fehlercodes) von 10.00.00 ab");
-              return true;
-          then:
-            - samsung_nasa.send_structure:
-                nasa_device_id: samsung_outdoor
-                message: 0x860B
-                data_type: write
-                payload: [0x00, 0x03, 0x00, 0x00, 0x00, 0x00]
 
 script:
   # Startrunde: erst alle Werte einmal vom Bus lesen, dann WLAN einschalten. So meldet sich der ESP bei HA
@@ -4755,13 +4151,13 @@ script:
           id: [fsv_2051, fsv_2052, fsv_2061, fsv_2062, fsv_2071, fsv_2072, fsv_3021, fsv_3022]
       - delay: 2s
       - samsung_nasa.request_read:
-          id: [fsv_3023, fsv_3024, fsv_3025, fsv_3026, fsv_3032, fsv_3033, fsv_3043, fsv_3044]
+          id: [fsv_3023, fsv_3024, fsv_3025, fsv_3026_anzeige, fsv_3032_anzeige, fsv_3033, fsv_3043, fsv_3044]
       - delay: 2s
       - samsung_nasa.request_read:
-          id: [fsv_3045, fsv_3052, fsv_3046, fsv_3081, fsv_3082, fsv_3083, fsv_4012, fsv_4013]
+          id: [fsv_3045, fsv_3052, fsv_3046, fsv_3081, fsv_3082, fsv_3083, fsv_4012, fsv_4013_anzeige]
       - delay: 2s
       - samsung_nasa.request_read:
-          id: [fsv_4024, fsv_4025, fsv_4033, fsv_4042, fsv_4043, fsv_4044, fsv_4045, fsv_4046]
+          id: [fsv_4024_anzeige, fsv_4025, fsv_4033, fsv_4042, fsv_4043, fsv_4044, fsv_4045, fsv_4046]
       - delay: 2s
       - samsung_nasa.request_read:
           id: [fsv_5011, fsv_5013, fsv_5014, fsv_5015, fsv_5016, fsv_5017, fsv_5018, fsv_5019]
@@ -4770,10 +4166,10 @@ script:
           id: [fsv_5021, fsv_5023, fsv_5082, fsv_5083, fsv_5092, fsv_5093, fsv_2041, fsv_2081]
       - delay: 2s
       - samsung_nasa.request_read:
-          id: [fsv_2091, fsv_2092, fsv_2093, fsv_3011, fsv_3042, fsv_3061, fsv_3071, fsv_4011]
+          id: [fsv_2091_anzeige, fsv_2092, fsv_2093_anzeige, fsv_3011, fsv_3042, fsv_3061, fsv_3071, fsv_4011]
       - delay: 2s
       - samsung_nasa.request_read:
-          id: [fsv_4021, fsv_4022, fsv_4041, fsv_4051, fsv_4052, fsv_4053, fsv_3031, fsv_3041]
+          id: [fsv_4021, fsv_4022, fsv_4041, fsv_4051, fsv_4052_anzeige, fsv_4053, fsv_3031, fsv_3041]
       - delay: 2s
       - samsung_nasa.request_read:
           id: [fsv_3051, fsv_4023, fsv_4031, fsv_4032, fsv_4061, fsv_5022, fsv_5041, fsv_5051]
