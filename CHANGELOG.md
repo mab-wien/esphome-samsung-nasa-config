@@ -1,87 +1,105 @@
 # Änderungsprotokoll
 
-**Voraussetzungen:** ESPHome ab 2026.12.0, Home Assistant ab 2026.9. Eine Rückkehr auf ESPHome 2026.11 oder älter setzt
-die Zähler „Backup-Heater Energie“ und „Heizstab Energie“ zurück.
+**Deutsch** · [English](CHANGELOG.en.md)
 
-## Neu
+Nur Änderungen, die bestehende Nutzer betreffen. Alles Weitere steht im Verlauf der Commits.
 
+## Aktuell
+
+**Voraussetzung:** ESPHome ab 2026.12.0. Eine Rückkehr auf ältere Versionen setzt die Zähler „Backup-Heater Energie“ und „Heizstab
+Energie“ zurück.
+
+- **Drei Bedienfunktionen:** Die Konfiguration ist nicht mehr nur lesend. Heizung Ein/Aus, Warmwasser Ein/Aus und Heizkurvenversatz
+  (−5 bis +5 K) liegen im neuen Gerät „WP Steuerung“ und wirken auf die Anlage, siehe [Sicherheit](README.md#sicherheit). Die bisherigen
+  Anzeigen dieser drei Werte ersetzt Home Assistant durch neue Entitäten (`switch` und `number` statt `binary_sensor` und `sensor`).
+  Wer weiter nur lesen will, kommentiert das Modul [`basic-control.yaml`](README.md#samsung-ehs-mono-ht-quiet) aus
+- **`esphome-samsung-hvac-bus_ro.yaml` entfällt** ohne Ersatz, siehe [Umstellung auf Module](#umstellung-auf-module)
+- **Werte ohne Funktion an der getesteten Anlage** legt Home Assistant neu als deaktivierte Entitäten an, bisher fehlten sie ganz
+- **Neuer Name des Repositorys:** `esphome-samsung-nasa-config`, vorher `home-assistant-samsung-ehs-control`. GitHub leitet alte Links
+  weiter. Eigene Klone umstellen: `git remote set-url origin https://github.com/mab-wien/esphome-samsung-nasa-config.git`
+- **Module statt einer großen YAML:** Hauptdatei ist jetzt `samsung-ehs-mono-ht-quiet.yaml`, siehe
+  [Umstellung auf Module](#umstellung-auf-module)
+- **Einzeldateien:** vollständige YAML ohne Module als Download, auf Deutsch und neu auf Englisch, siehe
+  [Schnellstart](README.md#schnellstart)
+- **Neutrale Namen:** Kennungen ohne bestätigte Bedeutung heißen „NASA 0x…“, siehe [Umbenannte Entitäten](#umbenannte-entitäten)
+- **FSV-Texte auf Deutsch**, zum Beispiel „Nur Thermostat“ statt „Thermostat On/Off Only“. Automationen, die solche Texte vergleichen,
+  anpassen. Mit `fsv_language: en` gibt es englische Texte
+- **FSV 5011 bis 5019** heißen „Abwesenheit (Outing-Modus)“ statt „Smart Grid“, der alte Name war falsch. Die Werte sind gleich
+- **FSV 4054, 4062, 4063, 5033 und 6041** zeigen den Text der Einstellung statt einer Codezahl. Home Assistant legt sie
+  deshalb als neue Text-Sensoren an, die alten Sensoren können gelöscht werden
+- **Dokumentation** auf Deutsch und Englisch, Kommentare in der YAML auf Englisch. `energie_toepfe.h` heißt jetzt
+  `components/energy_buckets/energy_buckets.h`, die alte Datei löschen
+
+## Umstellung auf Module
+
+Die Aufteilung selbst ändert keine Entitäten, Namen oder Abfragen.
+
+- **Mit `git`:** nach `git pull` mit `samsung-ehs-mono-ht-quiet.yaml` bauen. Diese Datei enthält die drei Bedienfunktionen
+- **Einzeln geladene Dateien:** die deutsche Einzeldatei aus dem [Schnellstart](README.md#schnellstart) verwenden und die eigene
+  `secrets.yaml` behalten, oder den ganzen Ordner `esphome/` samt `packages/` neu übernehmen. Die Hauptdatei allein reicht nicht
+- **Eigene Änderungen:** in das passende Modul übertragen, die Aufteilung steht in der [README](README.md#modulare-struktur)
+- **ESPHome Device Builder:** die alte YAML-Datei löschen, sonst erscheint das Gerät doppelt
+
+## Stand 30.12.2026 und früher
+
+- Die öffentliche Fassung liest nur noch. Bedienung, einstellbare FSV sowie Reset- und Servicetasten sind entfallen; Sollwerte,
+  Betriebsarten und Ein/Aus gibt es als Anzeige
+- Entitäten auf Untergeräte verteilt. entity_ids und Verlauf bleiben erhalten, wenn Home Assistant beim Aufspielen läuft. Das leere Gerät
+  „NASA Rohwerte (Diagnose)“ erst mit einem späteren Aufspielen entfernen, sonst löscht Home Assistant noch zugeordnete Entitäten
+- Leistung, Energie und Laufzeit für Backup-Heater und Heizstab
+- Hoch- und Niederdruck in bar (Überdruck)
+- „Durchflusssensor Messsignal (NASA)“ zeigt Rohwert / 100 statt Rohwert / 10, ältere Werte sind zehnmal so groß
+- 0x440F zeigt nur den Fehlercode, der ganze Wert steht in „NASA 0x440F Rohwert“
+- OTA verwendet den API-Schlüssel, `ota_password` entfällt
 - Lizenz: Apache License 2.0
-- Backup-Heater und Heizstab: Leistung, Energie und letzte Laufzeit (berechnet aus Ein/Aus × Nennleistung, FSV 3081/3083)
-- NASA 0x8022 und NASA 0x8023 werden alle 10 Minuten gelesen
-- Diagnosesensoren für 0x860A, 0x860D und 0x860F
-- Tasten „FSV-Info“, „Gerätedaten“ und „Fehlerhistorie“ sind nach einem Druck 30, 30 und 10 Sekunden gesperrt
-- Thermostat-Eingang Zone 1 wieder sichtbar
 
-## Geändert
+## Umbenannte Entitäten
 
-  - Entitäten auf Untergeräte verteilt: WP Innengerät, WP Außengerät, WP Energie, WP Service, NASA Innengerät, NASA Außengerät und NASA Netzwerk
-  Entity-IDs und Verlauf bleiben erhalten, wenn Home Assistant beim Aufspielen läuft; Anzeigenamen beginnen mit dem neuen
-  Gerät, Automationen mit Geräteaktionen vorher auf Entity-IDs umstellen
-  „NASA Rohwerte (Diagnose)“ bleibt vorerst leer bestehen: Beim Entfernen löscht Home Assistant alle Entitäten, die noch an
-  diesem Gerät hängen
-- Diese Konfiguration liest nur noch und heißt jetzt `esphome-samsung-hvac-bus_ro.yaml`. Entfallen sind alle Entitäten, die an die
-  Anlage schreiben (Ein/Aus, Sollwerte, Betriebsarten, einstellbare FSV, Climate-Kacheln, Reset- und Servicetasten), und die
-  Abfragen ungeklärter Kennungen. Sollwerte, Betriebsarten und Ein/Aus gibt es als Anzeige mit neuer entity_id
-- Backup-Heater und Heizstab: Leistung schaltet sofort mit dem Status, ohne Bus-Telegramme werden Status und Leistung nach
-  10 Minuten unbekannt und die Energie zählt nicht weiter; die Laufzeit wird nur für vollständig gesehene Läufe gemeldet
-- Backup-Heater mit zweiter Stufe (FSV 3082) berücksichtigt, an einer zweistufigen Anlage noch nicht geprüft
-- Gesicherte Bedeutungen von NASA-Kennungen in `docs/nasa/erkenntnisse.md`; unbestätigte sind in der YAML als solche gekennzeichnet
-- Busadresse des WLAN-Moduls wird selbst erkannt (`62.xx.xx`, #178); ein Sensor zeigt die aktuelle, denn sie kann wechseln
-- Angepasst an ESPHome 2026.12
-- Vorlauf-Soll und Vorlaufabweichung rechnen mit dem wirksamen Ziel, auch im Thermostatbetrieb
-- FSV-Anzeigen sind jetzt echte Nur-Lese-Sensoren der Komponente (`fsv:`) statt interner Einstellung plus Template-Kopie;
-  Namen und entity_ids bleiben gleich, 13 FSV haben zusätzlich eine Geräteklasse (Dauer, Leistung)
-- `delta: 0` gilt einmal für alle NASA-Sensoren statt je Sensor; Gerätedaten liest die Komponente nach dem Start selbst
-  (`structure_reads`)
-- FSV 3026 und 3046 zeigen auch Teile einer Stunde (vorher auf ganze Stunden abgeschnitten); die Zahl der angezeigten
-  Nachkommastellen bleibt bei allen FSV wie bisher
-- Komponente `samsung_nasa` vorerst aus dem Fork (`ee01146`), bis die Pull Requests #180 bis #186 bei Beormund übernommen sind;
-  unvollständige Pakete werden sicher verworfen (#174) und nicht mehr mehrfach
-  als Fehler gezählt (#176)
-- Komponente mit geprüften, freiwilligen Vorgaben für 16 weitere NASA-Kennungen (`preset: true`); ohne diese Zeile bleibt
-  jeder Sensor unverändert
-- Umbenannt, weil der bisherige Name falsch oder nicht belegt war. Die Kennungen und Telegramme sind unverändert:
+Home Assistant legt für einen neuen Namen eine neue Entität an, die alte ist dann nicht mehr verfügbar. Es gibt zwei Wege:
 
-  | bisher | jetzt |
-  |---|---|
-  | Verdichter Last | Verdichter Frequenzobergrenze (0x8239, Hz, keine Last) |
-  | Außeneinheit Spannung | Außengerät gesendete Telegramme (0x24FC, keine Spannung) |
-  | Haupt-EEV Schritt | NASA 0x823F (kein Ventilschritt, Bedeutung unbestätigt) |
-  | Verdampfer Temperatur | NASA 0x8234 (keine Verdampfertemperatur, Bedeutung unbestätigt), Rohwert statt °C |
-  | Regelzustand Code | NASA 0x8233 |
-  | Innengeräte Gesamtkapazität 1 und 2 | NASA 0x82A8, NASA 0x82A9 |
-  | Leisebetrieb Status | NASA 0x4046 |
-  | Automatische Reinigung | NASA 0x4111 |
-  | Angeforderte Austrittstemperatur | NASA 0x4202 |
-  | Heißgas Soll Heizen Innengerät Rohwert | NASA 0x422B |
-  | Inneneinheit Leistungsaufnahme (NASA) | NASA 0x4284 |
-  | Heizanteil Außengerät | NASA 0x8231 |
-  | Sicherheitsstart Schritt | NASA 0x8248 |
-  | HR-Bypass-EEV | NASA 0x82E8 |
+- **Verlauf weiterführen:** nach dem Aufspielen die alte Entität löschen und der neuen in ihren Einstellungen die alte entity_id geben.
+  Dashboards und Automationen laufen weiter
+- **Alten Namen behalten:** vor dem Aufspielen in der eigenen YAML den bisherigen `name:` wieder eintragen, bei geänderten Werten auch
+  Einheit und Filter
 
-  Home Assistant legt dafür neue Entitäten an, die alten sind dann nicht mehr verfügbar. Es gibt zwei Wege:
-  - **Verlauf weiterführen:** nach dem Aufspielen die alte Entität in Home Assistant löschen und der neuen in ihren
-    Einstellungen die alte entity_id geben. Dashboards und Automationen laufen weiter. Bei NASA 0x8234 vorher bedenken, dass sich
-    die Werte ändern (Rohwert, zehnmal so groß wie bisher)
-  - **Alten Namen behalten:** in der eigenen YAML vor dem Aufspielen den bisherigen `name:` wieder eintragen, bei NASA 0x8234 auch
-    Einheit und Filter
-- Bei internen Rohwerten (`internal: true`) entfallen die angehängten Bezeichnungen der Komponente; Home Assistant ist davon nicht
-  betroffen
-- Berichtigt: Bit 1 von 0x440E ist die Thermoanforderung, nicht der Verdichterbetrieb
-- „Durchflusssensor Messsignal (NASA)“ zeigt Rohwert / 100 = V (vermutet) statt Rohwert / 10; ältere Werte sind zehnmal so groß
-- 0x440F zeigt nur noch den Fehlercode (untere 16 Bit), der neue Sensor „NASA 0x440F Rohwert“ den ganzen Wert
-- Einheit und Umrechnung für 0x22F7 (%), 0x4401 (W), 0x8405 (h), 0x8225 und 0x420C (Rohwert / 10 = °C).
-  Die bisherigen Rohwerte dieser Sensoren enden mit dem Umstieg
-- „OCT1 Temperatur“ und „Raumtemperatur“ kommen direkt vom Bus statt über Template-Sensoren; Werte und Namen bleiben gleich
-- Rund 240 überflüssige Zeilen in der YAML entfernt
-- Gerätedaten und Fehlerhistorie werden auch auf Tastendruck über `request_read` gelesen statt über einzelne
-  `send_structure`-Blöcke; die Telegramme sind dieselben
-- `docs/entitaeten.md` enthält jetzt alle Entitäten; übrige Dokumentation und Kommentare auf das gekürzt, was für andere
-  Nutzer wichtig ist, Quellenangaben im README ergänzt
+| Bisher | Jetzt | Werte |
+|---|---|---|
+| Raum Solltemperatur | NASA 0x4201 | Rohwert, zehnmal so groß |
+| Raumtemperatur | NASA 0x4203 | ohne Korrektur von −1,4 K |
+| Inneneinheit Wärmetauscher Austrittstemperatur | NASA 0x4206 | |
+| Zone 2 Raumtemperatur | NASA 0x42D4 | |
+| Warmwasser Betriebsart | NASA 0x4066 | |
+| Vorlauftemperatur als Regelreferenz aktiv | NASA 0x406F | |
+| NASA 0x4069 IN_THERMOSTAT1 | NASA 0x4069 | |
+| FSV Laden und Speichern Status | NASA 0x4125 | |
+| Leistung absolut Innengerät | NASA 0x4212 | |
+| FSV 5011 bis 5019 - Smart Grid … | FSV 5011 bis 5019 - Abwesenheit (Outing-Modus) … | |
+| FSV 5071 Rohwert (0x4280) | NASA 0x4280 | |
+| Fehlerhistorie Innengerät | NASA 0x461E | |
+| Fehlerhistorie … lesen (Taste) | NASA 0x461E lesen | |
+| Außeneinheit Servicebetriebsart Code | NASA 0x8000 | |
+| Außeneinheit Servicebetriebsart | NASA 0x8000 Text | Texte der Komponente |
+| Kältemittel Flüssigkeitsventil Status | NASA 0x8019 | |
+| Plattenwärmetauscher Zusatzheizung Status | NASA 0x80D7 | |
+| Außeneinheit gemeldete Leistung | NASA 0x8240 | |
+| Ölausgleich Schritt | NASA 0x8245 | |
+| Installationsleistung Außengerät | NASA 0x8287 | |
 
-## Entfernt
+Schon mit dem Stand vom 30.12.2026 umbenannt:
 
-- Auskommentierte Einträge: Lüfter 2 und zweites Invertermodul (Kennungen stehen in `docs/nasa/erkenntnisse.md`) sowie die
-  Leseproben für FSV 1061–1064, die es inzwischen als richtige Sensoren gibt
-- `ota_password` in der Vorlage `secrets.example.yaml`, OTA verwendet den API-Schlüssel
-- Filter-Umgehung für den Fehlercode (0x8235), die Komponente erledigt das inzwischen selbst
+| Bisher | Jetzt | Werte |
+|---|---|---|
+| Verdichter Last | Verdichter Frequenzobergrenze | Hz, war nie eine Last |
+| Außeneinheit Spannung | Außengerät gesendete Telegramme | war nie eine Spannung |
+| Automatische Reinigung | NASA 0x4111 | |
+| Leisebetrieb Status | NASA 0x4046 | |
+| Angeforderte Austrittstemperatur | NASA 0x4202 | |
+| Heißgas Soll Heizen Innengerät Rohwert | NASA 0x422B | |
+| Inneneinheit Leistungsaufnahme (NASA) | NASA 0x4284 | |
+| Heizanteil Außengerät | NASA 0x8231 | |
+| Regelzustand Code | NASA 0x8233 | |
+| Verdampfer Temperatur | NASA 0x8234 | Rohwert, zehnmal so groß |
+| Haupt-EEV Schritt | NASA 0x823F | |
+| Sicherheitsstart Schritt | NASA 0x8248 | |
+| Innengeräte Gesamtkapazität 1 und 2 | NASA 0x82A8, NASA 0x82A9 | |
+| HR-Bypass-EEV | NASA 0x82E8 | |

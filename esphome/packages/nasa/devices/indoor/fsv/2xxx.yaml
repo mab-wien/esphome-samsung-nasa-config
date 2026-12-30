@@ -1,0 +1,125 @@
+# FSV 2xxx: water law.
+
+esphome:
+  devices:
+    - id: fsv_2
+      name: 'FSV 2xxx Heizkurve'
+      relation: via
+
+sensor:
+  - platform: samsung_nasa
+    fsv: 2011
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2011 - Heizkurve Außentemperatur bei Kälte'
+    device_id: fsv_2
+    id: fsv_2011
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2012
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2012 - Heizkurve Außentemperatur bei Wärme'
+    device_id: fsv_2
+    id: fsv_2012
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2021
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2021 - Heizkurve WL1 Vorlauf bei Kälte'
+    device_id: fsv_2
+    id: fsv_2021
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2022
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2022 - Heizkurve WL1 Vorlauf bei Wärme'
+    device_id: fsv_2
+    id: fsv_2022
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2031
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2031 - Heizkurve WL2 Vorlauf bei Kälte'
+    device_id: fsv_2
+    id: fsv_2031
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2032
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2032 - Heizkurve WL2 Vorlauf bei Wärme'
+    device_id: fsv_2
+    id: fsv_2032
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2051
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2051 - Kühlkurve Außentemperatur untere Grenze'
+    device_id: fsv_2
+    id: fsv_2051
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2052
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2052 - Kühlkurve Außentemperatur obere Grenze'
+    device_id: fsv_2
+    id: fsv_2052
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2061
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2061 - Kühlkurve WL1 maximale Vorlauftemperatur'
+    device_id: fsv_2
+    id: fsv_2061
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2062
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2062 - Kühlkurve WL1 minimale Vorlauftemperatur'
+    device_id: fsv_2
+    id: fsv_2062
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2071
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2071 - Kühlkurve WL2 maximale Vorlauftemperatur'
+    device_id: fsv_2
+    id: fsv_2071
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2072
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2072 - Kühlkurve WL2 minimale Vorlauftemperatur'
+    device_id: fsv_2
+    id: fsv_2072
+    state_class: measurement
+
+text_sensor:
+  - platform: samsung_nasa
+    fsv: 2041
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2041 - Heizkurve WL1 oder WL2 Auswahl'
+    device_id: fsv_2
+    id: fsv_2041
+  - platform: samsung_nasa
+    fsv: 2081
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2081 - Kühlkurve WL1 oder WL2 Auswahl'
+    device_id: fsv_2
+    id: fsv_2081
+  - platform: samsung_nasa
+    fsv: 2091
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2091 - Externer Raumthermostat Zone 1'
+    device_id: fsv_2
+    id: fsv_2091
+  - platform: samsung_nasa
+    fsv: 2092
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2092 - Externer Raumthermostat Zone 2'
+    device_id: fsv_2
+    id: fsv_2092
+  - platform: samsung_nasa
+    fsv: 2093
+    nasa_device_id: samsung_indoor
+    name: 'FSV 2093 - Raumtemperaturregelung Betriebsart'
+    device_id: fsv_2
+    id: fsv_2093

@@ -1,0 +1,50 @@
+# Samsung EHS (ClimateHub Mono): NASA bus via ESPHome, component: Beormund/esphome-samsung-nasa.
+# Main file: brings the modules from packages/ together. README.md shows what each module contains.
+# Reads the values of the bus and offers three controls: heating on/off, DHW on/off, water law offset -5...+5 K.
+# Entity names have no prefix. Never change a name: Home Assistant recognises the entities by it.
+# FSVs are read-only (fsv: on sensor/text_sensor/binary_sensor); checked units and conversions come from the component with preset: true.
+# Ids without a confirmed meaning are named "NASA 0x...".
+# Credentials belong in secrets.yaml only (not in Git). Tested versions: see the README.
+
+esphome:
+  min_version: 2026.12.0
+  name: !secret name
+  friendly_name: !secret name
+  # The sub-devices in HA are defined in packages/.
+  # Without device_id an entity stays on the main device (operation of the ESP only).
+  # Moving an entity to another device keeps history and entity_id as long as the name stays the same; never change both at once.
+  devices:
+    # Empty, for the transition only: if a former device is missing, Home Assistant deletes it with its entities before it
+    # moves them to the new devices. Remove it with a later update, once it is empty in HA.
+    - id: nasa_roh
+      name: 'NASA Rohwerte (Diagnose)'
+      relation: via
+  includes:
+    - components/energy_buckets/energy_buckets.h
+
+esp32:
+  board: m5stack-atom
+  # Optional (silence ESPHome notice):
+  framework:
+    type: esp-idf
+
+# Order: operation, bus, devices, evaluation. ESPHome concatenates the lists (sensor, script, ...).
+packages:
+  - !include packages/core.yaml
+  - !include packages/nasa/bus.yaml
+  - !include packages/nasa/devices/indoor/indoor.yaml
+  - !include packages/nasa/devices/indoor/raw.yaml
+  - !include packages/nasa/devices/indoor/fsv/1xxx.yaml
+  - !include packages/nasa/devices/indoor/fsv/2xxx.yaml
+  - !include packages/nasa/devices/indoor/fsv/3xxx.yaml
+  - !include packages/nasa/devices/indoor/fsv/4xxx.yaml
+  - !include packages/nasa/devices/indoor/fsv/5xxx.yaml
+  - !include packages/nasa/devices/indoor/fsv/6xxx.yaml
+  - !include packages/nasa/devices/outdoor/outdoor.yaml
+  - !include packages/nasa/devices/outdoor/refrigerant.yaml
+  - !include packages/nasa/devices/outdoor/raw.yaml
+  - !include packages/nasa/devices/wifi-kit.yaml
+  - !include packages/nasa/service.yaml
+  - !include packages/energy.yaml
+  # The three controls. For a read-only configuration comment out the next line, nothing else can write to the unit.
+  - !include packages/basic-control.yaml

@@ -1,0 +1,42 @@
+name: Release
+
+# Checks every push to main. Replaces the release "latest" only if the repository variable RELEASE_ENABLED is "true".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: ./.github/workflows/validate.yml
+
+  release:
+    needs: validate
+    if: vars.RELEASE_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    # One release at a time, a running one is never interrupted
+    concurrency:
+      group: release-latest
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Release the tested files
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          IMAGE: ${{ needs.validate.outputs.image }}
+        run: |
+          version=${IMAGE#*:}
+          docker run --rm -v "$PWD:/repo" -w /repo --entrypoint python3 -e GITHUB_TOKEN -e GITHUB_REPOSITORY -e GITHUB_SHA \
+            -e GITHUB_SERVER_URL -e GITHUB_API_URL -e GITHUB_RUN_ID -e ESPHOME_VERSION="${version%@*}" "$IMAGE" scripts/release.py dist

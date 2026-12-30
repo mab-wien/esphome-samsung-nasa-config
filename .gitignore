@@ -1,4 +1,4 @@
-# Zugangsdaten
+# Credentials
 secrets.yaml
 .env
 *.secret
@@ -7,7 +7,7 @@ secrets.yaml
 *.crt
 *.p12
 
-# ESPHome, Build-Ergebnisse
+# ESPHome, build results
 .esphome/
 build/
 __pycache__/
@@ -17,7 +17,7 @@ __pycache__/
 *.map
 *.uf2
 
-# Mitschnitte, Exporte, Datenbanken
+# Logs, exports, databases
 *.log
 *.pcap
 *.pcapng
@@ -27,10 +27,10 @@ __pycache__/
 *.db
 *.sqlite*
 
-# Unterlagen des Herstellers
+# Manufacturer documents
 *.pdf
 
-# Archive, Sicherungen, temporäre Dateien
+# Archives, backups, temporary files
 *.bundle
 *.zip
 *.tar*
@@ -41,13 +41,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Lokale Arbeitsordner und Werkzeuge
+# Local working folders and tools
 .vscode/
 .idea/
-.claude/
-CLAUDE.md
-AGENTS.md
-docs/archiv/
-docs/nasa/deutung-automatisch.md
 private/
-mitschnitte/

@@ -1,0 +1,182 @@
+# FSV 4xxx: heating and backup heater.
+
+esphome:
+  devices:
+    - id: fsv_4
+      name: 'FSV 4xxx Heizung und Zusatzheizung'
+      relation: via
+
+sensor:
+  # FSVs without an entry in the component; the ids were checked with read requests (answer = value on the controller).
+  # Read-only (sensor), raw value without scaling; meaning according to the user manual, not confirmed on the bus.
+  - platform: samsung_nasa
+    message: 0x426F
+    nasa_device_id: samsung_indoor
+    id: wp_fsv_4014_roh
+    name: 'FSV 4014 Rohwert (0x426F)'
+    device_id: fsv_4
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    fsv: 4012
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4012 - Außentemperatur für Vorrangregelung'
+    device_id: fsv_4
+    id: fsv_4012
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 4013
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4013 - Heizung Abschalttemperatur außen'
+    device_id: fsv_4
+    id: fsv_4013
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 4024
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4024 - Zusatzheizung Außentemperaturschwelle'
+    device_id: fsv_4
+    id: fsv_4024
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 4025
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4025 - Zusatzheizung Abtauunterstützung Temperaturschwelle'
+    device_id: fsv_4
+    id: fsv_4025
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 4033
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4033 - Externe Wärmequelle Außentemperaturschwelle'
+    device_id: fsv_4
+    id: fsv_4033
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 4042
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4042 - Mischventil Heizen Sollspreizung'
+    device_id: fsv_4
+    id: fsv_4042
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 4043
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4043 - Mischventil Kühlen Sollspreizung'
+    device_id: fsv_4
+    id: fsv_4043
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 4044
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4044 - Mischventil Regelfaktor'
+    device_id: fsv_4
+    id: fsv_4044
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: samsung_nasa
+    fsv: 4045
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4045 - Mischventil Regelintervall'
+    device_id: fsv_4
+    id: fsv_4045
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: samsung_nasa
+    fsv: 4046
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4046 - Mischventil Stellzeit'
+    device_id: fsv_4
+    id: fsv_4046
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: samsung_nasa
+    fsv: 4052
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4052 - Inverterpumpe Sollspreizung'
+    device_id: fsv_4
+    id: fsv_4052
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 4053
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4053 - Inverterpumpe Regelfaktor'
+    device_id: fsv_4
+    id: fsv_4053
+    state_class: measurement
+    accuracy_decimals: 1
+
+binary_sensor:
+  - platform: samsung_nasa
+    fsv: 4023
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4023 - Zusatzheizung Kältekompensation'
+    device_id: fsv_4
+    id: fsv_4023
+  - platform: samsung_nasa
+    fsv: 4031
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4031 - Externe Wärmequelle Freigabe'
+    device_id: fsv_4
+    id: fsv_4031
+  - platform: samsung_nasa
+    fsv: 4032
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4032 - Externe Wärmequelle Priorität'
+    device_id: fsv_4
+    id: fsv_4032
+  - platform: samsung_nasa
+    fsv: 4061
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4061 - Zonenregelung aktiviert'
+    device_id: fsv_4
+    id: fsv_4061
+
+text_sensor:
+  - platform: samsung_nasa
+    fsv: 4054
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4054 - Inverterpumpe Mindestansteuerung'
+    id: fsvinfo_4054
+    device_id: fsv_4
+  - platform: samsung_nasa
+    fsv: 4062
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4062 - Zonenpumpe 1 bei Thermo-off'
+    id: fsvinfo_4062
+    device_id: fsv_4
+  - platform: samsung_nasa
+    fsv: 4063
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4063 - Zonenpumpe 2 bei Thermo-off'
+    id: fsvinfo_4063
+    device_id: fsv_4
+  - platform: samsung_nasa
+    fsv: 4011
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4011 - Vorrang Raumheizung oder Warmwasser'
+    device_id: fsv_4
+    id: fsv_4011
+  - platform: samsung_nasa
+    fsv: 4021
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4021 - Elektrische Zusatzheizung Betriebsart'
+    device_id: fsv_4
+    id: fsv_4021
+  - platform: samsung_nasa
+    fsv: 4022
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4022 - Zusatzheizung und Warmwasser Heizstab Priorität'
+    device_id: fsv_4
+    id: fsv_4022
+  - platform: samsung_nasa
+    fsv: 4041
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4041 - Mischventil Installation und Betriebsart'
+    device_id: fsv_4
+    id: fsv_4041
+  - platform: samsung_nasa
+    fsv: 4051
+    nasa_device_id: samsung_indoor
+    name: 'FSV 4051 - Inverterpumpe PWM Regelmodus'
+    device_id: fsv_4
+    id: fsv_4051

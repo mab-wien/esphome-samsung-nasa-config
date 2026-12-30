@@ -1,0 +1,316 @@
+# Indoor unit: values and states with a known meaning.
+
+esphome:
+  devices:
+    - id: wp_indoor
+      name: 'WP Innengerät'
+      relation: via
+
+sensor:
+  - platform: samsung_nasa
+    message: 0x4201
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4201'
+    device_id: wp_indoor
+    id: zone1_target
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x4235
+    nasa_device_id: samsung_indoor
+    name: 'Warmwasser Solltemperatur'
+    device_id: wp_indoor
+    id: dhw_target
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - lambda: 'return (int16_t) (int32_t) x * 0.1f;'
+  - platform: samsung_nasa
+    message: 0x4247
+    nasa_device_id: samsung_indoor
+    name: 'Vorlauf Solltemperatur'
+    device_id: wp_indoor
+    id: outlet_target
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - lambda: 'return (int16_t) (int32_t) x * 0.1f;'
+  - platform: samsung_nasa
+    message: 0x408A  # confirmed: 3 = DHW, 2 = heating (mode Heat), 0 = heating in mode Auto, or idle
+    nasa_device_id: samsung_indoor
+    name: 'Ventilstellung Code (3 = Warmwasser)'
+    device_id: wp_indoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4204  # confirmed: water outlet Tw2 - 2.0 K, internal control value of the indoor unit, not a sensor of its own
+    nasa_device_id: samsung_indoor
+    name: 'Vorlauf Tw2 minus 2 K'
+    device_id: wp_indoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4203
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4203'
+    device_id: wp_indoor
+    id: nasa_4203
+  - platform: samsung_nasa
+    message: 0x4237
+    nasa_device_id: samsung_indoor
+    name: 'Warmwasser Temperatur'
+    device_id: wp_indoor
+    id: warm_water
+  - platform: samsung_nasa
+    message: 0x4236
+    nasa_device_id: samsung_indoor
+    name: 'Heizwasser Rücklauf Tw1'
+    device_id: wp_indoor
+    id: water_in
+  - platform: samsung_nasa
+    message: 0x4238
+    nasa_device_id: samsung_indoor
+    name: 'Heizwasser Vorlauf Tw2'
+    device_id: wp_indoor
+    id: water_out
+  # Register/scaling depends on the model: verify on your own unit.
+  - platform: samsung_nasa
+    message: 0x4239
+    nasa_device_id: samsung_indoor
+    name: 'Heizwasser Temperatur nach Zusatzheizer Tw3'
+    device_id: wp_indoor
+    id: heater_out
+    # scaling (int16, x0.1) comes from the component; its filters and the ones given here are chained
+    filters:
+      - lambda: |-
+          if (!std::isfinite(x) || x < -40.0 || x > 120.0) return NAN;
+          return x;
+  - platform: samsung_nasa
+    message: 0x42e9
+    nasa_device_id: samsung_indoor
+    name: 'Heizwasser Volumenstrom'
+    device_id: wp_indoor
+    id: water_flow
+  - platform: samsung_nasa
+    message: 0x42e8
+    nasa_device_id: samsung_indoor
+    name: 'Durchflusssensor Messsignal (NASA)'
+    device_id: wp_indoor
+    id: flow_voltage
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.1  # raw value / 100 = V, scaling unconfirmed: raw value / 10 would give up to 17 V
+  - platform: samsung_nasa
+    message: 0x40c4
+    nasa_device_id: samsung_indoor
+    name: 'Heizwasserpumpe PWM Ansteuerung'
+    device_id: wp_indoor
+    id: pump_pwm
+  - platform: samsung_nasa
+    message: 0x4002
+    nasa_device_id: samsung_indoor
+    name: 'Inneneinheit Betriebsart Code'
+    device_id: wp_indoor
+    id: indoor_mode_code
+  - platform: samsung_nasa
+    message: 0x4205
+    nasa_device_id: samsung_indoor
+    name: 'Inneneinheit Wärmetauscher Eintrittstemperatur'
+    device_id: wp_indoor
+    id: evain
+  - platform: samsung_nasa
+    message: 0x4206
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4206'
+    device_id: wp_indoor
+    id: evaout
+  - platform: samsung_nasa
+    message: 0x42d4
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x42D4'
+    device_id: wp_indoor
+    id: zone2_room
+  - platform: samsung_nasa
+    message: 0x427f
+    nasa_device_id: samsung_indoor
+    name: 'Heizkurve Vorlauf Soll'
+    device_id: wp_indoor
+    id: water_law_current
+  - platform: samsung_nasa
+    message: 0x82e0
+    nasa_device_id: samsung_outdoor
+    name: 'Vorlauftemperatur Samsung'
+    device_id: wp_indoor
+    id: flow_temperature
+  - platform: samsung_nasa
+    message: 0x8001
+    nasa_device_id: samsung_outdoor
+    name: 'Betriebsmodus Code'
+    device_id: wp_indoor
+    id: operation_mode
+  - platform: template
+    name: 'Heizwasser Spreizung Vorlauf minus Rücklauf'
+    device_id: wp_indoor
+    unit_of_measurement: 'K'
+    state_class: measurement
+    accuracy_decimals: 2
+    update_interval: 30s
+    lambda: |-
+      float a = id(water_out).state, b = id(water_in).state;
+      if (!std::isfinite(a) || !std::isfinite(b)) return NAN;
+      return a - b;
+    filters:
+      - delta: 0  # send real changes only
+  - platform: template
+    name: 'Vorlauf Solltemperatur (Anzeige)'
+    device_id: wp_indoor
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 30s
+    # 0x4202 follows the effective target (water law in thermostat mode, not the fixed heating target 0x4247); meaning unconfirmed
+    lambda: |-
+      if (id(nasa_4202).has_state()) return id(nasa_4202).state;
+      return id(outlet_target).state;
+    filters:
+      - delta: 0  # send real changes only
+  - platform: template
+    name: 'Warmwasser Solltemperatur (Anzeige)'
+    device_id: wp_indoor
+    unit_of_measurement: '°C'
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 30s
+    lambda: |-
+      return id(dhw_target).state;
+    filters:
+      - delta: 0  # send real changes only
+  # Useful to diagnose cycling: positive = water outlet above target.
+  - platform: template
+    name: 'Heizwasser Vorlaufabweichung Ist minus Soll'
+    device_id: wp_indoor
+    id: hp_flow_above_target
+    unit_of_measurement: 'K'
+    state_class: measurement
+    accuracy_decimals: 2
+    update_interval: 15s
+    lambda: |-
+      if (!id(water_out).has_state()) return NAN;
+      if (id(nasa_4202).has_state()) return id(water_out).state - id(nasa_4202).state;
+      if (!id(outlet_target).has_state()) return NAN;
+      return id(water_out).state - id(outlet_target).state;
+    filters:
+      - delta: 0  # send real changes only
+
+binary_sensor:
+  - platform: samsung_nasa
+    message: 0x4111
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4111'
+    device_id: wp_indoor
+    id: nasa_4111
+  - platform: samsung_nasa
+    message: 0x4067
+    nasa_device_id: samsung_indoor
+    name: 'Dreiwegeventil Warmwasserstellung'
+    device_id: wp_indoor
+    id: ventil_warmwasser
+    on_state:
+      then:
+        - script.execute: betriebsart_pruefen
+  - platform: samsung_nasa
+    message: 0x4028
+    nasa_device_id: samsung_indoor
+    name: 'Thermoanforderung aktiv'
+    device_id: wp_indoor
+  - platform: samsung_nasa
+    message: 0x406c
+    nasa_device_id: samsung_indoor
+    name: 'Elektrische Zusatzheizung Status'
+    device_id: wp_indoor
+    id: zusatzheizung_status
+    filters:
+      - timeout: 10min  # unknown instead of outdated if no telegram arrives
+    on_state_change:
+      then:
+        - lambda: |-
+            // report the run time only if switching on and off were both seen (not after a restart or a reception gap)
+            if (x.has_value() && !*x && id(zusatzheizung_start_ms) != 0)
+              id(zusatzheizung_letzte_laufzeit).publish_state((millis() - id(zusatzheizung_start_ms)) / 60000.0f);
+            const bool start = x.has_value() && *x && x_previous.has_value() && !*x_previous;
+            id(zusatzheizung_start_ms) = start ? millis() : 0;
+  - platform: samsung_nasa
+    message: 0x4087
+    nasa_device_id: samsung_indoor
+    name: 'Warmwasser Heizstab Status'
+    device_id: wp_indoor
+    id: heizstab_status
+    filters:
+      - timeout: 10min  # unknown instead of outdated if no telegram arrives
+    on_state_change:
+      then:
+        - component.update: heizstab_leistung
+        - lambda: |-
+            if (x.has_value() && !*x && id(heizstab_start_ms) != 0)
+              id(heizstab_letzte_laufzeit).publish_state((millis() - id(heizstab_start_ms)) / 60000.0f);
+            const bool start = x.has_value() && *x && x_previous.has_value() && !*x_previous;
+            id(heizstab_start_ms) = start ? millis() : 0;
+  - platform: samsung_nasa
+    message: 0x4089
+    nasa_device_id: samsung_indoor
+    name: 'Heizwasserpumpe aktiv'
+    device_id: wp_indoor
+  - platform: samsung_nasa
+    message: 0x406f
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x406F'
+    device_id: wp_indoor
+    id: nasa_406f
+
+text_sensor:
+  - platform: samsung_nasa
+    message: 0x4001
+    nasa_device_id: samsung_indoor
+    name: 'Betriebsmodus'
+    device_id: wp_indoor
+    mapping:
+      0: 'Auto'
+      1: 'Kühlen'
+      2: 'Entfeuchten'
+      3: 'Lüften'
+      4: 'Heizen'
+  - platform: samsung_nasa
+    message: 0x4066
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4066'
+    device_id: wp_indoor
+    id: nasa_4066
+  - platform: samsung_nasa
+    message: 0x4067
+    nasa_device_id: samsung_indoor
+    name: 'Dreiwegeventil Stellung'
+    device_id: wp_indoor
+    mapping:  # texts (values as in the component)
+      0: 'Heizbetrieb (Raum)'
+      1: 'Warmwasser (Speicher)'
+  - platform: samsung_nasa
+    message: 0x4002
+    nasa_device_id: samsung_indoor
+    name: 'Inneneinheit Betriebsart'
+    device_id: wp_indoor
+    mapping:  # texts (values as in the component)
+      0: 'Auto'
+      1: 'Kühlen'
+      2: 'Entfeuchten'
+      3: 'Lüften'
+      4: 'Heizen'
+      11: 'Auto-Kühlen'
+      12: 'Auto-Entfeuchten'
+      13: 'Auto-Lüften'
+      14: 'Auto-Heizen'
+      21: 'Kältespeicher'
+      24: 'Warmwasser'
+      255: 'Unbekannt/Ruhe'

@@ -1,99 +1,192 @@
-# Samsung EHS – ESPHome & Home Assistant
+# esphome-samsung-nasa-config
 
-ESPHome-Konfiguration für eine Samsung-EHS-Wärmepumpe (ClimateHub Mono, Inneneinheit AE260RNWMGG, Außeneinheit
-AE140BXYDGG) am internen NASA-Bus (RS485) – Messwerte und FSV-Anzeigen in Home Assistant, nur lesend.
+**Deutsch** · [English](README.en.md)
 
-> ⚠️ **Sicherheitshinweis**
->
-> Diese Konfiguration liest nur und ändert keine Einstellungen der Wärmepumpe. Sie sendet aber Leseanfragen auf dem internen
-> Bus. Nutzung auf eigene Verantwortung; zuerst die [Warnung](#warnung) und die Sicherheitshinweise im
-> [README der Komponente](https://github.com/Beormund/esphome-samsung-nasa#readme) lesen.
->
-> Die Konfiguration ist auf diese Anlage abgestimmt und als Beispiel gedacht. Kennungen, Wertebereiche, Skalierung und Busadressen
-> unterscheiden sich je nach Gerät, Firmware und Installation: vor dem Übernehmen jede Entität an der eigenen Anlage prüfen. Was
-> fehlt, steht unter [Nicht enthalten](#nicht-enthalten). Energie- und COP-Werte sind teils berechnet und ersetzen keinen Strom-
-> und Wärmemengenzähler.
+ESPHome-Beispielkonfigurationen für Samsung-Geräte am NASA-Bus (RS485), lokal in Home Assistant: Messwerte lesen und drei
+grundlegende Bedienfunktionen.
 
-## Aufbau
+Grundlage ist die ESPHome-Komponente **[Beormund/esphome-samsung-nasa](https://github.com/Beormund/esphome-samsung-nasa)**. Dieses
+Repository enthält nur Konfigurationen dafür, die Komponente selbst wird beim Bauen geladen.
+
+> [!WARNING]
+> Die Konfiguration sendet auf dem internen Bus des Geräts und kann Heizung und Warmwasser ausschalten. Nutzung auf eigene Verantwortung,
+> vorher [Sicherheit](#sicherheit) lesen.
+
+## Beispielkonfigurationen
+
+| System | Status | YAML DE | YAML EN |
+|---|---|---|---|
+| [Samsung EHS Mono HT Quiet](#samsung-ehs-mono-ht-quiet) | ✅ Tested | folgt | folgt |
+| Samsung EHS Mono R290 | Contributions welcome | – | – |
+| Samsung EHS Split | Contributions welcome | – | – |
+| Samsung Air Conditioner | Contributions welcome | – | – |
+
+| Status | Bedeutung |
+|---|---|
+| Tested | erfolgreich an realer Hardware getestet |
+| Review requested | Konfiguration vorhanden, Prüfung erwünscht |
+| Testers wanted | Hardwaretests ausständig |
+| Contributions welcome | noch keine Konfiguration, Beiträge willkommen |
+
+Vollständige Einzeldateien zum Herunterladen folgen. Bis dahin gibt es die Module, siehe [Schnellstart](#schnellstart).
+
+## Samsung EHS Mono HT Quiet
+
+| | Getestet mit |
+|---|---|
+| Außeneinheit | AE140BXYDGG |
+| Inneneinheit | AE260RNWMGG (ClimateHub) |
+| WLAN-Modul | MIM-H04EN, nicht erforderlich |
+| ESP32 | M5Stack Atom mit RS485-Modul |
+| Software | ESPHome 2026.12.3 (mindestens 2026.12.0), Home Assistant 2026.12 |
+
+In Home Assistant erscheinen Untergeräte, hier mit den Namen der deutschen Fassung:
+
+| Untergerät | Inhalt |
+|---|---|
+| WP Steuerung | **Bedienung:** Heizung Ein/Aus, Warmwasser Ein/Aus, Heizkurvenversatz −5 bis +5 K |
+| WP Innengerät | Vorlauf, Rücklauf, Volumenstrom, Warmwasser, Sollwerte, Betriebsart, Pumpe, Dreiwegeventil, Heizstäbe |
+| WP Außengerät | Verdichter, Lüfter, Drücke, Temperaturen, Einspritzventile, Abtauung |
+| WP Energie | Leistung, Strom und Wärme je Betriebsart, Laufzeiten, Verdichterstarts, COP |
+| WP Service | Fehlercode, Modell, Seriennummern, Firmware-Stände |
+| FSV 1xxx bis 6xxx | Feldeinstellungen, nur Anzeige |
+| NASA … | Diagnosewerte und Rohwerte ohne bestätigte Bedeutung |
+
+Energie und COP sind teils berechnet und ersetzen keinen Strom- oder Wärmemengenzähler.
+
+Die drei Bedienfunktionen sind die einzigen Schreibzugriffe. Alles andere, auch jede FSV, wird nur gelesen. Der ESP schreibt nichts von
+selbst, auch nicht nach einem Neustart, und übernimmt die Zustände vom Bus.
+
+**Nur lesen:** in der modularen Fassung in `samsung-ehs-mono-ht-quiet.yaml` die Zeile `- !include packages/basic-control.yaml`
+auskommentieren. Danach kann die Konfiguration nichts mehr an die Anlage schreiben, die Anzeige dieser drei Werte entfällt mit.
+
+Die Komponente kommt vorerst aus einem [Fork](https://github.com/mab-wien/esphome-samsung-nasa) mit festem Commit, bis die Pull Requests
+[#180 bis #186](https://github.com/Beormund/esphome-samsung-nasa/pulls) bei Beormund übernommen sind.
+
+## Schnellstart
+
+Voraussetzung sind Docker, ein WLAN mit WPA3 und Home Assistant.
+
+1. **Dateien laden**:
+
+   **Module**, für eigene Anpassungen, mit deutschen Namen:
+
+   ```bash
+   git clone https://github.com/mab-wien/esphome-samsung-nasa-config.git
+   cd esphome-samsung-nasa-config
+   cp esphome/secrets.example.yaml esphome/secrets.yaml
+   ```
+
+   Alle weiteren Schritte sind gleich. Die deutsche Einzeldatei und die Module ergeben dieselben Entitäten, ein Wechsel zwischen ihnen ist
+   jederzeit möglich.
+
+2. **`secrets.yaml` ausfüllen:** alle Felder werden gebraucht. `name` besteht aus Kleinbuchstaben, Ziffern und Bindestrichen, den
+   `api_key` erzeugt `openssl rand -base64 32`. Ohne Syslog-Server bleibt dort eine beliebige freie IP-Adresse stehen.
+3. **Hardware und Busadressen prüfen:** RS485-Modul am NASA-Bus der Inneneinheit, GPIO19 TX, GPIO22 RX, 9600 Baud, gerade Parität.
+   Eingetragen sind Innengerät `20.00.00` und Außengerät `10.00.00`. In der Einzeldatei stehen Pins unter `uart:`, Adressen unter
+   `samsung_nasa:` und das Board unter `esp32:`, bei den Modulen in [`packages/nasa/bus.yaml`](esphome/packages/nasa/bus.yaml) und in der
+   Hauptdatei.
+4. **Validieren und kompilieren**
+
+   ```bash
+   docker run --rm -v "$PWD/esphome:/config" esphome/esphome:2026.12.3 config samsung-ehs-mono-ht-quiet.yaml
+   docker run --rm -v "$PWD/esphome:/config" esphome/esphome:2026.12.3 compile samsung-ehs-mono-ht-quiet.yaml
+   ```
+
+5. **Aufspielen:** beim ersten Mal über USB, danach über WLAN (OTA)
+
+   ```bash
+   # USB
+   docker run --rm --device=/dev/ttyUSB0 -v "$PWD/esphome:/config" esphome/esphome:2026.12.3 upload samsung-ehs-mono-ht-quiet.yaml --device /dev/ttyUSB0
+   # OTA
+   docker run --rm --network host -v "$PWD/esphome:/config" esphome/esphome:2026.12.3 upload samsung-ehs-mono-ht-quiet.yaml --device <IP-Adresse>
+   ```
+
+6. **In Home Assistant einbinden:** Einstellungen → Geräte & Dienste → ESPHome, mit IP-Adresse und `api_key`. Nach einem Start liest der
+   ESP zuerst alle Werte vom Bus und verbindet sich erst danach mit dem WLAN, das dauert bis zu vier Minuten.
+
+**Wiederherstellung:** Ist der ESP nach einem Update nicht mehr erreichbar, eine funktionierende Konfiguration wie bei der
+Erstinstallation über USB aufspielen.
+
+Anpassungen und Diagnose beschreibt [`docs/usage.md`](docs/usage.md).
+
+## Modulare Struktur
 
 | Pfad | Inhalt |
 |---|---|
-| [`esphome/esphome-samsung-hvac-bus_ro.yaml`](esphome/esphome-samsung-hvac-bus_ro.yaml) | Gerätekonfiguration, nur lesend (ESP32 M5Stack Atom) |
-| [`esphome/secrets.example.yaml`](esphome/secrets.example.yaml) | Vorlage für `secrets.yaml` (echte Werte nie ins Repo) |
-| [`docs/entitaeten.md`](docs/entitaeten.md) | alle Entitäten mit Name, entity_id (`wp_*`), Quelle und Einheit |
-| [`docs/diagnose.md`](docs/diagnose.md) | Debug-Mitschnitt, Rohbytes, Syslog-Format, Geräte- und Fehlerdaten |
-| [`docs/firmware.md`](docs/firmware.md) | Versionen, Komponente mit Pull Requests, Umstellung |
-| [`CHANGELOG.md`](CHANGELOG.md) | Änderungen im Überblick |
-| [`docs/nasa/`](docs/nasa/) | Erkenntnisse zu NASA-Kennungen, Busadressen, Diagnose E438 |
-| [`LICENSE`](LICENSE) | Apache License 2.0 |
+| [`esphome/samsung-ehs-mono-ht-quiet.yaml`](esphome/samsung-ehs-mono-ht-quiet.yaml) | Hauptdatei für EHS Mono HT Quiet, bindet alle Module ein |
+| [`esphome/packages/core.yaml`](esphome/packages/core.yaml) | Betrieb des ESP: WLAN, API, OTA, Weboberfläche, Syslog |
+| [`esphome/packages/basic-control.yaml`](esphome/packages/basic-control.yaml) | **die drei Bedienfunktionen**, Gerät „WP Steuerung“ |
+| [`esphome/packages/energy.yaml`](esphome/packages/energy.yaml) | Leistung, Energie, Laufzeiten und COP |
+| [`esphome/packages/nasa/bus.yaml`](esphome/packages/nasa/bus.yaml) | Schnittstelle, Komponente, Busadressen und Abfragen |
+| [`esphome/packages/nasa/service.yaml`](esphome/packages/nasa/service.yaml) | Fehlercodes, Gerätedaten, Firmware-Stände und Tasten zum Nachlesen |
+| [`esphome/packages/nasa/devices/`](esphome/packages/nasa/devices/) | Entitäten je Gerät: Innengerät mit FSV je Tausendergruppe, Außengerät, WLAN-Modul |
+| [`esphome/components/energy_buckets/`](esphome/components/energy_buckets/) | Aufteilung von Strom und Wärme auf die Betriebsarten, wird von der Hauptdatei eingebunden |
+| [`esphome/secrets.example.yaml`](esphome/secrets.example.yaml) | Vorlage für Zugangsdaten |
+| [`scripts/`](scripts/) | erzeugt aus den Modulen die Einzeldateien, prüft die Konfiguration, enthält die englischen Texte |
+| [`.github/workflows/`](.github/workflows/) | Prüfung und Release |
+| [`docs/`](docs/) | Anpassung, Diagnose und bestätigte NASA-Kennungen |
+| [`CHANGELOG.md`](CHANGELOG.md) | Änderungen für bestehende Nutzer |
 
-## Hardware
+Bearbeitet werden nur die Module, deutsch ist die Quelle. Die Einzeldateien entstehen daraus automatisch, die englische mit der
+Übersetzungstabelle [`scripts/translations/en.yaml`](scripts/translations/en.yaml). Eigene Änderungen an einer heruntergeladenen
+Einzeldatei sind nach jedem neuen Download erneut einzutragen.
 
-- ESP32 (M5Stack Atom) mit RS485-Modul, UART 9600 Baud, gerade Parität (GPIO19 TX, GPIO22 RX)
-- Anschluss am NASA-Bus der Inneneinheit
+## Sicherheit
 
-## Software
+- **Heizung aus:** Die Raumheizung bleibt aus, bis sie wieder eingeschaltet wird. Bei Frost kann das Gebäude auskühlen, Leitungen können
+  einfrieren
+- **Warmwasser aus:** Der Speicher wird nicht mehr geheizt. Bei längerem Abschalten an die Hygiene (Legionellen) denken
+- **Heizkurvenversatz:** verschiebt das Vorlaufziel dauerhaft. Höhere Werte brauchen mehr Strom, niedrigere heizen womöglich zu wenig
+- **Automationen:** Alle drei wirken sofort, auch wenn eine Automation, ein Sprachassistent oder die Weboberfläche sie auslöst
+- **Leseanfragen:** Der ESP fragt laufend Werte auf dem NASA-Bus ab. Auch Leseanfragen können die Kommunikation stören, zum Beispiel bei falschem
+  Anschluss
+- **Nicht übertragbar:** Kennungen, Wertebereiche, Skalierung und Busadressen unterscheiden sich je nach Modell und Firmware. Alle Werte
+  am eigenen Gerät prüfen
+- **Eigene Erweiterungen:** Weitere schreibende Entitäten (`number`, `select`, `switch`, `climate`) können Einstellungen verstellen, Störungen
+  auslösen oder das Gerät beschädigen
 
-- ESPHome mit der Komponente `samsung_nasa` von [Beormund/esphome-samsung-nasa](https://github.com/Beormund/esphome-samsung-nasa),
-  in der YAML auf einen festen Commit gesetzt, damit Builds reproduzierbar sind
-- Home Assistant über die ESPHome-API (verschlüsselt)
-- Versionen und Stand der Komponente: [`docs/firmware.md`](docs/firmware.md), Änderungen: [`CHANGELOG.md`](CHANGELOG.md)
+Die [Sicherheitshinweise der Komponente](https://github.com/Beormund/esphome-samsung-nasa#readme) gelten ebenso. Nutzung auf eigene
+Verantwortung.
 
-## Bauen und flashen
+## Experimental-Bereich
 
-Kompiliert wird in einem ESPHome-Container, geflasht per OTA über WLAN, im Notfall per USB. `<Version>` steht in
-[`docs/firmware.md`](docs/firmware.md). Vor jedem Flash `esphome config` und `compile` ausführen.
+Funktionen mit größerem Risiko gehören nicht in die Standardkonfiguration und nicht in die Downloads. Sie werden nur als eigene Module
+veröffentlicht, die man bewusst selbst einbindet, und erst, wenn ihre Wirkung eindeutig geklärt ist. Derzeit ist keines freigegeben.
 
-```bash
-docker run --rm -v "$PWD/esphome:/config" esphome/esphome:<Version> compile esphome-samsung-hvac-bus_ro.yaml
-docker run --rm --network host -v "$PWD/esphome:/config" esphome/esphome:<Version> upload esphome-samsung-hvac-bus_ro.yaml --device <IP>
-```
+## Mitwirken
 
-## Namensschema
+Konfigurationen für weitere Modelle, Verbesserungen, Reviews und Testergebnisse sind willkommen, als
+[Issue](https://github.com/mab-wien/esphome-samsung-nasa-config/issues) oder Pull Request. Hilfreich sind:
 
-Deutsche Anzeigenamen ohne Geräte-Präfix; entity_ids einheitlich `wp_<name>`, FSV-Anzeigen `wp_fsv_NNNN`.
-Namen in der YAML nicht ändern: Home Assistant erkennt die Entitäten daran, ein neuer Name wäre eine neue Entität ohne
-Verlauf. Andere Anzeigenamen nur in Home Assistant vergeben.
-FSV sind reine Anzeigen (`sensor`, `text_sensor` oder `binary_sensor` mit `fsv:`), Einstellungen erfolgen am Bedienteil.
+- Modellnummern der Innen- und Außeneinheit und ihre Firmware-Stände
+- ESPHome-Version und verwendete Hardware
+- was wie geprüft wurde, zum Beispiel im Vergleich mit dem Bedienteil oder einem Zähler
 
-## Nicht enthalten
+Bitte keine Zugangsdaten, Seriennummern, MAC-Adressen oder personenbezogenen Daten veröffentlichen, auch nicht in Logs und Screenshots.
+NASA-Kennungen ohne bestätigte Bedeutung heißen hier neutral „NASA 0x…“.
 
-Diese Konfiguration deckt nur ab, was diese Anlage nutzt. Für andere Installationen kann Folgendes fehlen; die
-Komponente unterstützt es, siehe [README der Komponente](https://github.com/Beormund/esphome-samsung-nasa#readme):
+## Dokumentation und Quellen
 
-- **Bedienung aus Home Assistant** (Ein/Aus, Sollwerte, Betriebsarten, FSV, Climate-Kacheln, Reset- und Servicebefehle) –
-  bewusst nicht enthalten. Diese Fassung liest nur.
-- **Zone 2** (Sollwerte, Ein/Aus, Raum- und Vorlauftemperatur) – hier nur als interne Rohwerte, da nicht verbaut.
-- **Kühlbetrieb** und Klimageräte-Werte (z. B. Luftfeuchte) – nicht genutzt.
-- **Fremdthermostate** (Anforderungssignale Zone 1/2) – nur als Rohwerte.
-- **Ungeklärte Kennungen gezielt abfragen** – bewusst nicht enthalten.
+- [Anpassung und Diagnose](docs/usage.md)
+- [Bestätigte NASA-Kennungen](docs/nasa/findings.md)
+- [Änderungsprotokoll](CHANGELOG.md)
 
-## Warnung
+Dank an:
 
-Das Projekt kommuniziert direkt mit dem internen Bus der Wärmepumpe. Diese Konfiguration sendet dort nur Leseanfragen. Auch
-damit sind Störungen der Buskommunikation nicht ausgeschlossen, zum Beispiel durch falschen Anschluss. Wer sie um schreibende
-Entitäten (`number`, `select`, `switch`, `climate`) erweitert, kann Einstellungen verstellen, den Betrieb stören, Störungen
-auslösen oder die Anlage beschädigen. Die Sicherheitshinweise und Warnungen im [README der Komponente](https://github.com/Beormund/esphome-samsung-nasa#readme)
-gelten ebenso und sind vor der Nutzung zu lesen. Nutzung auf eigene Verantwortung.
-
-## Quellen und Dank
-
-- [Beormund/esphome-samsung-nasa](https://github.com/Beormund/esphome-samsung-nasa) (Apache-2.0): die Komponente mit den meisten
-  Kennungen, Bezeichnungen und Umrechnungen. Sie wird beim Bauen geladen und ist hier nicht enthalten; dort sind auch die
-  Vorarbeiten von [esphome_samsung_hvac_bus](https://github.com/omerfaruk-aran/esphome_samsung_hvac_bus) genannt.
+- **[Beormund/esphome-samsung-nasa](https://github.com/Beormund/esphome-samsung-nasa)** (Apache-2.0): die Komponente mit den meisten
+  Kennungen, Bezeichnungen und Umrechnungen. Dort sind auch die Vorarbeiten von
+  [esphome_samsung_hvac_bus](https://github.com/omerfaruk-aran/esphome_samsung_hvac_bus) genannt
 - [EHS-Sentinel](https://github.com/echoDaveD/EHS-Sentinel) (MIT): Vergleich von Bezeichnungen einzelner Kennungen
 - [ESPHome](https://esphome.io) (MIT, C++-Teil GPLv3): Firmware und Bauwerkzeug
-- Namen und Wertebereiche der FSV: Bedienungsanleitung des Herstellers, mit eigenen Worten wiedergegeben
+
+Namen und Wertebereiche der FSV stammen aus der Bedienungsanleitung des Herstellers, mit eigenen Worten wiedergegeben.
 
 ## Lizenz
 
-Copyright 2026 Mark Abe. Diese Konfiguration und ihre Dokumentation stehen unter der [Apache License 2.0](LICENSE)
-(SPDX: `Apache-2.0`). Sie werden ohne Gewährleistung bereitgestellt, die Haftung ist im gesetzlich zulässigen Umfang
-ausgeschlossen (Abschnitte 7 und 8 der Lizenz). Die [Warnung](#warnung) gilt zusätzlich. Beim Bauen geladene Projekte und
-Bibliotheken behalten ihre eigenen Lizenzen. Rechte an Marken werden nicht eingeräumt.
+Copyright 2026 Mark Abe. Konfiguration und Dokumentation stehen unter der [Apache License 2.0](LICENSE) (SPDX: `Apache-2.0`), ohne
+Gewährleistung und mit Haftungsausschluss im gesetzlich zulässigen Umfang (Abschnitte 7 und 8 der Lizenz). Beim Bauen geladene
+Projekte und Bibliotheken behalten ihre eigenen Lizenzen. Rechte an Marken werden nicht eingeräumt.
 
-## Hinweis zu Samsung
-
-Unabhängiges Community-Projekt, keine Verbindung zu Samsung und keine Freigabe durch Samsung. „Samsung“ und Modellnamen dienen
-nur zur Beschreibung der Geräte, Marken gehören ihren Inhabern. Das Repository enthält keine Handbücher, Service-Unterlagen
-oder Firmware des Herstellers; diese bitte über den offiziellen Samsung-Support beziehen.
+Unabhängiges Community-Projekt ohne Verbindung zu Samsung und ohne Freigabe durch Samsung. „Samsung“ und Modellnamen beschreiben nur
+die Geräte, Marken gehören ihren Inhabern. Das Repository enthält keine Handbücher, Service-Unterlagen oder Firmware des Herstellers.

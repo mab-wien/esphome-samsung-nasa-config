@@ -1,0 +1,110 @@
+name: Validate
+
+# Pull requests run this workflow directly, pushes to main run it as the first part of release.yml.
+on:
+  pull_request:
+  workflow_call:
+    outputs:
+      image:
+        description: ESPHome image used for the build
+        value: ${{ jobs.check.outputs.image }}
+
+permissions:
+  contents: read
+
+# With an explicit shell, a failing command before a pipe also stops the step
+defaults:
+  run:
+    shell: bash
+
+env:
+  # Update the version here and in the README
+  IMAGE: esphome/esphome:2026.12.3@sha256:9b712089c8e9f840f6d546c5cca810398373b93cdb9693ee9e7de532594b1a9e
+
+jobs:
+  check:
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      image: ${{ steps.build.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the single files
+        id: build
+        run: |
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          run() { docker run --rm --user "$(id -u)" -v "$PWD:/repo" -w /repo --entrypoint python3 "$IMAGE" "$@"; }
+          source=()
+          # The commit of a pull request may come from a fork: use the header of the checkout instead
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then source=(--component-source '{type: local, path: components}'); fi
+          for lang in de en; do
+            run scripts/build-standalone.py --lang "$lang" --commit "$GITHUB_SHA" --date "$(date -u +%F)" \
+              --output "dist/samsung-ehs-mono-ht-quiet-$lang.yaml" "${source[@]}"
+          done
+          run scripts/validate.py --standalone dist/samsung-ehs-mono-ht-quiet-{de,en}.yaml | tee -a "$GITHUB_STEP_SUMMARY"
+          (cd dist && sha256sum -- *.yaml > SHA256SUMS.txt)
+          run scripts/validate.py --test-secrets test-secrets.yaml
+      - name: Compare the configurations resolved by ESPHome
+        run: |
+          mkdir -p cache/platformio single/components resolved
+          # Without Basic Control: only this one line is commented out, as described in the README
+          cp -r esphome readonly
+          sed -i 's|^  - !include packages/basic-control.yaml$|  # &|' readonly/samsung-ehs-mono-ht-quiet.yaml
+          cp test-secrets.yaml esphome/secrets.yaml
+          cp test-secrets.yaml single/secrets.yaml
+          cp test-secrets.yaml readonly/secrets.yaml
+          cp dist/*.yaml single/
+          cp -r esphome/components/. single/components/
+          config() { docker run --rm -v "$PWD/cache:/cache" -v "$PWD/$1:/config" "$IMAGE" config "$2" > "resolved/$3.yaml"; }
+          config esphome samsung-ehs-mono-ht-quiet.yaml modules
+          config readonly samsung-ehs-mono-ht-quiet.yaml readonly
+          config single samsung-ehs-mono-ht-quiet-de.yaml de
+          config single samsung-ehs-mono-ht-quiet-en.yaml en
+          docker run --rm -v "$PWD:/repo" -w /repo --entrypoint python3 "$IMAGE" \
+            scripts/validate.py --resolved resolved/{modules,de,en,readonly}.yaml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: test-secrets
+          path: test-secrets.yaml
+          retention-days: 1
+
+  compile:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        variant: [modules, readonly, de, en]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          path: artifacts
+      - name: Compile
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          (cd artifacts/dist && sha256sum --check SHA256SUMS.txt)
+          if [ "$VARIANT" = modules ] || [ "$VARIANT" = readonly ]; then
+            folder=esphome main=samsung-ehs-mono-ht-quiet.yaml
+            if [ "$VARIANT" = readonly ]; then sed -i 's|^  - !include packages/basic-control.yaml$|  # &|' "$folder/$main"; fi
+          else
+            # Only the single file and secrets.yaml, as after a download
+            folder=single main=samsung-ehs-mono-ht-quiet-$VARIANT.yaml
+            mkdir single
+            cp "artifacts/dist/$main" single/
+            if [ "$GITHUB_EVENT_NAME" = pull_request ]; then cp -r esphome/components single/; fi
+          fi
+          cp artifacts/test-secrets/test-secrets.yaml "$folder/secrets.yaml"
+          docker run --rm -v "$PWD/$folder:/config" "$IMAGE" compile "$main" | tee compile.log
+          { echo "**$VARIANT**"; grep -aoE '(RAM|Flash): .*' compile.log; } >> "$GITHUB_STEP_SUMMARY"

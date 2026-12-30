@@ -1,0 +1,792 @@
+# Outdoor unit, raw NASA values.
+# Ids seen on the bus or predefined by the component, named neutrally and not scaled; meaning unconfirmed unless noted otherwise.
+
+esphome:
+  devices:
+    - id: nasa_outdoor
+      name: 'NASA Außengerät'
+      relation: via
+
+sensor:
+  - platform: samsung_nasa
+    message: 0x8005
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8005'
+    device_id: nasa_outdoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8031
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8031'
+    device_id: nasa_outdoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8032
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8032'
+    device_id: nasa_outdoor
+    id: nasa_8032
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8033
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8033'
+    device_id: nasa_outdoor
+    id: nasa_8033
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x803C
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x803C'
+    device_id: nasa_outdoor
+    id: nasa_803c
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8045
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8045'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8046
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8046'
+    device_id: nasa_outdoor
+    id: nasa_8046
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8048
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8048'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x805E
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x805E'
+    device_id: nasa_outdoor
+    id: nasa_805e
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8063
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8063'
+    device_id: nasa_outdoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8066
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8066'
+    device_id: nasa_outdoor
+    id: nasa_8066
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8075
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8075'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8077
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8077'
+    device_id: nasa_outdoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8078
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8078'
+    device_id: nasa_outdoor
+    id: nasa_8078
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8079
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8079'
+    device_id: nasa_outdoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x807A
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x807A'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x807B
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x807B'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x807C
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x807C'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x807D
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x807D'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x807E
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x807E'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x807F
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x807F'
+    device_id: nasa_outdoor
+    id: nasa_807f
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8081
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8081'
+    device_id: nasa_outdoor
+    id: nasa_8081
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8083
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8083'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x808D
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x808D'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x808E
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x808E'
+    device_id: nasa_outdoor
+    id: nasa_808e
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x809C
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x809C'
+    device_id: nasa_outdoor
+    id: nasa_809c
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x809D
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x809D'
+    device_id: nasa_outdoor
+    id: nasa_809d
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x80A7
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x80A7'
+    device_id: nasa_outdoor
+    id: nasa_80a7
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x80A9
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x80A9'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x80AA
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x80AA'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x80B1
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x80B1'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x80B2
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x80B2'
+    device_id: nasa_outdoor
+    id: nasa_80b2
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x80B6
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x80B6'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x80BC
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x80BC'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x80BF
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x80BF'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x80CE
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x80CE'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x80D8
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x80D8'
+    device_id: nasa_outdoor
+    id: nasa_80d8
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8200
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8200'
+    device_id: nasa_outdoor
+    id: nasa_8200
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8202
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8202'
+    device_id: nasa_outdoor
+    id: nasa_8202
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8224
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8224'
+    device_id: nasa_outdoor
+    id: nasa_8224
+    entity_category: diagnostic
+    # Numeric raw history; meaning/scaling unconfirmed.
+    state_class: measurement
+    filters:
+      - throttle_average: 60s  # sent continuously (~850/h)
+  - platform: samsung_nasa
+    message: 0x8227
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8227'
+    device_id: nasa_outdoor
+    id: nasa_8227
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8231
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8231'
+    device_id: nasa_outdoor
+    id: nasa_8231
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x823C
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x823C'
+    device_id: nasa_outdoor
+    id: nasa_823c
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x8243
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8243'
+    device_id: nasa_outdoor
+    id: nasa_8243
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x8244
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8244'
+    device_id: nasa_outdoor
+    id: nasa_8244
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8245
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8245'
+    device_id: nasa_outdoor
+    id: nasa_8245
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x8248
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8248'
+    device_id: nasa_outdoor
+    id: nasa_8248
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x8249
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8249'
+    device_id: nasa_outdoor
+    id: nasa_8249
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x824B
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x824B'
+    device_id: nasa_outdoor
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x825A
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x825A'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x825B
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x825B'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x825C
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x825C'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x825D
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x825D'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8278  # raw value kept for the existing history; sensor position unconfirmed
+    nasa_device_id: samsung_outdoor
+    name: 'OCT1 Temperatur Rohwert'
+    device_id: nasa_outdoor
+    entity_category: diagnostic
+    state_class: measurement
+    filters:
+      - throttle_average: 60s  # toggles every second between 100 and 110 (OCT1 10.0 and 11.0 °C)
+  # unit/scaling from the component
+  - platform: samsung_nasa
+    message: 0x8287
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8287'
+    device_id: nasa_outdoor
+    id: wp_nasa_8287_capa
+  - platform: samsung_nasa
+    message: 0x8298
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8298'
+    device_id: nasa_outdoor
+    id: nasa_8298
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x829A
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x829A'
+    device_id: nasa_outdoor
+    id: nasa_829a
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x829B
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x829B'
+    device_id: nasa_outdoor
+    id: nasa_829b
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x82A2
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82A2'
+    device_id: nasa_outdoor
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x82A8
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82A8'
+    device_id: nasa_outdoor
+    id: nasa_82a8
+  - platform: samsung_nasa
+    message: 0x82A9
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82A9'
+    device_id: nasa_outdoor
+    id: nasa_82a9
+  - platform: samsung_nasa
+    message: 0x82AA
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82AA'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x82B2
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82B2'
+    device_id: nasa_outdoor
+    id: nasa_82b2
+    entity_category: diagnostic
+    # Numeric raw history; meaning/scaling unconfirmed.
+    state_class: measurement
+    filters:
+      - throttle_average: 60s  # sent continuously (~270/h)
+  - platform: samsung_nasa
+    message: 0x82B5
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82B5'
+    device_id: nasa_outdoor
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x82B8
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82B8'
+    device_id: nasa_outdoor
+    id: nasa_82b8
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x82BC
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82BC'
+    device_id: nasa_outdoor
+    id: nasa_82bc
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x82D1
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82D1'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x82D5
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82D5'
+    device_id: nasa_outdoor
+    id: nasa_82d5
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x82D6
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82D6'
+    device_id: nasa_outdoor
+    id: nasa_82d6
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x82D7
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82D7'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x82D8
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82D8'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x82DE  # confirmed: same sensor as 0x821C
+    nasa_device_id: samsung_outdoor
+    name: 'Doppelrohr-Wärmetauscher Temperatur Kopie'
+    device_id: nasa_outdoor
+    entity_category: diagnostic
+  # unit/scaling from the component
+  - platform: samsung_nasa
+    message: 0x82E3
+    nasa_device_id: samsung_outdoor
+    name: 'Nennleistung Außengerät'
+    device_id: nasa_outdoor
+    id: wp_nasa_82e3_capa
+  - platform: samsung_nasa
+    message: 0x82E8
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82E8'
+    device_id: nasa_outdoor
+    id: nasa_82e8
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x82ED
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82ED'
+    device_id: nasa_outdoor
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x82F6
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x82F6'
+    device_id: nasa_outdoor
+    id: nasa_82f6
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x8401
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8401'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8404
+    nasa_device_id: samsung_outdoor
+    name: 'Zustandsbits Außengerät'
+    device_id: nasa_outdoor
+    entity_category: diagnostic
+    state_class: measurement
+    # the float value loses the lower bits above 2^24 (e.g. bit 1); exact: text sensor "NASA 0x8404 Rohwert exakt"
+    on_raw_value:
+      then:
+        - lambda: 'if (id(ha_time).now().is_valid()) id(nasa_8404_empfang) = id(ha_time).now().timestamp;'
+  - platform: samsung_nasa
+    message: 0x8408
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8408'
+    device_id: nasa_outdoor
+    id: nasa_8408
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x8409
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8409'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x840B
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x840B'
+    device_id: nasa_outdoor
+    id: nasa_840b
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x840C
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x840C'
+    device_id: nasa_outdoor
+    id: nasa_840c
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8417
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8417'
+    device_id: nasa_outdoor
+    id: nasa_8417
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x841A
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x841A'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x841F
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x841F'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  # Raw diagnostic register: verify on your own unit.
+  - platform: samsung_nasa
+    message: 0x823f
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x823F'
+    device_id: nasa_outdoor
+    id: nasa_823f
+    state_class: measurement
+  # Raw diagnostic register: verify on your own unit.
+  - platform: samsung_nasa
+    message: 0x8233
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8233'
+    device_id: nasa_outdoor
+    id: nasa_8233
+  # Raw diagnostic register: verify on your own unit.
+  - platform: samsung_nasa
+    message: 0x8234
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8234'
+    device_id: nasa_outdoor
+    id: nasa_8234
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x82df
+    nasa_device_id: samsung_outdoor
+    name: 'Heizwasser Rücklauf Tw1 Außeneinheit Spiegelwert'
+    device_id: nasa_outdoor
+    id: water_in_odumirror
+  - platform: samsung_nasa
+    message: 0x8022
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8022'
+    device_id: nasa_outdoor
+    id: nasa_8022
+    disabled_by_default: true  # this unit provides no value (65535/no answer)
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8023
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8023'
+    device_id: nasa_outdoor
+    id: nasa_8023
+    disabled_by_default: true  # this unit provides no value (65535/no answer)
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8223
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8223'
+    device_id: nasa_outdoor
+    id: nasa_8223
+    disabled_by_default: true  # this unit provides no value (65535/no answer)
+    entity_category: diagnostic
+
+binary_sensor:
+  # Single bits of 0x8404, observed bits only, meaning unconfirmed
+  - platform: template
+    name: 'NASA 0x8404 Bit 01'
+    device_id: nasa_outdoor
+    id: nasa_8404_bit_01
+    entity_category: diagnostic
+  - platform: template
+    name: 'NASA 0x8404 Bit 06'
+    device_id: nasa_outdoor
+    id: nasa_8404_bit_06
+    entity_category: diagnostic
+  - platform: template
+    name: 'NASA 0x8404 Bit 09'
+    device_id: nasa_outdoor
+    id: nasa_8404_bit_09
+    entity_category: diagnostic
+  - platform: template
+    name: 'NASA 0x8404 Bit 13'
+    device_id: nasa_outdoor
+    id: nasa_8404_bit_13
+    entity_category: diagnostic
+  - platform: template
+    name: 'NASA 0x8404 Bit 15'
+    device_id: nasa_outdoor
+    id: nasa_8404_bit_15
+    entity_category: diagnostic
+  - platform: template
+    name: 'NASA 0x8404 Bit 16'
+    device_id: nasa_outdoor
+    id: nasa_8404_bit_16
+    entity_category: diagnostic
+  - platform: template
+    name: 'NASA 0x8404 Bit 18'
+    device_id: nasa_outdoor
+    id: nasa_8404_bit_18
+    entity_category: diagnostic
+  - platform: template
+    name: 'NASA 0x8404 Bit 23'
+    device_id: nasa_outdoor
+    id: nasa_8404_bit_23
+    entity_category: diagnostic
+  - platform: template
+    name: 'NASA 0x8404 Bit 26'
+    device_id: nasa_outdoor
+    id: nasa_8404_bit_26
+    entity_category: diagnostic
+
+text_sensor:
+  # 0x8404 exactly (integer without float loss) and hexadecimal; meaning unconfirmed
+  - platform: samsung_nasa
+    message: 0x8404
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8404 Rohwert exakt'
+    device_id: nasa_outdoor
+    id: nasa_8404_exakt
+    entity_category: diagnostic
+    on_value:
+      then:
+        - lambda: |-
+            const uint32_t v = (uint32_t) strtoll(x.c_str(), nullptr, 10);
+            char hex[11];
+            snprintf(hex, sizeof(hex), "0x%08X", (unsigned) v);
+            id(nasa_8404_hex).publish_state(hex);
+            id(nasa_8404_bit_01).publish_state((v >> 1) & 1);
+            id(nasa_8404_bit_06).publish_state((v >> 6) & 1);
+            id(nasa_8404_bit_09).publish_state((v >> 9) & 1);
+            id(nasa_8404_bit_13).publish_state((v >> 13) & 1);
+            id(nasa_8404_bit_15).publish_state((v >> 15) & 1);
+            id(nasa_8404_bit_16).publish_state((v >> 16) & 1);
+            id(nasa_8404_bit_18).publish_state((v >> 18) & 1);
+            id(nasa_8404_bit_23).publish_state((v >> 23) & 1);
+            id(nasa_8404_bit_26).publish_state((v >> 26) & 1);
+  - platform: template
+    name: 'NASA 0x8404 hex'
+    device_id: nasa_outdoor
+    id: nasa_8404_hex
+    entity_category: diagnostic
+    update_interval: never
+  - platform: template
+    name: 'NASA 0x8404 letzter Empfang'
+    device_id: nasa_outdoor
+    id: nasa_8404_letzter_empfang
+    device_class: timestamp
+    entity_category: diagnostic
+    update_interval: never
+  # NASA structures: content as text if printable, otherwise hex; meaning unconfirmed
+  - platform: samsung_nasa
+    message: 0x860C
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x860C'
+    device_id: nasa_outdoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic

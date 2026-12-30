@@ -1,0 +1,18 @@
+# Wi-Fi kit of the manufacturer on the NASA bus (address class 62): bus address and raw values.
+
+sensor:
+  - platform: samsung_nasa
+    message: 0x0025
+    nasa_device_id: samsung_wifikit
+    name: 'NASA 0x0025 WLAN-Modul'
+    device_id: nasa_network
+    id: wp_nasa_0025_wifikit
+    entity_category: diagnostic
+
+text_sensor:
+  - platform: template
+    name: 'WLAN-Modul Busadresse'
+    device_id: nasa_network
+    id: wifikit_adresse
+    entity_category: diagnostic
+    update_interval: never

@@ -1,0 +1,171 @@
+# Outdoor unit: values and states with a known meaning.
+
+esphome:
+  devices:
+    - id: wp_outdoor
+      name: 'WP Außengerät'
+      relation: via
+
+sensor:
+  - platform: samsung_nasa
+    message: 0x8062
+    preset: true
+    nasa_device_id: samsung_outdoor
+    name: 'Abtauschritt logisch'
+    device_id: wp_outdoor
+  - platform: samsung_nasa
+    message: 0x8225  # target of the condensing temperature in heating
+    preset: true
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x8225'
+    device_id: wp_outdoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8247  # 255 = no defrost
+    preset: true
+    nasa_device_id: samsung_outdoor
+    name: 'Abtauschritt'
+    device_id: wp_outdoor
+    state_class: measurement  # long-term statistics as before
+  - platform: samsung_nasa
+    message: 0x824C  # confirmed: counts with the compressor, restarts at each defrost, stored in the EEPROM module; unit open
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x824C'
+    device_id: wp_outdoor
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x8278
+    preset: true
+    nasa_device_id: samsung_outdoor
+    name: 'OCT1 Temperatur'
+    device_id: wp_outdoor
+    entity_category: diagnostic
+    filters:
+      - throttle_average: 60s
+  - platform: samsung_nasa
+    message: 0x8204
+    nasa_device_id: samsung_outdoor
+    name: 'Außentemperatur'
+    device_id: wp_outdoor
+    id: outdoor_temperature
+  - platform: samsung_nasa
+    message: 0x8217
+    nasa_device_id: samsung_outdoor
+    name: 'Außeneinheit Strom'
+    device_id: wp_outdoor
+    id: outdoor_current
+  - platform: samsung_nasa
+    message: 0x8218
+    nasa_device_id: samsung_outdoor
+    name: 'Außenwärmetauscher Austrittstemperatur'
+    device_id: wp_outdoor
+    id: condout
+  - platform: samsung_nasa
+    message: 0x8061
+    nasa_device_id: samsung_outdoor
+    name: 'Abtauung Ablaufcode'
+    device_id: wp_outdoor
+    id: defrost_step_code
+
+binary_sensor:
+  - platform: samsung_nasa
+    message: 0x402e
+    nasa_device_id: samsung_indoor
+    name: 'Abtauung aktiv'
+    device_id: wp_outdoor
+    id: abtauung_aktiv
+    on_state:
+      then:
+        - script.execute: betriebsart_pruefen
+  - platform: samsung_nasa
+    message: 0x80af
+    nasa_device_id: samsung_outdoor
+    name: 'Außeneinheit Bodenheizung Status'
+    device_id: wp_outdoor
+  - platform: samsung_nasa
+    message: 0x80d7
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x80D7'
+    device_id: wp_outdoor
+    id: nasa_80d7
+  - platform: template
+    name: 'Leisebetrieb aktiv (abgeleitet)'
+    device_id: wp_outdoor
+    lambda: |-
+      // Heuristic low-load detection only; not a real quiet mode status.
+      if (!id(compressor_frequency).has_state() || id(compressor_frequency).state <= 0) return false;
+      if (!id(fan_speed_rpm).has_state() || !id(target_compressor_frequency).has_state()) return false;
+      return id(fan_speed_rpm).state <= 320 && id(target_compressor_frequency).state <= 45;
+
+text_sensor:
+  - platform: samsung_nasa
+    message: 0x8003
+    nasa_device_id: samsung_outdoor
+    name: 'Betriebszustand Außengerät'
+    device_id: wp_outdoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x800D  # confirmed: fan, normal while the compressor runs and stop while it stands still
+    nasa_device_id: samsung_outdoor
+    name: 'Lüfter Betriebszustand Außengerät'
+    device_id: wp_outdoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8001
+    nasa_device_id: samsung_outdoor
+    name: 'Außeneinheit Betriebszustand'
+    device_id: wp_outdoor
+    mapping:  # texts (values as in the component)
+      0: 'Stopp'
+      1: 'Sicherheit'
+      2: 'Normal'
+      3: 'Ausgleich'
+      4: 'Rückgewinnung'
+      5: 'Abtauen'
+      6: 'Verdichter herunterfahren'
+      7: 'Gesperrt'
+      8: 'Prüfgerät Leitung'
+      9: 'Prüfgerät Platine'
+      10: 'Testbetrieb'
+      11: 'Nachfüllen'
+      12: 'Abpumpen (Pump Down)'
+      13: 'Abpumpen (Pump Out)'
+      14: 'Vakuum'
+      15: 'Prüfgerät Kalorimetrie'
+      16: 'Abpumpen Stopp'
+      17: 'Teilstopp'
+      18: 'Rohrprüfung'
+      19: 'Kältemittelprüfung'
+      20: 'Prüfgerät FPT'
+      21: 'Wechsel Heizen/Kühlen ohne Stopp'
+      22: 'Selbstprüfung'
+      23: 'Entladung'
+      24: 'Teilabtauung'
+      25: 'Inverterprüfung'
+      26: 'Abtauen ohne Stopp'
+      27: 'Fernprüfung'
+      28: 'Nennbetrieb'
+      29: 'PC-Test'
+      30: 'Abpumpen Thermo aus'
+      31: '3-Phasen-Test'
+      32: 'Smart Install'
+      33: 'Abtau-Leistungstest'
+      34: 'Lüfterplatine prüfen'
+      35: 'Automatische Rohrzuordnung'
+      36: 'Automatische Befüllung'
+  - platform: samsung_nasa
+    message: 0x8061
+    nasa_device_id: samsung_outdoor
+    name: 'Abtauung Ablaufstatus'
+    device_id: wp_outdoor
+    mapping:  # texts (values as in the component)
+      0: 'Keine Abtauung'
+      1: 'Abtauung bereit'
+      2: 'Abtauung Start'
+      3: 'Abtauung Stufe 1'
+      4: 'Abtauung Stufe 2'
+      5: 'Abtauung Abschluss'
+      6: 'Abtauung Ende'
+      7: 'Abtauung fertig'
+      255: 'keine Abtauung (kein Wert)'

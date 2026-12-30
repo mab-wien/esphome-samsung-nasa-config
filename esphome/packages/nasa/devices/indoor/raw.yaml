@@ -1,0 +1,512 @@
+# Indoor unit, raw NASA values.
+# Ids seen on the bus or predefined by the component, named neutrally and not scaled; meaning unconfirmed unless noted otherwise.
+
+esphome:
+  devices:
+    - id: nasa_indoor
+      name: 'NASA Innengerät'
+      relation: via
+
+sensor:
+  # FSV 2094 (0x412A) has no entry in the component, hence the raw value.
+  - platform: samsung_nasa
+    message: 0x412A
+    nasa_device_id: samsung_indoor
+    id: wp_nasa_412a
+    name: 'NASA 0x412A'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4006
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4006'
+    device_id: nasa_indoor
+    id: nasa_4006
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x400F
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x400F'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4010
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4010'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4015
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4015'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4019
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4019'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x401B
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x401B'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4023
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4023'
+    device_id: nasa_indoor
+    id: nasa_4023
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4024
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4024'
+    device_id: nasa_indoor
+    id: nasa_4024
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4027
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4027'
+    device_id: nasa_indoor
+    id: nasa_4027
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4029
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4029'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x402A
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x402A'
+    device_id: nasa_indoor
+    id: nasa_402a
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x402B
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x402B'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x402D
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x402D'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4031
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4031'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4035
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4035'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4038
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4038'
+    device_id: nasa_indoor
+    id: nasa_4038
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4043
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4043'
+    device_id: nasa_indoor
+    id: nasa_4043
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4046
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4046'
+    device_id: nasa_indoor
+    id: nasa_4046
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4047
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4047'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4048
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4048'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x404F
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x404F'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4051
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4051'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4059
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4059'
+    device_id: nasa_indoor
+    id: nasa_4059
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x405F
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x405F'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4060
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4060'
+    device_id: nasa_indoor
+    id: nasa_4060
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4068
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4068'
+    device_id: nasa_indoor
+    id: nasa_4068
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4069
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4069'
+    device_id: nasa_indoor
+    id: nasa_4069
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x406A
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x406A'
+    device_id: nasa_indoor
+    id: nasa_406a
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x406B
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x406B'
+    device_id: nasa_indoor
+    id: nasa_406b
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x406D
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x406D'
+    device_id: nasa_indoor
+    id: nasa_406d
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4070
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4070'
+    device_id: nasa_indoor
+    id: nasa_4070
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4073
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4073'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4074
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4074'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4077
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4077'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x407B
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x407B'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x407D
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x407D'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x407E
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x407E'
+    device_id: nasa_indoor
+    id: nasa_407e
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4085
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4085'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4086
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4086'
+    device_id: nasa_indoor
+    id: nasa_4086
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x40B5
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x40B5'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x40C5
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x40C5'
+    device_id: nasa_indoor
+    id: nasa_40c5
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x40C6
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x40C6'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x40E3
+    nasa_device_id: samsung_outdoor
+    name: 'NASA 0x40E3'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4117
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4117'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x411E
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x411E'
+    device_id: nasa_indoor
+    id: nasa_411e
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4124
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4124'
+    device_id: nasa_indoor
+    id: nasa_4124
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4125
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4125'
+    device_id: nasa_indoor
+    id: nasa_4125
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4202
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4202'
+    id: nasa_4202
+    device_id: nasa_indoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x420C  # same as 0x8204; the name stays, otherwise HA creates a new entity
+    preset: true
+    nasa_device_id: samsung_indoor
+    name: 'Außentemperatur Innengerät Rohwert'
+    device_id: nasa_indoor
+    entity_category: diagnostic
+  # unit/scaling from the component
+  - platform: samsung_nasa
+    message: 0x4212
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4212'
+    device_id: nasa_indoor
+    id: nasa_4212
+  - platform: samsung_nasa
+    message: 0x4213
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4213'
+    device_id: nasa_indoor
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x4217
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4217'
+    device_id: nasa_indoor
+    id: nasa_4217
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4229
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4229'
+    device_id: nasa_indoor
+    id: nasa_4229
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x423E
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x423E'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x428C
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x428C'
+    device_id: nasa_indoor
+    id: nasa_428c
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x428D
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x428D'
+    device_id: nasa_indoor
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x42D6
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x42D6'
+    device_id: nasa_indoor
+    id: nasa_42d6
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x42D7
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x42D7'
+    device_id: nasa_indoor
+    id: nasa_42d7
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x42F1
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x42F1'
+    device_id: nasa_indoor
+    id: nasa_42f1
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4301
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4301'
+    device_id: nasa_indoor
+    id: nasa_4301
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x440A
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x440A'
+    device_id: nasa_indoor
+    id: nasa_440a
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x440E  # confirmed: bit field; bit 0 = heating or DHW on, bit 1 = thermo demand, bits 8-11 = mode (4 = heating, 14 = auto heating)
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x440E'
+    device_id: nasa_indoor
+    entity_category: diagnostic
+    state_class: measurement
+  # Register/scaling depends on the model: verify on your own unit.
+  - platform: samsung_nasa
+    message: 0x42d8
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x42D8'
+    device_id: nasa_indoor
+    id: zone1_water_target
+    disabled_by_default: true  # this unit provides no value (65535/no answer)
+  # Register/scaling depends on the model: verify on your own unit.
+  - platform: samsung_nasa
+    message: 0x42d9
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x42D9'
+    device_id: nasa_indoor
+    id: zone2_water_target
+    disabled_by_default: true  # this unit provides no value (65535/no answer)
+  - platform: samsung_nasa
+    message: 0x422B
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x422B'
+    device_id: nasa_indoor
+    id: nasa_422b
+    entity_category: diagnostic
+
+text_sensor:
+  # NASA structures: content as text if printable, otherwise hex; meaning unconfirmed
+  - platform: samsung_nasa
+    message: 0x4604
+    nasa_device_id: samsung_indoor
+    name: 'NASA 0x4604'
+    device_id: nasa_indoor
+    id: nasa_4604
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
