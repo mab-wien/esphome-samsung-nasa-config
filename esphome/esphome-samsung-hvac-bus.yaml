@@ -226,9 +226,9 @@ uart:
 
 
 external_components:
-  # Fork = Beormund test + Pull Requests #180 bis #185 (structure_reads, preset, fsv:-Sensoren, delta). Sobald alle übernommen sind,
+  # Fork = Beormund test + Pull Requests #180 bis #186 (structure_reads, preset, fsv:-Sensoren, delta, request_read in on_value). Sobald alle übernommen sind,
   # nur diese Zeile auf github://Beormund/esphome-samsung-nasa@<Commit> ändern, siehe docs/firmware.md.
-  - source: github://mab-wien/esphome-samsung-nasa@2269430493e315b088cc44cdfaf129ad6cd9f795
+  - source: github://mab-wien/esphome-samsung-nasa@ee01146938a3ff12e5e6f7d6d10e364b662b1110
     components: [samsung_nasa]
 
 samsung_nasa:
@@ -2841,7 +2841,8 @@ sensor:
     on_value:
       then:
         - delay: 5s
-        - script.execute: fehlerhistorie_lesen
+        - samsung_nasa.request_read:
+            id: geraet_innen_fehlerhistorie
 
   # EVI-Diagnose: ausschliesslich passive STATUS-Lesesensoren.
   # Ansteuerung ist KEINE gemessene mechanische Ventilstellung.
@@ -4645,7 +4646,8 @@ button:
           level: WARN
           tag: fehlerdaten
           format: "Lese 0x461E (Fehlerhistorie) von 20.00.00"
-      - script.execute: fehlerhistorie_lesen
+      - samsung_nasa.request_read:
+          id: geraet_innen_fehlerhistorie
   # 0x860B Zyklusdaten vor dem Fehler (Aussengeraet): Anfrage als Datentyp 2 (Write) an 10.00.00
   # mit Nutzdaten 00 01 00 00 00 00 als Abrufbefehl; das Aussengeraet streamt 30 Datensaetze (1/min) x 13 Pakete.
   # Exakte Wiederholung des mitgeschnittenen Telegramms, aendert laut Mitschnitt keine Einstellung. Mindestabstand 5 min.
@@ -4781,12 +4783,6 @@ script:
       - delay: 2s
       - samsung_nasa.request_read:
           id: [wp_fsv_3034_roh, wp_fsv_4014_roh, wp_fsv_5031_roh, wp_fsv_5032_roh, wp_fsv_5061_roh, wp_fsv_5071_roh]
-  # Eigenes Skript, weil request_read in Auslösern mit Wert (on_value) derzeit nicht kompiliert
-  - id: fehlerhistorie_lesen
-    mode: single
-    then:
-      - samsung_nasa.request_read:
-          id: geraet_innen_fehlerhistorie
   # Gerätedaten, die nur auf Anfrage kommen (Modell, Seriennummern, Standort, Micom, MAC, Fehlerhistorie), auf Tastendruck lesen.
   # Nach dem Start liest sie die Komponente selbst (structure_reads). Anfragelänge und Abstand (eine je Sekunde) kennt die Komponente.
   - id: geraetedaten_lesen

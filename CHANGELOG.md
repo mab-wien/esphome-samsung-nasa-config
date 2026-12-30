@@ -28,7 +28,7 @@ die Zähler „Backup-Heater Energie“ und „Heizstab Energie“ zurück.
   (`structure_reads`)
 - FSV 3026 und 3046 zeigen auch Teile einer Stunde (vorher auf ganze Stunden abgeschnitten); die Zahl der angezeigten
   Nachkommastellen bleibt bei allen FSV wie bisher
-- Komponente `samsung_nasa` vorerst aus dem Fork (`2269430`), bis die Pull Requests #180 bis #185 bei Beormund übernommen sind;
+- Komponente `samsung_nasa` vorerst aus dem Fork (`ee01146`), bis die Pull Requests #180 bis #186 bei Beormund übernommen sind;
   unvollständige Pakete werden sicher verworfen (#174) und nicht mehr mehrfach
   als Fehler gezählt (#176)
 - Komponente mit geprüften, freiwilligen Vorgaben für 16 weitere NASA-Kennungen (`preset: true`); ohne diese Zeile bleibt

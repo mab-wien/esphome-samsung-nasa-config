@@ -1,11 +1,11 @@
 # Firmware-Stand
 
-Aktuell auf dem ESP (Stand 30.12.2026):
+Aktuell auf dem ESP (Stand 30.12.2026), entspricht der YAML in diesem Repository:
 
 | | |
 |---|---|
 | ESPHome | 2026.12.3 |
-| Komponente `samsung_nasa` | [mab-wien/esphome-samsung-nasa](https://github.com/mab-wien/esphome-samsung-nasa) @ `2269430` (Fork von [Beormund](https://github.com/Beormund/esphome-samsung-nasa), `test` @ `0bca5f0` plus #180, lesende `fsv:`-Sensoren, globales `delta` und optionale Vorgaben `preset: true`) |
+| Komponente `samsung_nasa` | [mab-wien/esphome-samsung-nasa](https://github.com/mab-wien/esphome-samsung-nasa) @ `ee01146` (Fork von [Beormund](https://github.com/Beormund/esphome-samsung-nasa), `test` @ `0bca5f0` plus #180, lesende `fsv:`-Sensoren, globales `delta`, optionale Vorgaben `preset: true` und `request_read` in `on_value`) |
 | Absenderadresse | `80.ff.02` (`source_address`) |
 | Druckwerte | Hoch-/Niederdruck in bar (Überdruck) |
 | Flashen | OTA, siehe [README](../README.md#bauen-und-flashen) |
@@ -16,11 +16,6 @@ Thermostatbetrieb (FSV 2091) zu kontrollieren.
 
 Nicht übermittelte Werte: Zone 1/2 Vorlauf-Soll, EVI SOL1/2, Heißgas-Solltemperatur und FSV 6041 sind in der YAML
 `internal`, weil diese Anlage darauf keinen Wert liefert (65535 bzw. keine Antwort).
-
-## Nächster Stand (noch nicht aufgespielt)
-
-Die YAML in diesem Repository ist weiter als der ESP: auskommentierte Einträge entfernt, Gerätedaten und Fehlerhistorie über
-`request_read`. Komponente unverändert `2269430`, Namen und Einstellungen aller Entitäten unverändert.
 
 ## Umstellung auf Beormund
 
@@ -34,16 +29,17 @@ Der Fork ist Beormunds `test` plus diese Pull Requests, empfohlen in dieser Reih
 | [#183](https://github.com/Beormund/esphome-samsung-nasa/pull/183) | 0x24FC ist ein Telegrammzähler | #182 |
 | [#184](https://github.com/Beormund/esphome-samsung-nasa/pull/184) | `fsv:` nur lesend | #180 |
 | [#185](https://github.com/Beormund/esphome-samsung-nasa/pull/185) | `delta` für alle Sensoren | – |
+| [#186](https://github.com/Beormund/esphome-samsung-nasa/pull/186) | `request_read` und `climate.action` in Auslösern mit Wert (`on_value`) | – |
 
-Erst wenn #180 und #182 bis #185 übernommen sind (sonst fehlen Optionen und die YAML lässt sich nicht bauen):
+Erst wenn #180 und #182 bis #186 übernommen sind (sonst fehlen Optionen und die YAML lässt sich nicht bauen):
 
 1. In der YAML nur die Zeile unter `external_components` ändern:
-   `github://mab-wien/esphome-samsung-nasa@2269430…` → `github://Beormund/esphome-samsung-nasa@<Commit>`
+   `github://mab-wien/esphome-samsung-nasa@ee01146…` → `github://Beormund/esphome-samsung-nasa@<Commit>`
 2. `esphome config` und `compile`, Entitäten mit dem bisherigen Stand vergleichen (gleiche Namen, Einheiten, Filter)
 3. Hat Beormund beim Übernehmen etwas geändert (Namen von Optionen, Vorgaben), hier zuerst die YAML angleichen
 4. Aufspielen, Tabelle oben und [README](../README.md#software) aktualisieren
 
-Der Commit `2269430` im Fork bleibt erhalten, solange die YAML darauf zeigt.
+Der Commit `ee01146` im Fork bleibt erhalten, solange die YAML darauf zeigt.
 
 ## Kennungen, die nur auf Anfrage kommen
 
