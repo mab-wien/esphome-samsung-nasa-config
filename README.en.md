@@ -16,7 +16,7 @@ repository only contains configurations for it; the component itself is loaded d
 
 | System | Status | YAML DE | YAML EN |
 |---|---|---|---|
-| [Samsung EHS Mono HT Quiet](#samsung-ehs-mono-ht-quiet) | ✅ Tested | coming soon | coming soon |
+| [Samsung EHS Mono HT Quiet](#samsung-ehs-mono-ht-quiet) | ✅ Tested | [Download](https://github.com/mab-wien/esphome-samsung-nasa-config/releases/latest/download/samsung-ehs-mono-ht-quiet-de.yaml) | [Download](https://github.com/mab-wien/esphome-samsung-nasa-config/releases/latest/download/samsung-ehs-mono-ht-quiet-en.yaml) |
 | Samsung EHS Mono R290 | Contributions welcome | – | – |
 | Samsung EHS Split | Contributions welcome | – | – |
 | Samsung Air Conditioner | Contributions welcome | – | – |
@@ -28,7 +28,13 @@ repository only contains configurations for it; the component itself is loaded d
 | Testers wanted | hardware tests pending |
 | Contributions welcome | no configuration yet, contributions welcome |
 
-Complete single files to download will follow. Until then use the modules, see [Quick start](#quick-start).
+The downloads are complete single files. With every change they are built again from the modules in the folder [`esphome/`](esphome/),
+compiled and published as the [latest release](https://github.com/mab-wien/esphome-samsung-nasa-config/releases/latest). They only need
+your own `secrets.yaml`, see [Quick start](#quick-start).
+
+> [!IMPORTANT]
+> Choose the language before the first upload. Both files contain the same values but different entity names. If you change it later, Home
+> Assistant creates new entities without the previous history, and dashboards and automations need to be adapted.
 
 ## Samsung EHS Mono HT Quiet
 
@@ -67,7 +73,16 @@ For now the component comes from a [fork](https://github.com/mab-wien/esphome-sa
 
 You need Docker, a Wi-Fi network with WPA3 and Home Assistant.
 
-1. **Get the files**:
+1. **Get the files**, in one of two ways:
+
+   **Single file**, to get started:
+
+   ```bash
+   mkdir -p samsung-ehs/esphome && cd samsung-ehs
+   # German version: -de.yaml instead of -en.yaml
+   curl -fL -o esphome/samsung-ehs-mono-ht-quiet.yaml https://github.com/mab-wien/esphome-samsung-nasa-config/releases/latest/download/samsung-ehs-mono-ht-quiet-en.yaml
+   curl -fL -o esphome/secrets.yaml https://raw.githubusercontent.com/mab-wien/esphome-samsung-nasa-config/main/esphome/secrets.example.yaml
+   ```
 
    **Modules**, for your own changes, with German names:
 

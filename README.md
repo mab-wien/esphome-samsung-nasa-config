@@ -16,7 +16,7 @@ Repository enthält nur Konfigurationen dafür, die Komponente selbst wird beim 
 
 | System | Status | YAML DE | YAML EN |
 |---|---|---|---|
-| [Samsung EHS Mono HT Quiet](#samsung-ehs-mono-ht-quiet) | ✅ Tested | folgt | folgt |
+| [Samsung EHS Mono HT Quiet](#samsung-ehs-mono-ht-quiet) | ✅ Tested | [Download](https://github.com/mab-wien/esphome-samsung-nasa-config/releases/latest/download/samsung-ehs-mono-ht-quiet-de.yaml) | [Download](https://github.com/mab-wien/esphome-samsung-nasa-config/releases/latest/download/samsung-ehs-mono-ht-quiet-en.yaml) |
 | Samsung EHS Mono R290 | Contributions welcome | – | – |
 | Samsung EHS Split | Contributions welcome | – | – |
 | Samsung Air Conditioner | Contributions welcome | – | – |
@@ -28,7 +28,13 @@ Repository enthält nur Konfigurationen dafür, die Komponente selbst wird beim 
 | Testers wanted | Hardwaretests ausständig |
 | Contributions welcome | noch keine Konfiguration, Beiträge willkommen |
 
-Vollständige Einzeldateien zum Herunterladen folgen. Bis dahin gibt es die Module, siehe [Schnellstart](#schnellstart).
+Die Downloads sind vollständige Einzeldateien. Sie werden bei jeder Änderung aus den Modulen im Ordner [`esphome/`](esphome/) neu erzeugt,
+kompiliert und als [Latest-Release](https://github.com/mab-wien/esphome-samsung-nasa-config/releases/latest) veröffentlicht. Dazu gehört
+nur eine eigene `secrets.yaml`, siehe [Schnellstart](#schnellstart).
+
+> [!IMPORTANT]
+> Die Sprache vor dem ersten Aufspielen wählen. Beide Dateien enthalten dieselben Werte, aber andere Entitätsnamen. Bei einem späteren
+> Wechsel legt Home Assistant neue Entitäten ohne den bisherigen Verlauf an, Dashboards und Automationen sind dann anzupassen.
 
 ## Samsung EHS Mono HT Quiet
 
@@ -67,7 +73,16 @@ Die Komponente kommt vorerst aus einem [Fork](https://github.com/mab-wien/esphom
 
 Voraussetzung sind Docker, ein WLAN mit WPA3 und Home Assistant.
 
-1. **Dateien laden**:
+1. **Dateien laden**, auf einem von zwei Wegen:
+
+   **Einzeldatei**, für den Einstieg:
+
+   ```bash
+   mkdir -p samsung-ehs/esphome && cd samsung-ehs
+   # Englische Fassung: -en.yaml statt -de.yaml
+   curl -fL -o esphome/samsung-ehs-mono-ht-quiet.yaml https://github.com/mab-wien/esphome-samsung-nasa-config/releases/latest/download/samsung-ehs-mono-ht-quiet-de.yaml
+   curl -fL -o esphome/secrets.yaml https://raw.githubusercontent.com/mab-wien/esphome-samsung-nasa-config/main/esphome/secrets.example.yaml
+   ```
 
    **Module**, für eigene Anpassungen, mit deutschen Namen:
 

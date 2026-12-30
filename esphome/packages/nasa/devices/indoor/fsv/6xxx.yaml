@@ -26,5 +26,4 @@ text_sensor:
     nasa_device_id: samsung_indoor
     name: 'FSV 6041 - Ausgangstyp Zusatzausgang'
     id: fsvinfo_6041
-    disabled_by_default: true  # this unit provides no value (65535/no answer)
     device_id: fsv_6
