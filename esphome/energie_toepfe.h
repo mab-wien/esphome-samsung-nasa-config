@@ -1,4 +1,4 @@
-// Energie, Laufzeit und Starts je Betriebsart (Heizen, Warmwasser, Pause, unbekannt), 09.11.2026.
+// Energie, Laufzeit und Starts je Betriebsart (Heizen, Warmwasser, Pause, unbekannt).
 // Die Zählerstände der Wärmepumpe (Wärme 0x4427, Strom 0x8414, kWh) kommen etwa einmal pro Minute. Jeder Zuwachs
 // wird zeitanteilig auf die Betriebsarten verteilt, die seit dem vorigen Zählerstand galten. Alles liegt nur im RAM:
 // nach einem Neustart beginnen die Töpfe bei 0 (total_increasing in HA zählt weiter), der erste Zählerstand ist

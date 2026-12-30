@@ -1,5 +1,6 @@
 # Samsung EHS (ClimateHub Mono) – NASA-Bus über ESPHome, Komponente: Beormund/esphome-samsung-nasa.
-# Bereinigt am 22.10.2026: deutsche Entitätsnamen ohne Präfix; HA-entity_ids einheitlich wp_*. FSV werden mit fsv: nur lesend als sensor/text_sensor/binary_sensor angezeigt.
+# Deutsche Entitätsnamen ohne Präfix, HA-entity_ids einheitlich wp_*. Namen nie ändern: Home Assistant erkennt die Entitäten daran.
+# FSV werden mit fsv: nur lesend als sensor/text_sensor/binary_sensor angezeigt; geprüfte Einheiten und Umrechnungen kommen mit preset: true aus der Komponente.
 # Diagnose (Schalter „Debug & Syslog“) startet AUS, endet automatisch nach 20 min oder bei wenig freiem Speicher;
 # Syslog-Zeilen tragen Laufnummer q, am ESP verworfene (d) und gekürzte (k) Zeilen werden gezählt.
 # Kommentare „vermutet“ bei NASA-Rohwerten sind aus Messreihen abgeleitet und nicht gesichert, „bestätigt“ ist geprüft.
@@ -9,7 +10,7 @@ esphome:
   min_version: 2026.12.0
   name: !secret name
   friendly_name: !secret name
-  # FSV-Werte in HA nach Gruppen als eigene Geräte (Untergeräte), 06.11.2026
+  # FSV-Werte in HA nach Gruppen als eigene Geräte (Untergeräte)
   devices:
     - id: fsv_1
       name: 'FSV 1xxx Bedienteil-Grenzen'
@@ -29,7 +30,7 @@ esphome:
     - id: fsv_6
       name: 'FSV 6xxx Außengerät-Steuerung'
       relation: via
-    # NASA-Rohwerte (Bedeutung unbestätigt/vermutet) gesammelt, 11.11.2026; Anzeigenamen nur in HA vergeben
+    # NASA-Rohwerte (Bedeutung unbestätigt/vermutet) gesammelt; Anzeigenamen nur in HA vergeben
     - id: nasa_roh
       name: 'NASA Rohwerte (Diagnose)'
       relation: via
@@ -81,7 +82,7 @@ logger:
               id(syslog_laufnummer)++;
               if (id(syslog_forwarding_busy)) { id(syslog_verworfen)++; return false; }
               // Speicher knapp (z. B. Paketflut bei vielen Bus-Anfragen): sofort aus, bevor eine String-Allokation
-              // fehlschlägt (Absturz 09.11.2026 22:59, Abort in operator new). Grund meldet das 10-s-Intervall.
+              // fehlschlägt (Absturz durch Abort in operator new). Grund meldet das 10-s-Intervall.
               if (heap_caps_get_free_size(MALLOC_CAP_8BIT) < 12000 ||
                   heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) < 2048) {
                 id(debug_stream_enabled) = false;
@@ -156,7 +157,7 @@ globals:
     type: uint32_t
     restore_value: false
     initial_value: '0'
-  # Diagnose 0x803F/0x8404 (30.10.2026): Zeitpunkt des letzten Empfangs (Unix-Zeit, 0 = noch nicht empfangen)
+  # Diagnose 0x803F/0x8404: Zeitpunkt des letzten Empfangs (Unix-Zeit, 0 = noch nicht empfangen)
   - id: nasa_803f_empfang
     type: uint32_t
     restore_value: false
@@ -225,7 +226,9 @@ uart:
 
 
 external_components:
-  - source: github://mab-wien/esphome-samsung-nasa@2269430493e315b088cc44cdfaf129ad6cd9f795   # Beormund test + #180 (structure_reads) + fsv:-Sensoren + globales delta + optionale Vorgaben (preset: true), bis Beormund sie übernommen hat
+  # Fork = Beormund test + Pull Requests #180 bis #185 (structure_reads, preset, fsv:-Sensoren, delta). Sobald alle übernommen sind,
+  # nur diese Zeile auf github://Beormund/esphome-samsung-nasa@<Commit> ändern, siehe docs/firmware.md.
+  - source: github://mab-wien/esphome-samsung-nasa@2269430493e315b088cc44cdfaf129ad6cd9f795
     components: [samsung_nasa]
 
 samsung_nasa:
@@ -235,7 +238,7 @@ samsung_nasa:
   nasa_client:
     nasa_client_id: samsung_nasa_client
   # eigene Absenderadresse statt 80.ff.00: andere Geräte am Bus mit 80.ff.00 bekommen sonst unsere Antworten
-  # und wir ihre (Lesen/Schreiben mit 80.ff.02 an Innen- und Außengerät geprüft 09.11.2026)
+  # und wir ihre (Lesen/Schreiben mit 80.ff.02 an Innen- und Außengerät geprüft)
   source_address: 80.ff.02
   structure_reads: true
   delta: 0  # alle NASA-Sensoren senden nur Änderungen; Ausnahme je Sensor mit delta: null
@@ -245,7 +248,7 @@ samsung_nasa:
     - address: 10.00.00
       id: samsung_outdoor
     # WLAN-Modul MIM-H04EN: 62.xx.xx = die Komponente übernimmt die Adresse selbst, sobald das Modul sendet (#178).
-    # Sie kann wechseln (EEPROM-Tausch 15./16.12.2026: 62.00.91 wurde 62.00.8e); der Sensor „WLAN-Modul Busadresse“ zeigt sie.
+    # Sie kann wechseln, z. B. beim Tausch eines EEPROM-Moduls; der Sensor „WLAN-Modul Busadresse“ zeigt sie.
     - address: 62.xx.xx
       id: samsung_wifikit
 
@@ -378,7 +381,7 @@ switch:
       - lambda: |-
           id(debug_start_ms) = millis();
           id(debug_stream_enabled) = true;
-          // im Rohbyte-Modus nur RAW-Zeilen (der Server dekodiert selbst), sonst dekodierte Einzelzeilen
+          // im Rohbyte-Modus nur RAW-Zeilen (dekodiert wird im Empfänger), sonst dekodierte Einzelzeilen
           id(samsung_nasa_controller).set_debug_log_messages_raw(id(nasa_rohbytes).state);
           id(samsung_nasa_controller).set_debug_log_messages(!id(nasa_rohbytes).state);
           id(samsung_nasa_controller).set_debug_log_undefined_messages(!id(nasa_rohbytes).state);
@@ -406,7 +409,7 @@ switch:
     entity_category: diagnostic
     optimistic: true
     restore_mode: ALWAYS_OFF
-    # Wirkt nur bei eingeschaltetem „Debug & Syslog“: dann nur noch Rohtelegramme (der Server dekodiert), keine Einzelzeilen
+    # Wirkt nur bei eingeschaltetem „Debug & Syslog“: dann nur noch Rohtelegramme (dekodiert wird im Empfänger), keine Einzelzeilen
     turn_on_action:
       - lambda: |-
           // Rohzeilen nur bei eingeschaltetem Hauptschalter (sonst greift die automatische Abschaltung nicht)
@@ -518,7 +521,7 @@ sensor:
     unit_of_measurement: min
     accuracy_decimals: 1
     update_interval: never
-  # Neu/unbekannt, Runde 2 (17.11.2026): in Abfragen veränderlich. Ohne Filter: jede Antwort wird veröffentlicht,
+  # Neu/unbekannt, zweite Gruppe: in Abfragen veränderlich. Ohne Filter: jede Antwort wird veröffentlicht,
   # HA führt die Empfangszeit als last_reported (auch bei gleichem Wert). Rohwert unskaliert, Bedeutung unbestätigt.
   - platform: samsung_nasa
     message: 0x824A
@@ -680,8 +683,8 @@ sensor:
     id: wp_neu_82ab
     entity_category: diagnostic
     force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  # Neu/unbekannt (17.11.2026, Test): Kennungen aus Bus-Abfrage, die das Außengerät nicht von sich aus sendet.
-  # Gezielt (addressed) an 10.00.00 alle 10 min gelesen, nur lesend; Bedeutung später aus den Verläufen.
+  # Neu/unbekannt: Kennungen, die das Außengerät nicht von sich aus sendet.
+  # Gezielt (addressed) an 10.00.00 alle 10 min gelesen, nur lesend; Bedeutung unbekannt.
   - platform: samsung_nasa
     message: 0x80B7
     nasa_device_id: samsung_outdoor
@@ -791,16 +794,16 @@ sensor:
     id: wp_neu_8257
     entity_category: diagnostic
     force_update: true  # jede Antwort in HA schreiben (Empfangszeit), auch bei gleichem Wert
-  # Abfrage 22.10.2026: FSV 2094 (0x412A) fehlt in der Fork-Bibliothek, daher als Rohwert.
+  # FSV 2094 (0x412A) hat in der Komponente keinen Eintrag, daher als Rohwert.
   - platform: samsung_nasa
     message: 0x412A
     nasa_device_id: samsung_indoor
     id: wp_nasa_412a
     name: 'NASA 0x412A FSV 2094 unbekannt Rohwert'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
-  # FSV ohne Bibliothekseintrag (05.11.2026), Kennungen am Bus per Read bestaetigt (Antwort = Bedienteilwert).
+  # FSV ohne Eintrag in der Komponente, Kennungen am Bus per Read bestaetigt (Antwort = Bedienteilwert).
   # Nur lesen (sensor), Rohwert ohne Skalierung; Bedeutung laut Bedienteil-Handbuch, nicht am Bus bestaetigt.
   - platform: samsung_nasa
     message: 0x4268
@@ -844,7 +847,7 @@ sensor:
     name: 'FSV 5071 Rohwert (0x4280)'
     device_id: fsv_5
     entity_category: diagnostic
-  # Weitere FSV, gelesen über die FSV-Info-Abfrage 0x4612 (Bibliothek kennt dafür keine eigene Kennung), Bezeichnungen laut Samsung-Bedienhandbuch. Nur lesend.
+  # Weitere FSV ohne eigene Kennung: die Komponente liest sie über die FSV-Info-Abfrage 0x4612. Bezeichnungen laut Samsung-Bedienhandbuch. Nur lesend.
   - platform: samsung_nasa
     fsv: 1061
     nasa_device_id: samsung_indoor
@@ -935,11 +938,10 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'FSV 6041 - Ausgangstyp Zusatzausgang (Code)'
     id: fsvinfo_6041
-    internal: true  # 11.11.2026 ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
+    internal: true  # ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
     device_id: fsv_6
     entity_category: diagnostic
     accuracy_decimals: 0
-  # FSV 5012 (22.10.2026: 30 °C).
   - platform: samsung_nasa
     fsv: 5012
     nasa_device_id: samsung_indoor
@@ -947,7 +949,7 @@ sensor:
     device_id: fsv_5
     id: fsv_5012
     state_class: measurement
-  # --- NASA-Rohwerte (22.10.2026): beobachtete bzw. bei Beormund vordefinierte Kennungen, neutral benannt, unskaliert; Bedeutung unbestätigt ---
+  # --- NASA-Rohwerte: beobachtete bzw. bei Beormund vordefinierte Kennungen, neutral benannt, unskaliert; Bedeutung unbestätigt ---
   - platform: samsung_nasa
     message: 0x0202
     preset: true
@@ -959,7 +961,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x0207 AD_INSTALL_NUMBER_INDOOR'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -967,7 +969,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0210 NET_ADDRESS'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -975,7 +977,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x0217 PNP_NET_ADDRESS'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -983,7 +985,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0401 AD_ADDRESS_MAIN'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -991,7 +993,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0402 AD_ADDRESS_RMC'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -999,7 +1001,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0408 AD_ADDRESS_SETUP'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1007,7 +1009,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0409 AD_INSTALL_LEVEL_ALL'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1015,7 +1017,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x040A AD_INSTALL_LEVEL_OPERATION_POWER'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1023,7 +1025,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x040B AD_INSTALL_LEVEL_OPERATION_MODE'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1031,7 +1033,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x040C AD_INSTALL_LEVEL_FAN_MODE'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1039,7 +1041,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x040D AD_INSTALL_LEVEL_FAN_DIRECTION'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1047,7 +1049,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x040E AD_INSTALL_LEVEL_TEMP_TARGET'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1055,7 +1057,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x0410 AD_INSTALL_LEVEL_OPERATION_MODE_ONLY'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1063,7 +1065,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0411 AD_INSTALL_LEVEL_COOL_MODE_UPPER'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1071,7 +1073,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0412 AD_INSTALL_LEVEL_COOL_MODE_LOWER'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1079,7 +1081,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0413 AD_INSTALL_LEVEL_HEAT_MODE_UPPER'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1087,7 +1089,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0414 AD_INSTALL_LEVEL_HEAT_MODE_LOWER'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1095,7 +1097,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0415 AD_INSTALL_LEVEL_CONTACT_CONTROL'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1103,7 +1105,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0416 AD_INSTALL_LEVEL_KEY_OPERATION_INPUT'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1111,7 +1113,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0417'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1126,7 +1128,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0419'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1134,7 +1136,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x041B'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1142,49 +1144,49 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x2000 IM_MASTER'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x2003
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x2003 ADDRESSING'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x2004
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x2004 PNP'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x200F
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x200F NM_NETWORK_POSITINON_LAYER'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x2012
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x2012'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x2015
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x2015'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x20FF
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x20FF'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x22F7  # Bus-Auslastung des Geräts
@@ -1197,7 +1199,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x22F8'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1205,7 +1207,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x22F9'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1213,7 +1215,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x22FA'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1249,7 +1251,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x22FF'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1257,7 +1259,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x2400 ALL_LAYER_DEVICE_COUNT'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1265,7 +1267,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x2401'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1273,7 +1275,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x24FB'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1281,70 +1283,70 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4006 FANSPEED'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x400F
     nasa_device_id: samsung_indoor
     name: 'NASA 0x400F'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4010
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4010'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4015
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4015'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4019
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4019'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x401B
     nasa_device_id: samsung_indoor
     name: 'NASA 0x401B'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4023
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4023 USE_SPI'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4024
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4024 USE_FILTER_WARNING_TIME'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4027
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4027 FILTER_WARNING'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4029
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4029'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x402A  # vermutet: Verdichter-Anforderung des Innengeräts (0/1)
@@ -1357,42 +1359,42 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x402B'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x402D
     nasa_device_id: samsung_indoor
     name: 'NASA 0x402D'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4031
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4031'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4035
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4035'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4038
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4038 IN_STATE_HUMIDITY_PERCENT'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4043
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4043 CONTROL_SPI'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4046
@@ -1405,28 +1407,28 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4047'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4048
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4048'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x404F
     nasa_device_id: samsung_indoor
     name: 'NASA 0x404F'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4051
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4051'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4059  # vermutet: Status rund um die Heizwasserpumpe (0/1)
@@ -1439,21 +1441,21 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x405F'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4060
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4060 IN_ALTERNATIVE_MODE'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4068
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4068 IN_SOLAR_PUMP'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4069
@@ -1467,84 +1469,84 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x406A IN_THERMOSTAT2'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x406B
     nasa_device_id: samsung_indoor
     name: 'NASA 0x406B SMART_GRID'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x406D
     nasa_device_id: samsung_indoor
     name: 'NASA 0x406D IN_OUTING_MODE'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4070
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4070 IN_DISCHAGE_TEMP_CONTROL'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4073
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4073'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4074
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4074'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4077
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4077'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x407B
     nasa_device_id: samsung_indoor
     name: 'NASA 0x407B'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x407D
     nasa_device_id: samsung_indoor
     name: 'NASA 0x407D'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x407E
     nasa_device_id: samsung_indoor
     name: 'NASA 0x407E IN_LOUVER_LR_SWING'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4085
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4085'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4086
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4086 TEST_MODE_ENABLED'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x408A  # bestätigt: 3 = Warmwasser, 2 = Heizen (Betriebsart Heizen), 0 = Heizen in Betriebsart Auto oder Ruhe
@@ -1557,49 +1559,49 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x40B5'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x40C5
     nasa_device_id: samsung_indoor
     name: 'NASA 0x40C5 IN_THERMOSTAT_WATER_HEATER'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x40C6
     nasa_device_id: samsung_indoor
     name: 'NASA 0x40C6'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x40E3
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x40E3'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4117
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4117'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x411E
     nasa_device_id: samsung_indoor
     name: 'NASA 0x411E IN_OPERATION_POWER_ZONE2'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4124
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4124 IN_SG_READY_MODE_STATE'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x4125
@@ -1627,13 +1629,13 @@ sensor:
     name: 'Außentemperatur Innengerät Rohwert'
     device_id: nasa_roh
     entity_category: diagnostic
-  # Einheit/Skalierung aus der Komponenten-Bibliothek (PR #135 an Beormund, 30.10.2026)
+  # Einheit/Skalierung aus der Komponente
   - platform: samsung_nasa
     message: 0x4211
     nasa_device_id: samsung_indoor
     name: 'Angeforderte Leistung Innengerät'
     device_id: nasa_roh
-  # Einheit/Skalierung aus der Komponenten-Bibliothek (PR #135 an Beormund, 30.10.2026)
+  # Einheit/Skalierung aus der Komponente
   - platform: samsung_nasa
     message: 0x4212
     nasa_device_id: samsung_indoor
@@ -1651,7 +1653,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4217 IN_EEV_VALUE_REAL_1'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1659,7 +1661,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4229 IN_MODEL_INFORMATION'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1667,7 +1669,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x423E'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1675,7 +1677,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x428C IN_TEMP_MIXING_VALVE_F'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1683,7 +1685,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x428D'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1691,7 +1693,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x42D6 IN_TEMP_TARGET_ZONE2_F'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1699,7 +1701,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x42D7 IN_TEMP_WATER_OUTLET_TARGET_ZONE2_F'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1707,7 +1709,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x42F1 OUT_COMP_FREQ_RATE_CONTROL'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1729,7 +1731,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x440A IN_DEVICE_STAUS_HEATPUMP_BOILER'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -1781,7 +1783,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x803C OUT_OPERATION_AUTO_INSPECT_STEP'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x803F  # vermutet: Fehlerstatus, nur im Fehlerzustand ungleich 0
@@ -1798,21 +1800,21 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8045'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x8046
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8046 OUT_OP_TEST_OP_COMPLETE'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x8048
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8048'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x805E  # vermutet: Anforderung aktiv (0/1)
@@ -1837,21 +1839,21 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x8065 OUTDOOR_SYSTEM_RESET'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x8066
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8066 OUTDOOR_OPMODELIMIT'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x8075
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8075'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x8077
@@ -1876,35 +1878,35 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x807A'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x807B
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x807B'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x807C
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x807C'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x807D
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x807D'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x807E
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x807E'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x807F  # vermutet: Betriebsstatus-Code C (80 im Betrieb, 255 im Stillstand)
@@ -1917,119 +1919,119 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8081 OUTDOOR_EXT_CMD_OPERATION'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x8083
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8083'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x808D
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x808D'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x808E
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x808E OUT_OP_CHECK_REF_STEP'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x809C
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x809C OUT_CHECK_REF_RESULT'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x809D
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x809D OUTDOOR_COOLONLY_MODEL'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x80A7
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x80A7 OUTDOOR_DRED_LEVEL'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x80A9
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x80A9'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x80AA
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x80AA'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x80B1
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x80B1'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x80B2
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x80B2 OUTDOOR_CH_SWITCH_VALUE'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x80B6
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x80B6'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x80BC
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x80BC'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x80BF
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x80BF'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x80CE
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x80CE'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x80D8
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x80D8 OUT_EHS_WATEROUT_TYPE'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x8200
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8200 OUTDOOR_OPMODE_OPTION'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2037,7 +2039,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8202 OUT_INSTALL_COMP_NUM'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2062,7 +2064,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8227 OUTDOOR_FAN_STEP2'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2091,7 +2093,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8244 OUTDOOR_OIL_RECOVERY_STEP'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2141,7 +2143,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x825A'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2149,7 +2151,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x825B'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2157,7 +2159,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x825C'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2165,7 +2167,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x825D'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2185,7 +2187,7 @@ sensor:
     entity_category: diagnostic
     filters:
       - throttle_average: 60s
-  # Einheit/Skalierung aus der Komponenten-Bibliothek (PR #135 an Beormund, 30.10.2026)
+  # Einheit/Skalierung aus der Komponente
   - platform: samsung_nasa
     message: 0x8287
     nasa_device_id: samsung_outdoor
@@ -2197,7 +2199,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8298 OUTDOOR_COOL_SUM_CAPA'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2205,7 +2207,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x829A OUT_SENSOR_SUCTION2_1SEC'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2213,7 +2215,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x829B OUTDOOR_CT_RESTRICT_OPTION'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2240,7 +2242,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x82AA'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2265,7 +2267,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x82B8 OUT_SENSOR_MIDPRESS'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2273,7 +2275,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x82BC OUT_PROJECT_CODE'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2281,7 +2283,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x82D1'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2289,7 +2291,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x82D5 OUTDOOR_UPL_TP_COOL'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2297,7 +2299,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x82D6 OUTDOOR_UPL_TP_HEAT'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2305,7 +2307,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x82D7'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2313,7 +2315,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x82D8'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2322,7 +2324,7 @@ sensor:
     name: 'Doppelrohr-Wärmetauscher Temperatur Kopie'
     device_id: nasa_roh
     entity_category: diagnostic
-  # Einheit/Skalierung aus der Komponenten-Bibliothek (PR #135 an Beormund, 30.10.2026)
+  # Einheit/Skalierung aus der Komponente
   - platform: samsung_nasa
     message: 0x82E3
     nasa_device_id: samsung_outdoor
@@ -2355,7 +2357,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8401'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2389,7 +2391,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8409'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2397,7 +2399,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x840B OUT_AUTO_INSPECT_RESULT0'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2405,7 +2407,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x840C OUT_AUTO_INSPECT_RESULT1'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2413,7 +2415,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8417 OUTDOOR_VARIABLE_SETUP_INFO'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2421,7 +2423,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x841A'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: samsung_nasa
@@ -2429,7 +2431,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x841F'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
     state_class: measurement
   - platform: template
@@ -2481,7 +2483,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'Heizwasser Temperatur nach Zusatzheizer Tw3'
     id: heater_out
-    # Skalierung (int16, ×0,1) kommt seit 30.10.2026 aus der Bibliothek; Bibliotheks- und eigene Filter werden aneinandergehängt
+    # Skalierung (int16, ×0,1) kommt aus der Komponente; deren und eigene Filter werden aneinandergehängt
     filters:
       - lambda: |-
           if (!std::isfinite(x) || x < -40.0 || x > 120.0) return NAN;
@@ -2532,7 +2534,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'Zone 1 Vorlauf Soll'
     id: zone1_water_target
-    internal: true  # 11.11.2026 ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
+    internal: true  # ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
     filters:
       - lambda: |-
           if (!std::isfinite(x) || x > 100.0 || x < -40.0) return NAN;
@@ -2543,7 +2545,7 @@ sensor:
     nasa_device_id: samsung_indoor
     name: 'Zone 2 Vorlauf Soll'
     id: zone2_water_target
-    internal: true  # 11.11.2026 ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
+    internal: true  # ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
     filters:
       - lambda: |-
           if (!std::isfinite(x) || x > 100.0 || x < -40.0) return NAN;
@@ -2605,7 +2607,7 @@ sensor:
     id: outdoor_cumulative_energy
     accuracy_decimals: 1
   # Systemgrenze: 0x8413 = 0x8411 (Außengerät) + 0x4401 (Schätzung Innengerät: Pumpe, Regelung, eingeschaltete Heizer).
-  # 0x8414 zählt 0x8413 auf. Geprüft 25.12.2026 mit laufendem Heizstab: 4387 = 1355 + 3032 W.
+  # 0x8414 zählt 0x8413 auf. Geprüft mit laufendem Heizstab: 4387 = 1355 + 3032 W.
   - platform: samsung_nasa
     message: 0x8413
     nasa_device_id: samsung_outdoor
@@ -2647,70 +2649,6 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'Lüfter Drehzahl'
     id: fan_speed_rpm
-  # Nur für Modelle mit zweitem Lüfter bzw. zweitem Invertermodul, an dieser Anlage nicht vorhanden und nicht geprüft.
-  # Skalierung vom jeweils ersten Modul übernommen (0x823D, 0x8217, 0x823B, 0x8254, 0x8278), bei Bedarf einkommentieren.
-  #   - platform: samsung_nasa
-  #     message: 0x823E
-  #     nasa_device_id: samsung_outdoor
-  #     name: 'Lüfter 2 Drehzahl'
-  #     device_id: nasa_roh
-  #     entity_category: diagnostic
-  #     unit_of_measurement: rpm
-  #     accuracy_decimals: 0
-  #     state_class: measurement
-  #     filters:
-  #       - delta: 0
-  #   - platform: samsung_nasa
-  #     message: 0x8277
-  #     nasa_device_id: samsung_outdoor
-  #     name: 'Wechselrichter 2 Strom CT2'
-  #     device_id: nasa_roh
-  #     entity_category: diagnostic
-  #     unit_of_measurement: A
-  #     device_class: current
-  #     accuracy_decimals: 1
-  #     state_class: measurement
-  #     filters:
-  #       - multiply: 0.1
-  #       - delta: 0
-  #   - platform: samsung_nasa
-  #     message: 0x82B3
-  #     nasa_device_id: samsung_outdoor
-  #     name: 'Wechselrichter 2 Gleichspannungszwischenkreis'
-  #     device_id: nasa_roh
-  #     entity_category: diagnostic
-  #     unit_of_measurement: V
-  #     device_class: voltage
-  #     accuracy_decimals: 0
-  #     state_class: measurement
-  #     filters:
-  #       - delta: 0
-  #   - platform: samsung_nasa
-  #     message: 0x8255
-  #     nasa_device_id: samsung_outdoor
-  #     name: 'Wechselrichter 2 Leistungsmodul IPM2 Temperatur'
-  #     device_id: nasa_roh
-  #     entity_category: diagnostic
-  #     unit_of_measurement: °C
-  #     device_class: temperature
-  #     accuracy_decimals: 1
-  #     state_class: measurement
-  #     filters:
-  #       - multiply: 0.1
-  #       - delta: 0
-  #   - platform: samsung_nasa
-  #     message: 0x8279
-  #     nasa_device_id: samsung_outdoor
-  #     name: 'OCT2 Temperatur'
-  #     device_id: nasa_roh
-  #     entity_category: diagnostic
-  #     unit_of_measurement: °C
-  #     device_class: temperature
-  #     accuracy_decimals: 1
-  #     state_class: measurement
-  #     filters:
-  #       - multiply: 0.1
-  #       - delta: 0
   - platform: samsung_nasa
     message: 0x82e0
     nasa_device_id: samsung_outdoor
@@ -2780,7 +2718,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'Hochdruck'
     id: high_pressure
-    # Bibliothek liefert kPa (Rohwert kgf/cm² × 9,80665); wie bis 22.10.2026 in bar (Überdruck)
+    # Bibliothek liefert kPa (Rohwert kgf/cm² × 9,80665); hier in bar (Überdruck)
     unit_of_measurement: bar
     filters:
       - multiply: 0.01
@@ -2789,7 +2727,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'Niederdruck'
     id: low_pressure
-    # Bibliothek liefert kPa (Rohwert kgf/cm² × 9,80665); wie bis 22.10.2026 in bar (Überdruck)
+    # Bibliothek liefert kPa (Rohwert kgf/cm² × 9,80665); hier in bar (Überdruck)
     unit_of_measurement: bar
     filters:
       - multiply: 0.01
@@ -2903,13 +2841,9 @@ sensor:
     on_value:
       then:
         - delay: 5s
-        - samsung_nasa.send_structure:
-            nasa_device_id: samsung_indoor
-            message: 0x461E
-            data_type: read
-            payload: [0x00, 0x00, 0x00, 0x00, 0x00]
+        - script.execute: fehlerhistorie_lesen
 
-  # EVI-Diagnose 2026-10-20: ausschliesslich passive STATUS-Lesesensoren.
+  # EVI-Diagnose: ausschliesslich passive STATUS-Lesesensoren.
   # Ansteuerung ist KEINE gemessene mechanische Ventilstellung.
   # Rohwerte ohne Skalierung: Bedeutung/Einheit am eigenen Modell verifizieren.
   # 0x8223 bleibt absichtlich ohne Grad-Celsius-Einheit, bis Skalierung bestaetigt.
@@ -2933,7 +2867,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'EVI SOL1 Status Rohwert'
     id: evi_sol1_raw
-    internal: true  # 11.11.2026 ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
+    internal: true  # ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
     entity_category: diagnostic
 
   - platform: samsung_nasa
@@ -2941,7 +2875,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'EVI SOL2 Status Rohwert'
     id: evi_sol2_raw
-    internal: true  # 11.11.2026 ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
+    internal: true  # ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
     entity_category: diagnostic
 
   - platform: samsung_nasa
@@ -2949,7 +2883,7 @@ sensor:
     nasa_device_id: samsung_outdoor
     name: 'Heißgas Solltemperatur Rohwert'
     id: target_discharge_raw
-    internal: true  # 11.11.2026 ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
+    internal: true  # ausgeblendet: Anlage liefert keinen Wert (65535/keine Antwort)
     entity_category: diagnostic
   # 0x422B VAR_IN_TEMP_DISCHARGE_HEAT_TARGET_F (Ziel-Heißgas Heizen, Innengerät), liefert bei uns 65535
   - platform: samsung_nasa
@@ -3045,7 +2979,7 @@ sensor:
     filters:
       - delta: 0  # nur echte Änderungen senden
 
-  # Energie, Laufzeit und Starts je Betriebsart (energie_toepfe.h), 09.11.2026. Nur im RAM, nach Neustart ab 0;
+  # Energie, Laufzeit und Starts je Betriebsart (energie_toepfe.h). Nur im RAM, nach Neustart ab 0;
   # HA zählt über total_increasing weiter. Abtauen ist in Heizen/Warmwasser enthalten und zusätzlich einzeln.
   - platform: template
     name: 'Wärme Heizen'
@@ -3221,96 +3155,6 @@ sensor:
       return id(dhw_target).state;
     filters:
       - delta: 0  # nur echte Änderungen senden
-
-  # FSV 1061-1064 am 23.10.2026 auskommentiert: die Anlage antwortet auf 0x431E-0x4321 mit 65535
-  # (= nicht vorhanden). Für eine Setup-Erweiterung wieder einkommentieren.
-#   # NEUE FSV 1061-1064: reine LESEPROBES (kein number: / keine Schreibfunktion).
-#   # Das Basisprojekt Beormund unterstuetzt diese FSV noch nicht offiziell.
-#   # Register 0x431E-0x4321 aus einer Community-Datenliste; Zuweisung NICHT bestaetigt.
-#   # 0xFFFF / -1 und andere unplausible Antworten werden als unknown behandelt.
-#   # Die Quelle meldete an einer anderen Anlage -1; deshalb KEINE unbestaetigten
-#   # Rueckschluesse aus scheinbaren Hysterese-Werten ziehen.
-#   - platform: samsung_nasa
-#     message: 0x431E
-#     nasa_mode: FSV
-#     nasa_label: VAR_IN_FSV_1061
-#     nasa_device_id: samsung_indoor
-#     name: 'FSV 1061 - Vorlauftemperatur Hysterese Heizen (Test)'
-#     id: fsv_1061_probe
-#     entity_category: diagnostic
-#     state_class: measurement
-#     unit_of_measurement: '°C'
-#     device_class: temperature
-#     accuracy_decimals: 1
-#     filters:
-#       - lambda: |-
-#           const int16_t raw = static_cast<int16_t>(static_cast<uint16_t>(x));
-#           if (raw < 10 || raw > 70) return NAN;
-#           return raw * 0.1f;
-#       - delta: 0  # nur echte Änderungen senden
-
-#   - platform: samsung_nasa
-#     message: 0x431F
-#     nasa_mode: FSV
-#     nasa_label: VAR_IN_FSV_1062
-#     nasa_device_id: samsung_indoor
-#     name: 'FSV 1062 - Vorlauftemperatur Hysterese Kühlen (Test)'
-#     id: fsv_1062_probe
-#     entity_category: diagnostic
-#     state_class: measurement
-#     unit_of_measurement: '°C'
-#     device_class: temperature
-#     accuracy_decimals: 1
-#     filters:
-#       - lambda: |-
-#           const int16_t raw = static_cast<int16_t>(static_cast<uint16_t>(x));
-#           if (raw < 10 || raw > 70) return NAN;
-#           return raw * 0.1f;
-#       - delta: 0  # nur echte Änderungen senden
-
-#   - platform: samsung_nasa
-#     message: 0x4320
-#     nasa_mode: FSV
-#     nasa_label: VAR_IN_FSV_1063
-#     nasa_device_id: samsung_indoor
-#     name: 'FSV 1063 - Raumtemperatur Hysterese Heizen (Test)'
-#     id: fsv_1063_probe
-#     entity_category: diagnostic
-#     state_class: measurement
-#     unit_of_measurement: '°C'
-#     device_class: temperature
-#     accuracy_decimals: 1
-#     filters:
-#       - lambda: |-
-#           const int16_t raw = static_cast<int16_t>(static_cast<uint16_t>(x));
-#           if (raw < 10 || raw > 70) return NAN;
-#           return raw * 0.1f;
-#       - delta: 0  # nur echte Änderungen senden
-
-#   - platform: samsung_nasa
-#     message: 0x4321
-#     nasa_mode: FSV
-#     nasa_label: VAR_IN_FSV_1064
-#     nasa_device_id: samsung_indoor
-#     name: 'FSV 1064 - Raumtemperatur Hysterese Kühlen (Test)'
-#     id: fsv_1064_probe
-#     entity_category: diagnostic
-#     state_class: measurement
-#     unit_of_measurement: '°C'
-#     device_class: temperature
-#     accuracy_decimals: 1
-#     filters:
-#       - lambda: |-
-#           const int16_t raw = static_cast<int16_t>(static_cast<uint16_t>(x));
-#           if (raw < 10 || raw > 70) return NAN;
-#           return raw * 0.1f;
-#       - delta: 0  # nur echte Änderungen senden
-
-  # FSV 6031 (Abschalten bei lange niedriger Verdichterfrequenz):
-  # KEIN verlaesslich zugeordneter NASA-Code; NICHT als falsche Entitaet anlegen.
-  # FSV 6022 (min. Laufzeit), 6041 (Thermostatsteuerung) ebenfalls nicht
-  # ohne Registeradresse abfragen. Zugriff per 'fsv: 6031' funktioniert NICHT;
-  # die Beormund-Validierung erlaubt FSV-Nummern derzeit nur bis 5094.
 
   # Nützlicher Zusatz zur Taktdiagnose: positiv = VL ueber Soll.
   - platform: template
@@ -3869,7 +3713,7 @@ sensor:
     internal: true
 
 binary_sensor:
-  # Einzelbits von 0x8404, nur beobachtete Bits, ohne Funktionszuordnung (Auswertung 30.10.2026)
+  # Einzelbits von 0x8404, nur beobachtete Bits, ohne Funktionszuordnung
   - platform: template
     name: 'NASA 0x8404 Bit 01'
     device_id: nasa_roh
@@ -4117,7 +3961,7 @@ text_sensor:
     id: wp_neu_840d
     numeric_format: hex
     entity_category: diagnostic
-  # 0x8404 exakt (Ganzzahl ohne Gleitkommaverlust) und hexadezimal; Bedeutung offen (Auswertung 30.10.2026)
+  # 0x8404 exakt (Ganzzahl ohne Gleitkommaverlust) und hexadezimal; Bedeutung offen
   - platform: samsung_nasa
     message: 0x8404
     nasa_device_id: samsung_outdoor
@@ -4166,42 +4010,49 @@ text_sensor:
     message: 0x061C
     nasa_device_id: samsung_wifikit
     name: WLAN-Modul MAC-Adresse
+    id: geraet_wifikit_mac
     entity_category: diagnostic
   - platform: template
     name: 'WLAN-Modul Busadresse'
     id: wifikit_adresse
     entity_category: diagnostic
     update_interval: never
-  # Struktur-Kennungen aus dem Startmitschnitt 23.10.2026 ; werden beim Start des ESP abgefragt
+  # Gerätedaten: die Komponente liest sie nach dem Start (structure_reads)
   - platform: samsung_nasa
     message: 0x061A
     nasa_device_id: samsung_outdoor
     name: 'Modellbezeichnung'
+    id: geraet_aussen_modell
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x0605
     nasa_device_id: samsung_outdoor
     name: 'Außeneinheit Standort'
+    id: geraet_aussen_standort
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x0607
     nasa_device_id: samsung_outdoor
     name: 'Außeneinheit Seriennummer'
+    id: geraet_aussen_seriennummer
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x0607
     nasa_device_id: samsung_indoor
     name: 'Inneneinheit Seriennummer'
+    id: geraet_innen_seriennummer
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x8601
     nasa_device_id: samsung_outdoor
     name: 'Inverter Micom'
+    id: geraet_aussen_inverter
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x461E
     nasa_device_id: samsung_indoor
     name: 'Fehlerhistorie Innengerät'
+    id: geraet_innen_fehlerhistorie
     device_id: nasa_roh
     entity_category: diagnostic
   # FSV-Info 0x4612: letzte Antwort als Hex; die Werte liefern die Sensoren mit fsv:
@@ -4211,50 +4062,57 @@ text_sensor:
     name: 'FSV-Info Antwort (0x4612)'
     id: fsv_info_antwort
     entity_category: diagnostic
-  # --- NASA-Strukturen (23.10.2026): Inhalt als Text, wenn druckbar, sonst Hex; Bedeutung unbestätigt ---
+  # --- NASA-Strukturen: Inhalt als Text, wenn druckbar, sonst Hex; Bedeutung unbestätigt ---
   - platform: samsung_nasa
     message: 0x0600
     nasa_device_id: samsung_indoor
     name: 'Produktoption Innengerät'
+    id: geraet_innen_produktoption
     device_id: nasa_roh
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x0601
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0601 AD_OPTION_INSTALL'
+    id: geraet_innen_option_1
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x0602
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0602 AD_OPTION_INSTALL_2'
+    id: geraet_innen_option_2
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x0603
     nasa_device_id: samsung_indoor
     name: 'NASA 0x0603 AD_OPTION_CYCLE'
+    id: geraet_innen_option_zyklus
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x0608
     nasa_device_id: samsung_indoor
     name: 'Firmware-Stand Innengerät'
+    id: geraet_innen_micom
     device_id: nasa_roh
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x0608
     nasa_device_id: samsung_outdoor
     name: 'Firmware-Stand Außengerät'
+    id: geraet_aussen_micom
     device_id: nasa_roh
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x060C
     nasa_device_id: samsung_outdoor
     name: 'EEPROM-Stand Außengerät'
+    id: geraet_aussen_eeprom
     device_id: nasa_roh
     entity_category: diagnostic
   - platform: samsung_nasa
@@ -4262,7 +4120,7 @@ text_sensor:
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4604 IN_INSTALL_INDOOR_SETUP_INFO'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x8608  # vermutet: Fehlerdaten, enthalten den Fehlercode
@@ -4275,7 +4133,7 @@ text_sensor:
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x860C'
     device_id: nasa_roh
-    internal: true  # ohne Funktion in dieser Anlage (Einordnung 06.11.2026)
+    internal: true  # ohne Funktion in dieser Anlage
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x860D  # Modellinformation, EHS-Gerätetyp 1; Byte 5 wechselte mit der Hauptsoftware (0x33 -> 0xFE)
@@ -4287,16 +4145,18 @@ text_sensor:
     message: 0x860A  # Basisoptionen des Außengeräts, 35 Byte als Hex; Bedeutung der einzelnen Bytes nicht zugeordnet
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x860A Basisoptionen'
+    id: geraet_aussen_optionen
     device_id: nasa_roh
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x860F  # Geräteausstattung, 40 Byte als Hex; hier: Vierwegeventil ja, EVI-EEV ja, zweites Haupt-EEV nein
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x860F Geräteausstattung'
+    id: geraet_aussen_ausstattung
     device_id: nasa_roh
     entity_category: diagnostic
   # Lesende Anzeigen; keine select-Plattform und damit keine Schreibsteuerung.
-  # FSV 5042/5043: Optionstexte aus der Bibliothek (22.10.2026: 5042 = All, 5043 = High).
+  # FSV 5042/5043: Optionstexte aus der Komponente.
   - platform: samsung_nasa
     fsv: 5042
     nasa_device_id: samsung_indoor
@@ -4309,7 +4169,7 @@ text_sensor:
     name: 'FSV 5043 - Kontaktlogik Benefit kWh'
     device_id: fsv_5
     id: fsv_5043
-  # --- NASA-Rohwerte (22.10.2026): beobachtete bzw. bei Beormund vordefinierte Kennungen, neutral benannt, unskaliert; Bedeutung unbestätigt ---
+  # --- NASA-Rohwerte: beobachtete bzw. bei Beormund vordefinierte Kennungen, neutral benannt, unskaliert; Bedeutung unbestätigt ---
   - platform: samsung_nasa
     message: 0x8003
     nasa_device_id: samsung_outdoor
@@ -4514,11 +4374,6 @@ text_sensor:
     device_id: fsv_4
     id: fsv_4051
 
-
-
-# FSV-Leseanforderungen (KEINE Schreibvorgaenge). Groesse je Batch begrenzt.
-# Bei 80+ FSV Werten kann der ESP32 ueberlastet werden; Vollversion erst nach RAM-Check.
-
 # Climate-Kacheln (Komponente): Warmwasser mit Soll, Ist und Betriebsart als Preset; Heizung nur Ein/Aus, Vorlauf
 # und Anforderung – kein Sollwert, weil die Anlage nach Heizkurve regelt (Versatz bleibt eigene Zahl).
 climate:
@@ -4581,7 +4436,7 @@ interval:
       - samsung_nasa.request_read:
           addressed: true
           id: [wp_nasa_828d, wp_nasa_828e, wp_nasa_828f, wp_nasa_8290, wp_nasa_8291, wp_nasa_8292]
-  # Heißgas-Sollwerte 0x8223/0x422B: gezielte Abfrage am 30.10.2026 getestet, Außen- und Innengerät antworten
+  # Heißgas-Sollwerte 0x8223/0x422B: gezielte Abfrage getestet, Außen- und Innengerät antworten
   # mit 65535 (= bei diesem Modell nicht vorhanden). Daher keine regelmäßige Abfrage.
   # Empfangszeitpunkte 0x803F/0x8404 einmal pro Minute veröffentlichen, nur wenn neu
   - interval: 60s
@@ -4622,9 +4477,6 @@ interval:
       - script.execute: fsv_lesen
       - script.wait: fsv_lesen
       - script.execute: fsv_info_lesen
-#       # 1061-1064: zusaetzliche, nur lesende PROBES mit unbestaetigten NASA-IDs
-#       - samsung_nasa.request_read:
-#           id: [fsv_1061_probe, fsv_1062_probe, fsv_1063_probe, fsv_1064_probe]
 
 button:
   # Einmal-Abfrage weiterer Kennungen (gezielt an 10.00.00, nur lesend); Antworten erscheinen im Debug-Mitschnitt
@@ -4764,9 +4616,9 @@ button:
                 value: 255
                 data_type: write
 
-  # Fehlerdaten des Aussengeraets abfragen (Telegramme 31.10.2026 am Bus mitgeschnitten). Antworten nur im Rohbyte-Mitschnitt
+  # Fehlerdaten des Aussengeraets abfragen (Telegramme am Bus mitgeschnitten). Antworten nur im Rohbyte-Mitschnitt
   # (Debug & Syslog + NASA Rohbytes), Auswertung mit einem eigenen Skript.
-  # Weitere FSV über FSV-Info lesen (0x4612, NASA READ an 20.00.00, Nutzdaten = FSV-Nummer + 13 x 0), wie das WLAN-Modul beim Start. Nur lesend.
+  # FSV ohne eigene Kennung über die FSV-Info lesen (0x4612 an 20.00.00), wie das WLAN-Modul beim Start. Nur lesend.
   - platform: template
     name: 'FSV über FSV-Info lesen (0x4612)'
     id: fsv_info_lesen_taste
@@ -4781,7 +4633,7 @@ button:
     entity_category: diagnostic
     on_press:
       - script.execute: geraetedaten_lesen
-  # 0x461E Fehlerhistorie Innengeraet: NASA READ an 20.00.00, Nutzdaten 5 x 0 (Antwort 46 Byte).
+  # 0x461E Fehlerhistorie Innengeraet: NASA READ an 20.00.00 (Antwort 46 Byte).
   # Es werden nur lesende Abfragen gesendet.
   - platform: template
     name: 'Fehlerhistorie 0x461E lesen'
@@ -4793,11 +4645,7 @@ button:
           level: WARN
           tag: fehlerdaten
           format: "Lese 0x461E (Fehlerhistorie) von 20.00.00"
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x461E
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00]
+      - script.execute: fehlerhistorie_lesen
   # 0x860B Zyklusdaten vor dem Fehler (Aussengeraet): Anfrage als Datentyp 2 (Write) an 10.00.00
   # mit Nutzdaten 00 01 00 00 00 00 als Abrufbefehl; das Aussengeraet streamt 30 Datensaetze (1/min) x 13 Pakete.
   # Exakte Wiederholung des mitgeschnittenen Telegramms, aendert laut Mitschnitt keine Einstellung. Mindestabstand 5 min.
@@ -4929,54 +4777,33 @@ script:
           id: [fsv_3051, fsv_4023, fsv_4031, fsv_4032, fsv_4061, fsv_5022, fsv_5041, fsv_5051]
       - delay: 2s
       - samsung_nasa.request_read:
-          id: [fsv_5081, fsv_5091, fsv_5094, fsv_5012, fsv_5042, fsv_5043]  # 5012/5042/5043 ergänzt 30.10.2026: nach ESP-Neustart sonst unbekannt
+          id: [fsv_5081, fsv_5091, fsv_5094, fsv_5012, fsv_5042, fsv_5043]  # 5012/5042/5043 nach ESP-Neustart sonst unbekannt
       - delay: 2s
       - samsung_nasa.request_read:
-          id: [wp_fsv_3034_roh, wp_fsv_4014_roh, wp_fsv_5031_roh, wp_fsv_5032_roh, wp_fsv_5061_roh, wp_fsv_5071_roh]  # ergänzt 05.11.2026
-  # Gerätedaten, die nur auf Anfrage kommen (Modell, Seriennummern, Standort, Micom, MAC, Fehlerhistorie):
-  # nach dem Start und täglich einmal lesen, nur lesende Abfragen. Anfragelängen wie am Bus beobachtet (09.11.2026).
+          id: [wp_fsv_3034_roh, wp_fsv_4014_roh, wp_fsv_5031_roh, wp_fsv_5032_roh, wp_fsv_5061_roh, wp_fsv_5071_roh]
+  # Eigenes Skript, weil request_read in Auslösern mit Wert (on_value) derzeit nicht kompiliert
+  - id: fehlerhistorie_lesen
+    mode: single
+    then:
+      - samsung_nasa.request_read:
+          id: geraet_innen_fehlerhistorie
+  # Gerätedaten, die nur auf Anfrage kommen (Modell, Seriennummern, Standort, Micom, MAC, Fehlerhistorie), auf Tastendruck lesen.
+  # Nach dem Start liest sie die Komponente selbst (structure_reads). Anfragelänge und Abstand (eine je Sekunde) kennt die Komponente.
   - id: geraetedaten_lesen
     mode: single
     then:
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x0600
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x0601
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x0602
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x0603
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
+      - samsung_nasa.request_read:
+          addressed: true
+          id: [geraet_innen_produktoption, geraet_innen_option_1, geraet_innen_option_2, geraet_innen_option_zyklus,
+               geraet_innen_seriennummer, geraet_innen_micom, geraet_aussen_modell, geraet_aussen_standort,
+               geraet_aussen_seriennummer, geraet_aussen_inverter, geraet_aussen_micom, geraet_aussen_eeprom,
+               geraet_aussen_optionen, geraet_aussen_ausstattung, geraet_wifikit_mac, geraet_innen_fehlerhistorie,
+               wp_nasa_0025_wifikit]
+      - delay: 18s
+      # ohne eigenen Sensor: Antwort nur im Debug-Mitschnitt sichtbar
       - samsung_nasa.send_structure:
           nasa_device_id: samsung_indoor
           message: 0x0605
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x0607
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x0608
           data_type: read
           payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
       - delay: 1500ms
@@ -4985,70 +4812,6 @@ script:
           message: 0x061F
           data_type: read
           payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_outdoor
-          message: 0x061A
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_outdoor
-          message: 0x0605
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_outdoor
-          message: 0x0607
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_outdoor
-          message: 0x8601
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_outdoor
-          message: 0x0608
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_outdoor
-          message: 0x060C
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_outdoor
-          message: 0x860A
-          data_type: read
-          payload: [0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_outdoor
-          message: 0x860F
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_wifikit
-          message: 0x061C
-          data_type: read
-          payload: [0x00]
-      - delay: 1500ms
-      - samsung_nasa.request_read:
-          addressed: true
-          id: [wp_nasa_0025_wifikit]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: samsung_indoor
-          message: 0x461E
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00]
   # Betriebsart (Heizen/Warmwasser/Pause/unbekannt, Abtauen) bei jeder Änderung von Frequenz, Ventil oder Abtauung
   - id: betriebsart_pruefen
     mode: queued

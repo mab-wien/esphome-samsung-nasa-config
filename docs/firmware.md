@@ -8,32 +8,50 @@ Aktuell auf dem ESP (Stand 30.12.2026):
 | Komponente `samsung_nasa` | [mab-wien/esphome-samsung-nasa](https://github.com/mab-wien/esphome-samsung-nasa) @ `2269430` (Fork von [Beormund](https://github.com/Beormund/esphome-samsung-nasa), `test` @ `0bca5f0` plus #180, lesende `fsv:`-Sensoren, globales `delta` und optionale Vorgaben `preset: true`) |
 | Absenderadresse | `80.ff.02` (`source_address`) |
 | Druckwerte | Hoch-/Niederdruck in bar (Überdruck) |
-| Flashen | OTA vom Server, siehe [README](../README.md#bauen-und-flashen) |
+| Flashen | OTA, siehe [README](../README.md#bauen-und-flashen) |
 | Schreibbare FSV | FSV 3026 (max. Heizzeit zwischen WW, 0,5–10 h), FSV 3032 (Heizstab-Verzögerung, 20–95 min), FSV 4013 (Heizgrenze außen, 10–35 °C), FSV 4024 (Außentemperaturschwelle der Zusatzheizung) und FSV 4052 (Inverterpumpe Sollspreizung, 2–8 K) als Zahl, FSV 2093 (Raumtemperaturregelung Betriebsart, 1–4) und FSV 2091 (Externer Raumthermostat Zone 1, 0–4, deutsche Texte nach MIM-E03EN-Handbuch S. 28) als Auswahl in HA |
-| Ergebnis | läuft, nach dem Start alle Werte vorhanden, Fehlercode 0 |
 
-Thermostat-Eingang Zone 1 (NASA 0x4069, Klemmen B20/B22) seit 16.11.2026 wieder in HA (`sensor.nasa_rohwerte_diagnose_nasa_0x4069_in_thermostat1`,
-0 aus, 1 Kühlen, 2 Heizen), zur Kontrolle der Brücke für den Thermostatbetrieb (FSV 2091).
+Der Thermostat-Eingang Zone 1 (NASA 0x4069, Klemmen B20/B22: 0 aus, 1 Kühlen, 2 Heizen) ist in HA sichtbar, um den
+Thermostatbetrieb (FSV 2091) zu kontrollieren.
 
 Nicht übermittelte Werte: Zone 1/2 Vorlauf-Soll, EVI SOL1/2, Heißgas-Solltemperatur und FSV 6041 sind in der YAML
 `internal`, weil diese Anlage darauf keinen Wert liefert (65535 bzw. keine Antwort).
 
-## Neu/unbekannt (17.11.2026)
+## Nächster Stand (noch nicht aufgespielt)
 
-12 Kennungen, die das Außengerät nur auf gezielte Anfrage beantwortet (`request_read` mit `addressed: true` an
-10.00.00, alle 10 min, nur lesend): 0x80B7, 0x82B0, 0x82B1, 0x82AC, 0x82AD, 0x823A, 0x8283, 0x82C6, 0x82F3, 0x8299,
-0x808A, 0x8257. In HA als „Neu 0x… (unbekannt)“ unter den Rohwerten; Bedeutung wird aus den Verläufen bestimmt.
-Erste Werte 08:26: 80B7 = 255, 82B0 = 29, 82B1 = 65400 (−136), 82AC = 299, 82AD = 65515 (−21), 8283 = 365, 8257 = 43,
-übrige 0/65535. Ein Versuch mit 107 Kennungen per Rundsendung (07:19–08:13) brachte keine Antworten und senkte den
-freien Speicher auf ~25 KB (Syslog sperrte) – zurückgebaut.
+Die YAML in diesem Repository ist weiter als der ESP: auskommentierte Einträge entfernt, Gerätedaten und Fehlerhistorie über
+`request_read`. Komponente unverändert `2269430`, Namen und Einstellungen aller Entitäten unverändert.
 
-### Neu/unbekannt, Runde 2 (17.11.2026)
+## Umstellung auf Beormund
 
-Zusätzlich 0x824A, 0x8289, 0x828A, 0x828B, 0x828C, 0x8297, 0x829E, 0x826A, 0x827B, 0x827D, 0x82AB (in Debug-Abfragen
-veränderlich) sowie 0x840D als exakter Hex-Text (`numeric_format: hex`; als Float-Sensor gingen bei 32 Bit die unteren
-Bits verloren). Alle 24 Kennungen gezielt an 10.00.00 in drei Gruppen alle 600 s gelesen. Kein Änderungsfilter mehr:
-jede Antwort wird veröffentlicht, HA führt die Empfangszeit als `last_reported` (gilt nicht für den Hex-Text, der nur
-bei Änderung sendet). Rohwerte unskaliert, Bedeutung unbestätigt.
-Nachtrag: Damit HA auch unveränderte Antworten speichert, haben die 23 Sensoren `force_update: true`
-(sonst verwirft HA gleiche Werte und die Empfangszeit bleibt stehen). Geprüft: 0x80B7 (konstant 255) wird alle 10 min neu
-gestempelt.
+Der Fork ist Beormunds `test` plus diese Pull Requests, empfohlen in dieser Reihenfolge:
+
+| PR | Inhalt | Braucht |
+|---|---|---|
+| [#180](https://github.com/Beormund/esphome-samsung-nasa/pull/180) | `structure_reads`, `request_read` für Gerätedaten | – |
+| [#181](https://github.com/Beormund/esphome-samsung-nasa/pull/181) | nur Protokollbeschreibung | – |
+| [#182](https://github.com/Beormund/esphome-samsung-nasa/pull/182) | `preset: true` für 16 weitere Kennungen | – |
+| [#183](https://github.com/Beormund/esphome-samsung-nasa/pull/183) | 0x24FC ist ein Telegrammzähler | #182 |
+| [#184](https://github.com/Beormund/esphome-samsung-nasa/pull/184) | `fsv:` nur lesend | #180 |
+| [#185](https://github.com/Beormund/esphome-samsung-nasa/pull/185) | `delta` für alle Sensoren | – |
+
+Erst wenn #180 und #182 bis #185 übernommen sind (sonst fehlen Optionen und die YAML lässt sich nicht bauen):
+
+1. In der YAML nur die Zeile unter `external_components` ändern:
+   `github://mab-wien/esphome-samsung-nasa@2269430…` → `github://Beormund/esphome-samsung-nasa@<Commit>`
+2. `esphome config` und `compile`, Entitäten mit dem bisherigen Stand vergleichen (gleiche Namen, Einheiten, Filter)
+3. Hat Beormund beim Übernehmen etwas geändert (Namen von Optionen, Vorgaben), hier zuerst die YAML angleichen
+4. Aufspielen, Tabelle oben und [README](../README.md#software) aktualisieren
+
+Der Commit `2269430` im Fork bleibt erhalten, solange die YAML darauf zeigt.
+
+## Kennungen, die nur auf Anfrage kommen
+
+Diese Kennungen sendet das Außengerät nicht von sich aus. Der ESP liest sie alle 10 Minuten gezielt (`request_read` mit
+`addressed: true` an 10.00.00, nur lesend): 0x808A, 0x80B7, 0x823A, 0x824A, 0x8257, 0x826A, 0x827B, 0x827D, 0x8283, 0x8289 bis
+0x8292, 0x8297, 0x8299, 0x829E, 0x82AB, 0x82AC, 0x82AD, 0x82B0, 0x82B1, 0x82C6, 0x82F3 und 0x840D.
+
+- In HA heißen die ungeklärten „Neu 0x… (unbekannt)“: Rohwerte ohne Skalierung, Bedeutung unbestätigt.
+- Sie haben `force_update: true` und keinen Änderungsfilter, damit HA auch unveränderte Antworten mit Empfangszeit speichert.
+- 0x840D ist ein Text mit `numeric_format: hex`, weil ein Gleitkommawert die unteren Bits von 32 Bit verliert.
+- Eine Abfrage vieler Kennungen auf einmal per Rundsendung brachte keine Antworten und kostete viel freien Speicher.

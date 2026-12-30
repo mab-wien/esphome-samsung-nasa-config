@@ -5,12 +5,12 @@ die Zähler „Backup-Heater Energie“ und „Heizstab Energie“ zurück.
 
 ## Neu
 
+- Lizenz: Apache License 2.0
 - Backup-Heater und Heizstab: Leistung, Energie und letzte Laufzeit (berechnet aus Ein/Aus × Nennleistung, FSV 3081/3083)
 - In Home Assistant einstellbar: FSV 2091, 2093, 3026, 3032, 4013, 4024 und 4052
 - Taste „Heizwasserpumpe auf Automatik“ (hebt eine feste Drehzahl-Vorgabe auf)
 - Weitere Rohwerte des Außengeräts für die Diagnose, darunter die EVI-Magnetventile, alle 10 Minuten gelesen
-- Diagnosesensoren für 0x0025, 0x828D–0x8292, 0x860A, 0x860D und 0x860F; Lüfter 2 und zweites Invertermodul für andere
-  Modelle auskommentiert vorbereitet
+- Diagnosesensoren für 0x0025, 0x828D–0x8292, 0x860A, 0x860D und 0x860F
 - NASA-Rohwerte als eigenes Untergerät, Thermostat-Eingang Zone 1 wieder sichtbar
 
 ## Geändert
@@ -28,7 +28,7 @@ die Zähler „Backup-Heater Energie“ und „Heizstab Energie“ zurück.
   (`structure_reads`)
 - FSV 3026 und 3046 zeigen auch Teile einer Stunde (vorher auf ganze Stunden abgeschnitten); die Zahl der angezeigten
   Nachkommastellen bleibt bei allen FSV wie bisher
-- Komponente `samsung_nasa` vorerst aus dem Fork (`2269430`), bis die Erweiterungen bei Beormund übernommen sind;
+- Komponente `samsung_nasa` vorerst aus dem Fork (`2269430`), bis die Pull Requests #180 bis #185 bei Beormund übernommen sind;
   unvollständige Pakete werden sicher verworfen (#174) und nicht mehr mehrfach
   als Fehler gezählt (#176)
 - Komponente mit geprüften, freiwilligen Vorgaben für 16 weitere NASA-Kennungen (`preset: true`); ohne diese Zeile bleibt
@@ -41,7 +41,14 @@ die Zähler „Backup-Heater Energie“ und „Heizstab Energie“ zurück.
   und 0x82A9 (Rohwert / 8,6 = kW). Die bisherigen Rohwerte dieser Sensoren enden mit dem Umstieg
 - „OCT1 Temperatur“ und „Raumtemperatur“ kommen direkt vom Bus statt über Template-Sensoren; Werte und Namen bleiben gleich
 - Rund 240 überflüssige Zeilen in der YAML entfernt
+- Gerätedaten und Fehlerhistorie werden auch auf Tastendruck über `request_read` gelesen statt über einzelne
+  `send_structure`-Blöcke; die Telegramme sind dieselben
+- `docs/entitaeten.md` enthält jetzt alle 380 Entitäten; übrige Dokumentation und Kommentare auf das gekürzt, was für andere
+  Nutzer wichtig ist, Quellenangaben im README ergänzt
 
 ## Entfernt
 
+- Auskommentierte Einträge: Lüfter 2 und zweites Invertermodul (Kennungen stehen in `docs/nasa/erkenntnisse.md`) sowie die
+  Leseproben für FSV 1061–1064, die es inzwischen als richtige Sensoren gibt
+- `ota_password` in der Vorlage `secrets.example.yaml`, OTA verwendet den API-Schlüssel
 - Filter-Umgehung für den Fehlercode (0x8235), die Komponente erledigt das inzwischen selbst

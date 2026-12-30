@@ -6,9 +6,9 @@
 
 Fremdnamen sind Hinweise, keine bestätigten Zuordnungen.
 
-## Einordnung der Werte (06.11.2026)
+## Einordnung der Werte
 
-Jeder Wert hat zwei Merkmale, ermittelt aus 14 Tagen Busverlauf (Zahl der Werte und Wechsel, nur aufwärts zählend):
+Jeder Wert hat zwei Merkmale, ermittelt aus zwei Wochen Busverlauf an dieser Anlage:
 
 | Merkmal | Ausprägungen |
 | --- | --- |
@@ -16,6 +16,5 @@ Jeder Wert hat zwei Merkmale, ermittelt aus 14 Tagen Busverlauf (Zahl der Werte 
 | Relevanz | relevant (benannte Werte, Bedienung), Diagnose (Rohwert, ändert sich im Betrieb, Bedeutung unbestätigt), ohne Funktion (in dieser Anlage konstant oder nie gesendet) |
 
 Rohwerte „ohne Funktion“ sind im YAML `internal: true`: keine HA-Entität, der ESP empfängt sie weiter, im Debug-Mitschnitt bleiben sie sichtbar.
-Benannte Werte ohne Funktion (z. B. Zone 2, nicht vorhandene Fühler) bleiben in HA, wenn Auswertungen sie nutzen. Werte, auf die
-diese Anlage gar nicht antwortet (65535), sind seit 11.11.2026 ebenfalls `internal` (Liste in [`../firmware.md`](../firmware.md)).
-Statische Werte werden beim Start und einmal täglich gelesen; Zähler haben `total_increasing`.
+Werte, auf die diese Anlage gar nicht antwortet (65535), sind ebenfalls `internal` (Liste in [`../firmware.md`](../firmware.md)).
+Gerätedaten werden nach dem Start gelesen, FSV zusätzlich stündlich.

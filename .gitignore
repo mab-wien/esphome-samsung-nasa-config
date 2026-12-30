@@ -1,17 +1,52 @@
+# Zugangsdaten
 secrets.yaml
-esphome/secrets.yaml
-.esphome/
-*.bin
-# lokale Zugangsdaten, Mitschnitte, Exporte, Herstellerunterlagen, private Arbeitsdateien
-*.secret
 .env
+*.secret
+*.pem
+*.key
+*.crt
+*.p12
+
+# ESPHome, Build-Ergebnisse
+.esphome/
+build/
+__pycache__/
+*.pyc
+*.bin
+*.elf
+*.map
+*.uf2
+
+# Mitschnitte, Exporte, Datenbanken
 *.log
 *.pcap
-*.bundle
-*.pdf
+*.pcapng
+*.csv
 *.xls
 *.xlsx
-*.csv
+*.db
+*.sqlite*
+
+# Unterlagen des Herstellers
+*.pdf
+
+# Archive, Sicherungen, temporäre Dateien
+*.bundle
+*.zip
+*.tar*
+*.bak
+*.orig
+*.tmp
+*~
+.DS_Store
+Thumbs.db
+
+# Lokale Arbeitsordner und Werkzeuge
+.vscode/
+.idea/
+.claude/
+CLAUDE.md
+AGENTS.md
 docs/archiv/
 docs/nasa/deutung-automatisch.md
 private/

@@ -1,7 +1,6 @@
 # NASA-Kennungen: gesicherte Erkenntnisse (Stand 29.12.2026)
 
-Kurzfassung früherer Arbeitsdateien (Bestandsabgleich 22.10., Bewertung 23.10., nächtliche Deutung). Alles ist an
-einer EHS Mono (AE260RNWMGG / AE140BXYDGG) beobachtet. **Vermutet** heißt: aus Korrelation abgeleitet, nicht belegt.
+Alles ist an einer EHS Mono (AE260RNWMGG / AE140BXYDGG) beobachtet. **Vermutet** heißt: aus Korrelation abgeleitet, nicht belegt.
 Fremdnamen (Beormund-Labels, EHS-Sentinel) sind Hinweise, keine bestätigten Zuordnungen.
 
 ## Darstellung
@@ -40,7 +39,7 @@ Weitere vermutete Bedeutungen stehen als Kommentar direkt bei den Rohwerten in d
 | 0x8413 | 0x8411 + 0x4401 |
 | 0x8414 | aufgezähltes 0x8413, liegt durch Abrunden etwa 1 % darunter |
 
-Geprüft am 25.12.2026 mit laufendem Heizstab: 4387 W = 1355 W + 3032 W. Backup-Heater und Heizstab sind in 0x8413 und
+Geprüft mit laufendem Heizstab: 4387 W = 1355 W + 3032 W. Backup-Heater und Heizstab sind in 0x8413 und
 0x8414 also schon enthalten, ihre eigenen Energiesensoren nicht noch einmal dazuzählen.
 
 **DSH1 (0x827A)** ist kein Fühler, sondern eine berechnete Überhitzung in K. Mit Hauptsoftware 260310 gilt:
@@ -81,9 +80,9 @@ Median der Abweichung unter 0,1 %, der Zähler liegt durch Abrunden etwa 0,6 % u
 0x824C und 0x8405 liegen im EEPROM-Modul: Mit einem Ersatzmodul standen beide auf 0, nach dem Rücktausch wieder auf dem
 alten Stand. Für die Laufzeit der Anlage nach einem Modultausch deshalb nicht verwenden.
 
-**Messnachweise und berichtigte Zuordnungen (29.12.2026)**
+**Messnachweise und berichtigte Zuordnungen**
 
-Ausgewertet wurden die Busaufzeichnung und die Verläufe vom 20.10. bis 29.12.2026.
+Ausgewertet wurden Busaufzeichnungen und Verläufe aus zehn Wochen Betrieb.
 
 | Kennung | Messnachweis | Ergebnis |
 |---|---|---|
@@ -127,8 +126,12 @@ Ausgewertet wurden die Busaufzeichnung und die Verläufe vom 20.10. bis 29.12.20
 | 0x860F | Ausstattung des Außengeräts, 40 Byte (hier: Vierwegeventil ja, EVI-EEV ja, zweites Haupt-EEV nein); blieb bei Software- und EEPROM-Wechsel gleich |
 | 0x860D | Modellinformation, 5 Byte, EHS-Gerätetyp 1; Byte 5 wechselte mit der Hauptsoftware (0x33 → 0xFE), nicht mit dem EEPROM |
 
-**Andere Gerätemodelle** (hier nicht vorhanden, in der YAML auskommentiert, Skalierung vom ersten Modul übernommen):
-0x823E Lüfter 2, 0x8277 Strom, 0x82B3 Zwischenkreisspannung, 0x8255 IPM-Temperatur und 0x8279 OCT-Temperatur des
-zweiten Invertermoduls.
+**Andere Gerätemodelle** (hier nicht vorhanden und nicht geprüft, daher nicht in der YAML; Skalierung wie beim ersten Modul angenommen):
 
-Laufende Auswertung (Verläufe, neue Kennungen): Analyse-Server, nicht in diesem Repository.
+| Kennung | Bedeutung | Wie | Annahme |
+|---|---|---|---|
+| 0x823E | Drehzahl Lüfter 2 | 0x823D | Rohwert = U/min |
+| 0x8277 | Strom zweites Invertermodul | 0x8217 | Rohwert / 10 = A |
+| 0x82B3 | Zwischenkreisspannung zweites Invertermodul | 0x823B | Rohwert = V |
+| 0x8255 | IPM-Temperatur zweites Invertermodul | 0x8254 | Rohwert / 10 = °C |
+| 0x8279 | OCT-Temperatur zweites Invertermodul | 0x8278 | Rohwert / 10 = °C |
