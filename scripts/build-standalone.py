@@ -113,12 +113,23 @@ def embed_header(sections, source):
     sections["energy_buckets"] = [[], "energy_buckets:", []]
 
 
+def set_version(sections, commit):
+    """The version is known here, so the single file has the commit instead of the setting for the build."""
+    if sections.pop("substitutions")[2] != ["  version: unversioned"]:
+        sys.exit("substitutions: only the version can be set in a single file")
+    content = sections["esphome"][2]
+    # Quoted, a commit can consist of digits only
+    content[content.index("    version: ${version}")] = f"    version: '{commit[:7]}'"
+
+
 def fields(lines):
     """Yields (line number, kind, match) for every text a user sees; the groups are before, text and after."""
     section, mapping = "", None
     for n, line in enumerate(lines):
         if m := re.match(r"([a-z_0-9]+):", line):
             section, mapping = m[1], None
+        if section == "esphome" and lines[n - 1] == "  project:":
+            continue
         if mapping is not None and line.strip() and not line.lstrip().startswith("#"):
             if len(line) - len(line.lstrip()) <= mapping:
                 mapping = None
@@ -195,6 +206,7 @@ def main():
     if not re.fullmatch(r"[0-9a-f]{40}", a.commit):
         sys.exit("--commit needs the full commit id")
     head, sections = join_modules()
+    set_version(sections, a.commit)
     embed_header(sections, a.component_source or f"github://{REPOSITORY}@{a.commit}")
     body = "\n" + "\n\n".join("\n".join([*b, line, *c]) for b, line, c in sections.values()) + "\n"
     body, language = translate(body, a.lang) if a.lang != "de" else (body, "German")

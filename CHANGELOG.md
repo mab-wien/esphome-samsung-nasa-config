@@ -21,6 +21,8 @@ Energie“ zurück.
   [Umstellung auf Module](#umstellung-auf-module)
 - **Einzeldateien:** vollständige YAML ohne Module als Download, auf Deutsch und neu auf Englisch, siehe
   [Schnellstart](README.md#schnellstart)
+- **Firmware-Version:** Home Assistant zeigt beim Gerät den Commit der Konfiguration, zum Beispiel `5a5ceff (ESPHome 2026.12.3)`, und
+  statt des Boards das Projekt `samsung-ehs-mono-ht-quiet` von `mab-wien`
 - **Neutrale Namen:** Kennungen ohne bestätigte Bedeutung heißen „NASA 0x…“, siehe [Umbenannte Entitäten](#umbenannte-entitäten)
 - **FSV-Texte auf Deutsch**, zum Beispiel „Nur Thermostat“ statt „Thermostat On/Off Only“. Automationen, die solche Texte vergleichen,
   anpassen. Mit `fsv_language: en` gibt es englische Texte

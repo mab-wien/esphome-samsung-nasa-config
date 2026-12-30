@@ -118,7 +118,9 @@ Voraussetzung sind Docker, ein WLAN mit WPA3 und Home Assistant.
    ```
 
 6. **In Home Assistant einbinden:** Einstellungen → Geräte & Dienste → ESPHome, mit IP-Adresse und `api_key`. Nach einem Start liest der
-   ESP zuerst alle Werte vom Bus und verbindet sich erst danach mit dem WLAN, das dauert bis zu vier Minuten.
+   ESP zuerst alle Werte vom Bus und verbindet sich erst danach mit dem WLAN, das dauert bis zu vier Minuten. Beim Gerät steht als
+   Firmware der Commit der Einzeldatei. Bei den Modulen steht dort `unversioned`, außer beim Kompilieren steht vor `compile` zusätzlich
+   `-s version "$(git rev-parse --short=7 HEAD)"`.
 
 **Wiederherstellung:** Ist der ESP nach einem Update nicht mehr erreichbar, eine funktionierende Konfiguration wie bei der
 Erstinstallation über USB aufspielen.

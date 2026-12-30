@@ -33,8 +33,8 @@ CONTROL_ID = re.compile(r"\b(" + "|".join(i for *_, i in CONTROLS) + r")\b")
 OFFSET_LIMITS = {"min_value": -5, "max_value": 5}
 # Everything else is read-only. Sections and actions that are not listed here could write, directly or indirectly.
 SECTIONS = {"api", "binary_sensor", "button", "captive_portal", "energy_buckets", "esp32", "esphome", "external_components", "globals",
-            "interval", "logger", "mdns", "number", "ota", "samsung_nasa", "script", "sensor", "switch", "text_sensor", "time", "uart",
-            "udp", "web_server", "wifi"}
+            "interval", "logger", "mdns", "number", "ota", "samsung_nasa", "script", "sensor", "substitutions", "switch", "text_sensor", "time",
+            "uart", "udp", "web_server", "wifi"}
 ACTIONS = {"component.update", "logger.log", "logger.set_level", "samsung_nasa.request_read", "samsung_nasa.send_structure",
            "script.execute", "script.wait", "switch.turn_off", "udp.write", "wifi.enable"}
 READING_METHODS = re.compile(r"set_debug_log_\w+|register_address(_callback)?")
@@ -155,10 +155,11 @@ def check_config(name, config, controls=CONTROLS):
     problems.extend(f"{name}: name used {c} times: {n}" for n, c in names.items() if c > 1)
 
 
-def without_header(config):
-    """The header is the only difference between the modules and a single file: local include or external component."""
-    config = {k: v for k, v in config.items() if k != "energy_buckets"}
+def comparable(config):
+    """Without the only differences between the modules and a single file: the version, and the header as local include or component."""
+    config = {k: v for k, v in config.items() if k not in ("energy_buckets", "substitutions")}
     config["esphome"] = {k: v for k, v in config["esphome"].items() if k != "includes"}
+    config["esphome"]["project"] = config["esphome"]["project"]["name"]
     config["external_components"] = [c for c in config["external_components"] if c.get("components") != ["energy_buckets"]]
     return config
 
@@ -170,7 +171,7 @@ def is_text(path):
 
 
 def compare(name, first, second, texts=False):
-    a, b = dict(walk(without_header(first))), dict(walk(without_header(second)))
+    a, b = dict(walk(comparable(first))), dict(walk(comparable(second)))
     # The position in a list is part of the path, the order of keys does not matter
     if set(a) != set(b):
         problems.append(f"{name}: different structure: {sorted(map(str, set(a) ^ set(b)))[:5]}")

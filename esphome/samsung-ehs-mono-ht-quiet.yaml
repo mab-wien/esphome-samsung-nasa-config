@@ -6,10 +6,18 @@
 # Ids without a confirmed meaning are named "NASA 0x...".
 # Credentials belong in secrets.yaml only (not in Git). Tested versions: see the README.
 
+# Firmware version in Home Assistant. Set it when building, for example to the Git commit:
+#   esphome -s version "$(git rev-parse --short=7 HEAD)" run samsung-ehs-mono-ht-quiet.yaml
+substitutions:
+  version: unversioned
+
 esphome:
   min_version: 2026.12.0
   name: !secret name
   friendly_name: !secret name
+  project:
+    name: mab-wien.samsung-ehs-mono-ht-quiet
+    version: ${version}
   # The sub-devices in HA are defined in packages/.
   # Without device_id an entity stays on the main device (operation of the ESP only).
   # Moving an entity to another device keeps history and entity_id as long as the name stays the same; never change both at once.

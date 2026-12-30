@@ -21,6 +21,8 @@ Energie".
   [Switching to modules](#switching-to-modules)
 - **Single files:** complete YAML without modules as a download, in German and now also in English, see
   [Quick start](README.en.md#quick-start)
+- **Firmware version:** Home Assistant shows the commit of the configuration on the device page, for example
+  `5a5ceff (ESPHome 2026.12.3)`, and the project `samsung-ehs-mono-ht-quiet` by `mab-wien` instead of the board
 - **Neutral names:** ids without a confirmed meaning are named "NASA 0x…", see [Renamed entities](#renamed-entities)
 - **FSV texts in German**, for example "Nur Thermostat" instead of "Thermostat On/Off Only". Adjust automations that compare such texts.
   `fsv_language: en` provides English texts

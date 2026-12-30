@@ -117,7 +117,9 @@ You need Docker, a Wi-Fi network with WPA3 and Home Assistant.
    ```
 
 6. **Add it to Home Assistant:** Settings → Devices & services → ESPHome, with the IP address and `api_key`. After a start the ESP first
-   reads all values from the bus and only then connects to Wi-Fi, which takes up to four minutes.
+   reads all values from the bus and only then connects to Wi-Fi, which takes up to four minutes. The device page shows the commit of the
+   single file as firmware. With the modules it shows `unversioned`, unless `-s version "$(git rev-parse --short=7 HEAD)"` is added in
+   front of `compile`.
 
 **Recovery:** if the ESP cannot be reached after an update, upload a working configuration via USB as in the first installation.
 
