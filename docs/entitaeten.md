@@ -1,72 +1,224 @@
 # Entitäten der Wärmepumpe
 
 Stand: 30.12.2026, abgeglichen mit dem Entitätenregister in Home Assistant. Die entity_ids beginnen mit `wp_`, bei
-später ergänzten Sensoren mit dem Namen des Untergeräts. Der Anzeigename in HA ist „Wärmepumpe <Name>“ bzw. bei FSV
-„<FSV-Gruppe> <Name>“. Keine Entität schreibt an die Anlage; Schalter und Tasten steuern nur Mitschnitt und Leseanfragen.
+später ergänzten Sensoren mit dem Namen des Untergeräts, an dem sie zuerst angelegt wurden. Die Abschnitte entsprechen den
+Geräten in HA, der Anzeigename ist „<Gerät> <Name>“. Keine Entität schreibt an die Anlage; Schalter und Tasten steuern nur Mitschnitt und Leseanfragen.
 
 Erzeugt aus `esphome/esphome-samsung-hvac-bus_ro.yaml` (validierte Konfiguration) und den Entitäten in Home Assistant. Quelle „NASA 0x…“ = Kennung auf dem Samsung-Bus, „FSV“ = Feldeinstellung. Als `internal` markierte Sensoren (Werte, die diese Anlage nicht liefert, und interne Hilfswerte) fehlen hier, ebenso Auswertungen,
 die ein Programm außerhalb dieses Repositorys in HA einspeist (`wp_diagnose_*`, `wp_analyse_*`).
 
-## Diagnose & Bus
+## WP Innengerät
+
+| Name | entity_id | Art | Quelle | Einheit |
+|---|---|---|---|---|
+| Betriebsmodus Code | `sensor.wp_betriebsmodus_code` | Sensor | NASA 0x8001 |  |
+| Dreiwegeventil Stellung | `sensor.wp_dreiwegeventil_stellung` | Text | NASA 0x4067 |  |
+| Dreiwegeventil Warmwasserstellung | `binary_sensor.wp_dreiwegeventil_warmwasserstellung` | Binärsensor | NASA 0x4067 |  |
+| Durchflusssensor Messsignal (NASA) | `sensor.wp_durchflusssensor_messsignal_nasa` | Sensor | NASA 0x42E8 | V |
+| Elektrische Zusatzheizung Status | `binary_sensor.wp_elektrische_zusatzheizung_status` | Binärsensor | NASA 0x406C |  |
+| Heizkurve Vorlauf Soll | `sensor.wp_heizkurve_vorlauf_soll` | Sensor | NASA 0x427F | °C |
+| Heizwasser Rücklauf Tw1 | `sensor.wp_heizwasser_ruecklauf_tw1` | Sensor | NASA 0x4236 | °C |
+| Heizwasser Spreizung Vorlauf minus Rücklauf | `sensor.wp_heizwasser_spreizung_vorlauf_minus_ruecklauf` | Sensor | berechnet (Template) | K |
+| Heizwasser Temperatur nach Zusatzheizer Tw3 | `sensor.wp_heizwasser_temperatur_nach_zusatzheizer_tw3` | Sensor | NASA 0x4239 | °C |
+| Heizwasser Volumenstrom | `sensor.wp_heizwasser_volumenstrom` | Sensor | NASA 0x42E9 | L/min |
+| Heizwasser Vorlauf Tw2 | `sensor.wp_heizwasser_vorlauf_tw2` | Sensor | NASA 0x4238 | °C |
+| Heizwasser Vorlaufabweichung Ist minus Soll | `sensor.wp_heizwasser_vorlaufabweichung_ist_minus_soll` | Sensor | berechnet (Template) | K |
+| Heizwasserpumpe aktiv | `binary_sensor.wp_heizwasserpumpe_aktiv` | Binärsensor | NASA 0x4089 |  |
+| Heizwasserpumpe PWM Ansteuerung | `sensor.wp_heizwasserpumpe_pwm_ansteuerung` | Sensor | NASA 0x40C4 | % |
+| Inneneinheit Betriebsart Code | `sensor.wp_inneneinheit_betriebsart_code` | Sensor | NASA 0x4002 |  |
+| Inneneinheit Betriebsart | `sensor.wp_inneneinheit_betriebsart` | Text | NASA 0x4002 |  |
+| Inneneinheit Wärmetauscher Austrittstemperatur | `sensor.wp_inneneinheit_waermetauscher_austrittstemperatur` | Sensor | NASA 0x4206, Bedeutung unbestätigt | °C |
+| Inneneinheit Wärmetauscher Eintrittstemperatur | `sensor.wp_inneneinheit_waermetauscher_eintrittstemperatur` | Sensor | NASA 0x4205 | °C |
+| Raumtemperatur | `sensor.wp_raumtemperatur` | Sensor | NASA 0x4203, Bedeutung unbestätigt | °C |
+| Thermoanforderung aktiv | `binary_sensor.wp_thermoanforderung_aktiv` | Binärsensor | NASA 0x4028 |  |
+| Ventilstellung Code (3 = Warmwasser) | `sensor.wp_nasa_408a` | Sensor | NASA 0x408A |  |
+| Vorlauf Solltemperatur (Anzeige) | `sensor.wp_vorlauf_solltemperatur_anzeige` | Sensor | berechnet (Template) | °C |
+| Vorlauf Tw2 minus 2 K | `sensor.wp_nasa_4204` | Sensor | NASA 0x4204 | °C |
+| Vorlauftemperatur als Regelreferenz aktiv | `binary_sensor.wp_vorlauftemperatur_als_regelreferenz_aktiv` | Binärsensor | NASA 0x406F, Bedeutung unbestätigt |  |
+| Vorlauftemperatur Samsung | `sensor.wp_vorlauftemperatur_samsung` | Sensor | NASA 0x82E0 | °C |
+| Warmwasser Heizstab Status | `binary_sensor.wp_warmwasser_heizstab_status` | Binärsensor | NASA 0x4087 |  |
+| Warmwasser Solltemperatur (Anzeige) | `sensor.wp_warmwasser_solltemperatur_anzeige` | Sensor | berechnet (Template) | °C |
+| Warmwasser Temperatur | `sensor.wp_warmwasser_temperatur` | Sensor | NASA 0x4237 | °C |
+| Zone 2 Raumtemperatur | `sensor.wp_zone_2_raumtemperatur` | Sensor | NASA 0x42D4, Bedeutung unbestätigt | °C |
+| NASA 0x4111 | `binary_sensor.wp_nasa_4111` | Binärsensor | NASA 0x4111 |  |
+| Betriebsmodus | `sensor.wp_betriebsmodus` | Text | NASA 0x4001 |  |
+| Heizkurvenversatz | `sensor.wp_heizkurvenversatz` | Sensor | NASA 0x4248 | K |
+| Heizung Ein | `binary_sensor.wp_heizung_ein` | Binärsensor | NASA 0x4000 |  |
+| Raum Solltemperatur | `sensor.wp_raum_solltemperatur` | Sensor | NASA 0x4201, Bedeutung unbestätigt | °C |
+| Vorlauf Solltemperatur | `sensor.wp_vorlauf_solltemperatur` | Sensor | NASA 0x4247 | °C |
+| Warmwasser Betriebsart | `sensor.wp_warmwasser_betriebsart` | Text | NASA 0x4066, Bedeutung unbestätigt |  |
+| Warmwasser Ein | `binary_sensor.wp_warmwasser_ein` | Binärsensor | NASA 0x4065 |  |
+| Warmwasser Solltemperatur | `sensor.wp_warmwasser_solltemperatur` | Sensor | NASA 0x4235 | °C |
+
+## WP Außengerät
 
 | Name | entity_id | Art | Quelle | Einheit |
 |---|---|---|---|---|
 | Abtauschritt logisch | `sensor.wp_nasa_8062` | Sensor | NASA 0x8062 |  |
 | Abtauschritt | `sensor.wp_nasa_8247` | Sensor | NASA 0x8247 |  |
-| Angeforderte Austrittstemperatur | `sensor.wp_nasa_4202` | Sensor | NASA 0x4202 | °C |
-| Angeforderte Leistung Innengerät | `sensor.wp_nasa_4211` | Sensor | NASA 0x4211 | kW |
-| Außeneinheit Seriennummer | `sensor.wp_ausseneinheit_seriennummer` | Text | NASA 0x0607 |  |
-| Außeneinheit Standort | `sensor.wp_ausseneinheit_standort` | Text | NASA 0x0605 |  |
-| Außentemperatur Innengerät Rohwert | `sensor.wp_nasa_420c` | Sensor | NASA 0x420C | °C |
+| Abtauung Ablaufcode | `sensor.wp_abtauung_ablaufcode` | Sensor | NASA 0x8061 |  |
+| Abtauung Ablaufstatus | `sensor.wp_abtauung_ablaufstatus` | Text | NASA 0x8061 |  |
+| Abtauung aktiv | `binary_sensor.wp_abtauung_aktiv` | Binärsensor | NASA 0x402E |  |
+| Ansaug Überhitzung berechnet | `sensor.wp_ansaug_ueberhitzung_berechnet` | Sensor | berechnet (Template) | K |
+| Außeneinheit Betriebszustand | `sensor.wp_ausseneinheit_betriebszustand` | Text | NASA 0x8001 |  |
+| Außeneinheit Bodenheizung Status | `binary_sensor.wp_ausseneinheit_bodenheizung_status` | Binärsensor | NASA 0x80AF |  |
+| Außeneinheit Lüfterstufe | `sensor.wp_ausseneinheit_luefterstufe` | Sensor | NASA 0x8226 |  |
+| Außeneinheit Strom | `sensor.wp_ausseneinheit_strom` | Sensor | NASA 0x8217 | A |
+| Außentemperatur | `sensor.wp_aussentemperatur` | Sensor | NASA 0x8204 | °C |
+| Außenwärmetauscher Austrittstemperatur | `sensor.wp_aussenwaermetauscher_austrittstemperatur` | Sensor | NASA 0x8218 | °C |
 | Betriebszustand Außengerät | `sensor.wp_nasa_8003` | Text | NASA 0x8003 |  |
-| Debug & Syslog | `switch.wp_debug_syslog` | Schalter | berechnet (Template) |  |
-| Doppelrohr-Wärmetauscher Temperatur Kopie | `sensor.wp_nasa_82de` | Sensor | NASA 0x82DE | °C |
-| Durchflusssensor Messsignal (NASA) | `sensor.wp_durchflusssensor_messsignal_nasa` | Sensor | NASA 0x42E8 | V |
+| Doppelrohr Wärmetauscher Temperatur | `sensor.wp_doppelrohr_waermetauscher_temperatur` | Sensor | NASA 0x821C | °C |
+| EVI Bypassventil Status | `binary_sensor.wp_evi_bypassventil_status` | Binärsensor | NASA 0x8021 |  |
+| EVI EEV Ansteuerung Rohwert | `sensor.wp_evi_eev_ansteuerung_rohwert` | Sensor | NASA 0x822E |  |
+| EVI Einspritzkreislauf Austrittstemperatur | `sensor.wp_evi_einspritzkreislauf_austrittstemperatur` | Sensor | NASA 0x8220 | °C |
+| EVI Einspritzkreislauf Eintrittstemperatur | `sensor.wp_evi_einspritzkreislauf_eintrittstemperatur` | Sensor | NASA 0x821E | °C |
+| EVI SOL EEV Ansteuerung Rohwert | `sensor.wp_evi_sol_eev_ansteuerung_rohwert` | Sensor | NASA 0x82FC |  |
+| EVI Temperaturdifferenz Austritt minus Eintritt | `sensor.wp_evi_temperaturdifferenz_austritt_minus_eintritt` | Sensor | berechnet (Template) | K |
+| Haupt-EEV1 | `sensor.wp_haupt_eev1` | Sensor | NASA 0x8229 | Schritte |
+| Heißgas Überhitzung berechnet | `sensor.wp_heissgas_ueberhitzung_berechnet` | Sensor | berechnet (Template) | K |
+| Heißgasventil Status | `binary_sensor.wp_heissgasventil_status` | Binärsensor | NASA 0x8017 |  |
+| Hochdruck | `sensor.wp_hochdruck` | Sensor | NASA 0x8206 | bar |
+| Kältekreis Hochdruck Sättigungstemperatur | `sensor.wp_kaeltekreis_hochdruck_saettigungstemperatur` | Sensor | NASA 0x829F | °C |
+| Kältekreis Niederdruck Sättigungstemperatur | `sensor.wp_kaeltekreis_niederdruck_saettigungstemperatur` | Sensor | NASA 0x82A0 | °C |
+| Kältemittel Flüssigkeitsventil Status | `binary_sensor.wp_kaeltemittel_fluessigkeitsventil_status` | Binärsensor | NASA 0x8019, Bedeutung unbestätigt |  |
+| Kältemittel Vierwegeventil Status | `binary_sensor.wp_kaeltemittel_vierwegeventil_status` | Binärsensor | NASA 0x801A |  |
+| Leisebetrieb aktiv (abgeleitet) | `binary_sensor.wp_leisebetrieb_aktiv_abgeleitet` | Binärsensor | berechnet (Template) |  |
+| Lüfter Betriebszustand Außengerät | `sensor.wp_nasa_800d` | Text | NASA 0x800D |  |
+| Lüfter Drehzahl | `sensor.wp_luefter_drehzahl` | Sensor | NASA 0x823D | RPM |
+| NASA 0x8225 | `sensor.wp_nasa_8225` | Sensor | NASA 0x8225 | °C |
+| NASA 0x824C | `sensor.wp_nasa_824c` | Sensor | NASA 0x824C |  |
+| Niederdruck | `sensor.wp_niederdruck` | Sensor | NASA 0x8208 | bar |
+| OCT1 Temperatur | `sensor.wp_oct1_temperatur` | Sensor | NASA 0x8278 | °C |
+| Plattenwärmetauscher Zusatzheizung Status | `binary_sensor.wp_plattenwaermetauscher_zusatzheizung_status` | Binärsensor | NASA 0x80D7, Bedeutung unbestätigt |  |
+| Verdichter angeforderte Frequenz | `sensor.wp_verdichter_angeforderte_frequenz` | Sensor | NASA 0x8236 | Hz |
+| Verdichter Ansaugtemperatur | `sensor.wp_verdichter_ansaugtemperatur` | Sensor | NASA 0x821A | °C |
+| Verdichter Frequenz | `sensor.wp_verdichter_frequenz` | Sensor | NASA 0x8238 | Hz |
+| Verdichter Gehäusetemperatur TOP1 | `sensor.wp_verdichter_gehaeusetemperatur_top1` | Sensor | NASA 0x8280 | °C |
+| Verdichter Heißgastemperatur | `sensor.wp_verdichter_heissgastemperatur` | Sensor | NASA 0x820A | °C |
+| Verdichter in Betrieb | `binary_sensor.wp_verdichter_in_betrieb` | Binärsensor | NASA 0x8010 |  |
+| Verdichter Frequenzobergrenze | `sensor.wp_verdichter_frequenzobergrenze` | Sensor | NASA 0x8239 |  |
+| Verdichter Überhitzungsfühler DSH1 Temperatur | `sensor.wp_verdichter_ueberhitzungsfuehler_dsh1_temperatur` | Sensor | NASA 0x827A | °C |
+| Verdichter Zielfrequenz | `sensor.wp_verdichter_zielfrequenz` | Sensor | NASA 0x8237 | Hz |
+| Wechselrichter Gleichspannungszwischenkreis | `sensor.wp_wechselrichter_gleichspannungszwischenkreis` | Sensor | NASA 0x823B | V |
+| Wechselrichter Leistungsmodul IPM1 Temperatur | `sensor.wp_wechselrichter_leistungsmodul_ipm1_temperatur` | Sensor | NASA 0x8254 | °C |
+
+## WP Energie
+
+| Name | entity_id | Art | Quelle | Einheit |
+|---|---|---|---|---|
+| Aktive Betriebsstunden seit Inbetriebnahme | `sensor.wp_aktive_betriebsstunden_seit_inbetriebnahme` | Sensor | NASA 0x4424 | h |
+| Angeforderte Leistung Innengerät | `sensor.wp_nasa_4211` | Sensor | NASA 0x4211 | kW |
+| Außeneinheit Energie gesamt | `sensor.wp_ausseneinheit_energie_gesamt` | Sensor | NASA 0x8414 | kWh |
+| Außeneinheit gemeldete Leistung | `sensor.wp_ausseneinheit_gemeldete_leistung` | Sensor | NASA 0x8240, Bedeutung unbestätigt | kW |
+| Außeneinheit Leistung | `sensor.wp_ausseneinheit_leistung` | Sensor | NASA 0x8411 | W |
+| Backup-Heater Energie | `sensor.warmepumpe_warmepumpe_backup_heater_energie` | Sensor | berechnet (Zähler) | kWh |
+| Backup-Heater Leistung | `sensor.warmepumpe_warmepumpe_backup_heater_leistung` | Sensor | berechnet (Status × FSV 3081) | W |
+| Backup-Heater letzte Laufzeit | `sensor.warmepumpe_warmepumpe_backup_heater_letzte_laufzeit` | Sensor | berechnet (Template) | min |
+| COP gesamt | `sensor.wp_cop_gesamt_esp` | Sensor | berechnet (Template) | COP |
+| COP momentan | `sensor.wp_cop_momentan` | Sensor | berechnet (Template) |  |
+| Heizstab Energie | `sensor.warmepumpe_warmepumpe_heizstab_energie` | Sensor | berechnet (Zähler) | kWh |
+| Heizstab Leistung | `sensor.warmepumpe_warmepumpe_heizstab_leistung` | Sensor | berechnet (Status × FSV 3083) | W |
+| Heizstab letzte Laufzeit | `sensor.warmepumpe_warmepumpe_heizstab_letzte_laufzeit` | Sensor | berechnet (Template) | min |
+| Heizwasser berechnete thermische Leistung | `sensor.wp_heizwasser_berechnete_thermische_leistung` | Sensor | berechnet (Template) | W |
+| NASA 0x4284 | `sensor.wp_nasa_4284` | Sensor | NASA 0x4284 | W |
+| Leistungsaufnahme | `sensor.wp_leistungsaufnahme` | Sensor | NASA 0x8413 | W |
+| NASA 0x4401 | `sensor.wp_nasa_4401` | Sensor | NASA 0x4401 | W |
+| Strom davon Abtauen | `sensor.wp_strom_davon_abtauen` | Sensor | berechnet (Template) | kWh |
+| Strom Heizen | `sensor.wp_strom_heizen` | Sensor | berechnet (Template) | kWh |
+| Strom Pause | `sensor.wp_strom_pause` | Sensor | berechnet (Template) | kWh |
+| Strom unbekannt | `sensor.wp_strom_unbekannt` | Sensor | berechnet (Template) | kWh |
+| Strom verbraucht gesamt | `sensor.wp_strom_verbraucht_gesamt` | Sensor | NASA 0x8414 | kWh |
+| Strom Warmwasser | `sensor.wp_strom_warmwasser` | Sensor | berechnet (Template) | kWh |
+| Tage seit Inbetriebnahme | `sensor.wp_tage_seit_inbetriebnahme` | Sensor | NASA 0x4423 | d |
+| Verdichter Betriebsstunden | `sensor.wp_nasa_8405` | Sensor | NASA 0x8405 | h |
+| Verdichter Laufzeit davon Abtauen | `sensor.wp_verdichter_laufzeit_davon_abtauen` | Sensor | berechnet (Template) | h |
+| Verdichter Laufzeit Heizen | `sensor.wp_verdichter_laufzeit_heizen` | Sensor | berechnet (Template) | h |
+| Verdichter Laufzeit Warmwasser | `sensor.wp_verdichter_laufzeit_warmwasser` | Sensor | berechnet (Template) | h |
+| Verdichter Pausenzeit | `sensor.wp_verdichter_pausenzeit` | Sensor | berechnet (Template) | h |
+| Verdichter Starts Heizen | `sensor.wp_verdichter_starts_heizen` | Sensor | berechnet (Template) |  |
+| Verdichter Starts Warmwasser | `sensor.wp_verdichter_starts_warmwasser` | Sensor | berechnet (Template) |  |
+| Wärme davon Abtauen | `sensor.wp_waerme_davon_abtauen` | Sensor | berechnet (Template) | kWh |
+| Wärme erzeugt gesamt | `sensor.wp_waerme_erzeugt_gesamt` | Sensor | NASA 0x4427 | kWh |
+| Wärme Heizen | `sensor.wp_waerme_heizen` | Sensor | berechnet (Template) | kWh |
+| Wärme Pause und unbekannt | `sensor.wp_waerme_pause_und_unbekannt` | Sensor | berechnet (Template) | kWh |
+| Wärme Warmwasser | `sensor.wp_waerme_warmwasser` | Sensor | berechnet (Template) | kWh |
+| Wärmeleistung | `sensor.wp_waermeleistung` | Sensor | NASA 0x4426 | W |
+
+„COP gesamt“ rechnet mit den Zählerständen der Wärmepumpe. Nach einem Zählerrücksprung (z. B. Tausch des EEPROM-Moduls am
+Außengerät) stimmt er nicht mehr. Ein über Zählerwechsel hinweg richtiger Wert braucht die Historie und wird deshalb außerhalb
+des ESP berechnet; Offsets in der Firmware gibt es bewusst nicht.
+
+## WP Service
+
+| Name | entity_id | Art | Quelle | Einheit |
+|---|---|---|---|---|
+| Außeneinheit Seriennummer | `sensor.wp_ausseneinheit_seriennummer` | Text | NASA 0x0607 |  |
+| Außeneinheit Servicebetriebsart Code | `sensor.wp_ausseneinheit_servicebetriebsart_code` | Sensor | NASA 0x8000, Bedeutung unbestätigt |  |
+| Außeneinheit Servicebetriebsart | `sensor.wp_ausseneinheit_servicebetriebsart` | Text | NASA 0x8000, Bedeutung unbestätigt |  |
+| Außeneinheit Standort | `sensor.wp_ausseneinheit_standort` | Text | NASA 0x0605 |  |
 | EEPROM-Stand Außengerät | `sensor.wp_nasa_060c` | Text | NASA 0x060C |  |
 | Fehlercode Kopie Außengerät | `sensor.wp_nasa_0202` | Sensor | NASA 0x0202 |  |
 | Fehlercode Kopie Innengerät | `sensor.wp_nasa_440f` | Sensor | NASA 0x440F |  |
 | Fehlercode | `sensor.wp_fehlercode` | Sensor | NASA 0x8235 |  |
 | Fehlerhistorie 0x461E lesen | `button.wp_fehlerhistorie_0x461e_lesen` | Taste | berechnet (Template) |  |
-| Fehlerhistorie Innengerät | `sensor.wp_nasa_461e` | Text | NASA 0x461E |  |
+| Fehlerhistorie Innengerät | `sensor.wp_nasa_461e` | Text | NASA 0x461E, Bedeutung unbestätigt |  |
 | Firmware-Stand Außengerät | `sensor.wp_nasa_0608_aussen` | Text | NASA 0x0608 |  |
 | Firmware-Stand Innengerät | `sensor.wp_nasa_0608_innen` | Text | NASA 0x0608 |  |
-| Freier Speicher | `sensor.wp_freier_speicher` | Sensor | berechnet (Template) | B |
+| FSV über FSV-Info lesen (0x4612) | `button.wp_fsv_info_lesen` | Taste | berechnet (Template) |  |
 | FSV-Info Antwort (0x4612) | `sensor.wp_fsv_info_antwort_0x4612` | Text | NASA 0x4612 |  |
 | Gerätedaten lesen | `button.wp_geraetedaten_lesen` | Taste | berechnet (Template) |  |
-| Heizanteil Außengerät | `sensor.wp_nasa_8231` | Sensor | NASA 0x8231 |  |
-| Heißgas Soll Heizen Innengerät Rohwert | `sensor.wp_heissgas_soll_heizen_innengeraet_rohwert` | Sensor | NASA 0x422B |  |
-| HR-Bypass-EEV | `sensor.wp_nasa_82e8` | Sensor | NASA 0x82E8 |  |
-| Inneneinheit Leistungsaufnahme (NASA) | `sensor.wp_inneneinheit_leistungsaufnahme_nasa` | Sensor | NASA 0x4284 | W |
 | Inneneinheit Seriennummer | `sensor.wp_inneneinheit_seriennummer` | Text | NASA 0x0607 |  |
-| Innengeräte Gesamtkapazität 1 | `sensor.wp_nasa_82a8` | Sensor | NASA 0x82A8 | kW |
-| Innengeräte Gesamtkapazität 2 | `sensor.wp_nasa_82a9` | Sensor | NASA 0x82A9 | kW |
-| Installationsleistung Außengerät | `sensor.wp_nasa_8287` | Sensor | NASA 0x8287 | HP |
 | Inverter Micom | `sensor.wp_inverter_micom` | Text | NASA 0x8601 |  |
-| Leisebetrieb Status | `sensor.wp_nasa_4046` | Sensor | NASA 0x4046 |  |
-| Leistung absolut Innengerät | `sensor.wp_nasa_4212` | Sensor | NASA 0x4212 | kW |
-| Lüfter Betriebszustand Außengerät | `sensor.wp_nasa_800d` | Text | NASA 0x800D |  |
 | Modellbezeichnung | `sensor.wp_modellbezeichnung` | Text | NASA 0x061A |  |
-| NASA 0x0025 WLAN-Modul | `sensor.nasa_rohwerte_diagnose_nasa_0x0025_wlan_modul` | Sensor | NASA 0x0025 |  |
-| NASA 0x0418 | `sensor.wp_nasa_0418` | Sensor | NASA 0x0418 |  |
-| NASA 0x22F7 | `sensor.wp_nasa_22f7` | Sensor | NASA 0x22F7 | % |
-| NASA 0x22FB | `sensor.wp_nasa_22fb` | Sensor | NASA 0x22FB |  |
-| NASA 0x22FC | `sensor.wp_nasa_22fc` | Sensor | NASA 0x22FC |  |
-| NASA 0x22FD | `sensor.wp_nasa_22fd` | Sensor | NASA 0x22FD |  |
-| NASA 0x22FE | `sensor.wp_nasa_22fe` | Sensor | NASA 0x22FE |  |
+| Nachtfenster aktiv (20–06) | `binary_sensor.wp_nachtfenster_aktiv_20_06` | Binärsensor | berechnet (Template) |  |
+| NASA 0x440F Rohwert | `sensor.nasa_rohwerte_diagnose_nasa_0x440f_rohwert` | Sensor | NASA 0x440F |  |
+| NASA 0x803F letzter Empfang | `sensor.wp_nasa_803f_letzter_empfang` | Text | berechnet (Template) |  |
+| NASA 0x803F | `sensor.wp_nasa_803f` | Sensor | NASA 0x803F |  |
+| NASA 0x8608 | `sensor.wp_nasa_8608` | Text | NASA 0x8608 |  |
+| NASA 0x860A Basisoptionen | `sensor.nasa_rohwerte_diagnose_nasa_0x860a_basisoptionen` | Text | NASA 0x860A |  |
+| NASA 0x860D OUTDOOR_MODELINFORMATION | `sensor.nasa_rohwerte_diagnose_nasa_0x860d_outdoor_modelinformation` | Text | NASA 0x860D |  |
+| NASA 0x860F Geräteausstattung | `sensor.nasa_rohwerte_diagnose_nasa_0x860f_gerateausstattung` | Text | NASA 0x860F |  |
+| Produktoption Innengerät | `sensor.wp_nasa_0600` | Text | NASA 0x0600 |  |
+| Samsung Fehlerbeschreibung | `sensor.wp_samsung_fehlerbeschreibung` | Text | NASA 0x8235 |  |
+| WLAN-Modul MAC-Adresse | `sensor.wp_wlan_modul_mac_adresse` | Text | NASA 0x061C |  |
+
+## NASA Innengerät
+
+NASA-Rohwerte des Innengeräts, Bedeutung unbestätigt. Viele melden dauerhaft denselben Wert oder 255/65535 (nicht belegt).
+
+| Name | entity_id | Art | Quelle | Einheit |
+|---|---|---|---|---|
+| NASA 0x4202 | `sensor.wp_nasa_4202` | Sensor | NASA 0x4202 | °C |
+| Außentemperatur Innengerät Rohwert | `sensor.wp_nasa_420c` | Sensor | NASA 0x420C | °C |
+| FSV Laden und Speichern Status | `sensor.wp_nasa_4125` | Sensor | NASA 0x4125 |  |
+| NASA 0x422B | `sensor.wp_nasa_422b` | Sensor | NASA 0x422B |  |
+| NASA 0x4046 | `sensor.wp_nasa_4046` | Sensor | NASA 0x4046 |  |
+| Leistung absolut Innengerät | `sensor.wp_nasa_4212` | Sensor | NASA 0x4212, Bedeutung unbestätigt | kW |
 | NASA 0x402A | `sensor.wp_nasa_402a` | Sensor | NASA 0x402A |  |
 | NASA 0x4059 | `sensor.wp_nasa_4059` | Sensor | NASA 0x4059 |  |
-| NASA 0x4069 IN_THERMOSTAT1 | `sensor.nasa_rohwerte_diagnose_nasa_0x4069_in_thermostat1` | Sensor | NASA 0x4069 |  |
+| NASA 0x4069 IN_THERMOSTAT1 | `sensor.nasa_rohwerte_diagnose_nasa_0x4069_in_thermostat1` | Sensor | NASA 0x4069, Bedeutung unbestätigt |  |
 | NASA 0x4213 | `sensor.wp_nasa_4213` | Sensor | NASA 0x4213 |  |
 | NASA 0x4301 | `sensor.wp_nasa_4301` | Sensor | NASA 0x4301 |  |
-| NASA 0x4401 | `sensor.wp_nasa_4401` | Sensor | NASA 0x4401 | W |
 | NASA 0x440E | `sensor.wp_nasa_440e` | Sensor | NASA 0x440E |  |
-| NASA 0x440F Rohwert | `sensor.nasa_rohwerte_diagnose_nasa_0x440f_rohwert` | Sensor | NASA 0x440F |  |
+
+## NASA Außengerät
+
+NASA-Rohwerte des Außengeräts, Bedeutung unbestätigt.
+
+| Name | entity_id | Art | Quelle | Einheit |
+|---|---|---|---|---|
+| Doppelrohr-Wärmetauscher Temperatur Kopie | `sensor.wp_nasa_82de` | Sensor | NASA 0x82DE | °C |
+| NASA 0x823F | `sensor.wp_nasa_823f` | Sensor | NASA 0x823F |  |
+| NASA 0x8231 | `sensor.wp_nasa_8231` | Sensor | NASA 0x8231 |  |
+| Heizwasser Rücklauf Tw1 Außeneinheit Spiegelwert | `sensor.wp_heizwasser_ruecklauf_tw1_ausseneinheit_spiegelwert` | Sensor | NASA 0x82DF | °C |
+| NASA 0x82E8 | `sensor.wp_nasa_82e8` | Sensor | NASA 0x82E8 |  |
+| NASA 0x82A8 | `sensor.wp_nasa_82a8` | Sensor | NASA 0x82A8 | kW |
+| NASA 0x82A9 | `sensor.wp_nasa_82a9` | Sensor | NASA 0x82A9 | kW |
+| Installationsleistung Außengerät | `sensor.wp_nasa_8287` | Sensor | NASA 0x8287, Bedeutung unbestätigt | HP |
 | NASA 0x8005 | `sensor.wp_nasa_8005` | Sensor | NASA 0x8005 |  |
 | NASA 0x8031 | `sensor.wp_nasa_8031` | Sensor | NASA 0x8031 |  |
 | NASA 0x8032 | `sensor.wp_nasa_8032` | Sensor | NASA 0x8032 |  |
 | NASA 0x8033 | `sensor.wp_nasa_8033` | Sensor | NASA 0x8033 |  |
-| NASA 0x803F letzter Empfang | `sensor.wp_nasa_803f_letzter_empfang` | Text | berechnet (Template) |  |
-| NASA 0x803F | `sensor.wp_nasa_803f` | Sensor | NASA 0x803F |  |
 | NASA 0x805E | `sensor.wp_nasa_805e` | Sensor | NASA 0x805E |  |
 | NASA 0x8063 | `sensor.wp_nasa_8063` | Sensor | NASA 0x8063 |  |
 | NASA 0x8077 | `sensor.wp_nasa_8077` | Sensor | NASA 0x8077 |  |
@@ -74,12 +226,10 @@ die ein Programm außerhalb dieses Repositorys in HA einspeist (`wp_diagnose_*`,
 | NASA 0x8079 | `sensor.wp_nasa_8079` | Sensor | NASA 0x8079 |  |
 | NASA 0x807F | `sensor.wp_nasa_807f` | Sensor | NASA 0x807F |  |
 | NASA 0x8224 | `sensor.wp_nasa_8224` | Sensor | NASA 0x8224 |  |
-| NASA 0x8225 | `sensor.wp_nasa_8225` | Sensor | NASA 0x8225 | °C |
 | NASA 0x823C | `sensor.wp_nasa_823c` | Sensor | NASA 0x823C |  |
 | NASA 0x8243 | `sensor.wp_nasa_8243` | Sensor | NASA 0x8243 |  |
 | NASA 0x8249 | `sensor.wp_nasa_8249` | Sensor | NASA 0x8249 |  |
 | NASA 0x824B | `sensor.wp_nasa_824b` | Sensor | NASA 0x824B |  |
-| NASA 0x824C | `sensor.wp_nasa_824c` | Sensor | NASA 0x824C |  |
 | NASA 0x82A2 | `sensor.wp_nasa_82a2` | Sensor | NASA 0x82A2 |  |
 | NASA 0x82B2 | `sensor.wp_nasa_82b2` | Sensor | NASA 0x82B2 |  |
 | NASA 0x82B5 | `sensor.wp_nasa_82b5` | Sensor | NASA 0x82B5 |  |
@@ -98,26 +248,40 @@ die ein Programm außerhalb dieses Repositorys in HA einspeist (`wp_diagnose_*`,
 | NASA 0x8404 letzter Empfang | `sensor.wp_nasa_8404_letzter_empfang` | Text | berechnet (Template) |  |
 | NASA 0x8404 Rohwert exakt | `sensor.wp_nasa_8404_rohwert_exakt` | Text | NASA 0x8404 |  |
 | NASA 0x8408 | `sensor.wp_nasa_8408` | Sensor | NASA 0x8408 |  |
-| NASA 0x8608 | `sensor.wp_nasa_8608` | Text | NASA 0x8608 |  |
-| NASA 0x860A Basisoptionen | `sensor.nasa_rohwerte_diagnose_nasa_0x860a_basisoptionen` | Text | NASA 0x860A |  |
-| NASA 0x860D OUTDOOR_MODELINFORMATION | `sensor.nasa_rohwerte_diagnose_nasa_0x860d_outdoor_modelinformation` | Text | NASA 0x860D |  |
-| NASA 0x860F Geräteausstattung | `sensor.nasa_rohwerte_diagnose_nasa_0x860f_gerateausstattung` | Text | NASA 0x860F |  |
-| NASA Rohbytes protokollieren | `switch.wp_nasa_rohbytes_protokollieren` | Schalter | berechnet (Template) |  |
 | Nennleistung Außengerät | `sensor.wp_nasa_82e3` | Sensor | NASA 0x82E3 | kW |
 | OCT1 Temperatur Rohwert | `sensor.wp_nasa_8278` | Sensor | NASA 0x8278 |  |
-| OCT1 Temperatur | `sensor.wp_oct1_temperatur` | Sensor | NASA 0x8278 | °C |
-| Ölausgleich Schritt | `sensor.wp_nasa_8245` | Sensor | NASA 0x8245 |  |
-| Produktoption Innengerät | `sensor.wp_nasa_0600` | Text | NASA 0x0600 |  |
-| Regelzustand Code | `sensor.wp_regelzustand_code` | Sensor | NASA 0x8233 |  |
-| Samsung Fehlerbeschreibung | `sensor.wp_samsung_fehlerbeschreibung` | Text | NASA 0x8235 |  |
-| Sicherheitsstart Schritt | `sensor.wp_nasa_8248` | Sensor | NASA 0x8248 |  |
-| Syslog verworfene Zeilen | `sensor.wp_syslog_verworfene_zeilen` | Sensor | berechnet (Template) |  |
-| Ventilstellung Code (3 = Warmwasser) | `sensor.wp_nasa_408a` | Sensor | NASA 0x408A |  |
-| Verdichter Betriebsstunden | `sensor.wp_nasa_8405` | Sensor | NASA 0x8405 | h |
-| Vorlauf Tw2 minus 2 K | `sensor.wp_nasa_4204` | Sensor | NASA 0x4204 | °C |
-| WLAN-Modul Busadresse | `sensor.warmepumpe_warmepumpe_wlan_modul_busadresse` | Text | mitgehört |  |
-| WLAN-Modul MAC-Adresse | `sensor.wp_wlan_modul_mac_adresse` | Text | NASA 0x061C |  |
+| Ölausgleich Schritt | `sensor.wp_nasa_8245` | Sensor | NASA 0x8245, Bedeutung unbestätigt |  |
+| NASA 0x8233 | `sensor.wp_nasa_8233` | Sensor | NASA 0x8233 |  |
+| NASA 0x8248 | `sensor.wp_nasa_8248` | Sensor | NASA 0x8248 |  |
+| NASA 0x8234 | `sensor.wp_nasa_8234` | Sensor | NASA 0x8234 | °C |
 | Zustandsbits Außengerät | `sensor.wp_nasa_8404` | Sensor | NASA 0x8404 |  |
+
+## NASA Netzwerk
+
+Adressen, Anmeldung und Telegrammzähler auf dem Bus.
+
+| Name | entity_id | Art | Quelle | Einheit |
+|---|---|---|---|---|
+| Außengerät gesendete Telegramme | `sensor.wp_aussengeraet_gesendete_telegramme` | Sensor | NASA 0x24FC |  |
+| NASA 0x0025 WLAN-Modul | `sensor.nasa_rohwerte_diagnose_nasa_0x0025_wlan_modul` | Sensor | NASA 0x0025 |  |
+| NASA 0x0418 | `sensor.wp_nasa_0418` | Sensor | NASA 0x0418, Bedeutung unbestätigt |  |
+| NASA 0x22F7 | `sensor.wp_nasa_22f7` | Sensor | NASA 0x22F7 | % |
+| NASA 0x22FB | `sensor.wp_nasa_22fb` | Sensor | NASA 0x22FB |  |
+| NASA 0x22FC | `sensor.wp_nasa_22fc` | Sensor | NASA 0x22FC |  |
+| NASA 0x22FD | `sensor.wp_nasa_22fd` | Sensor | NASA 0x22FD |  |
+| NASA 0x22FE | `sensor.wp_nasa_22fe` | Sensor | NASA 0x22FE |  |
+| WLAN-Modul Busadresse | `sensor.warmepumpe_warmepumpe_wlan_modul_busadresse` | Text | mitgehört |  |
+
+## Hauptgerät (ESP)
+
+Werte und Schalter des ESP selbst.
+
+| Name | entity_id | Art | Quelle | Einheit |
+|---|---|---|---|---|
+| Debug & Syslog | `switch.wp_debug_syslog` | Schalter | berechnet (Template) |  |
+| Freier Speicher | `sensor.wp_freier_speicher` | Sensor | berechnet (Template) | B |
+| NASA Rohbytes protokollieren | `switch.wp_nasa_rohbytes_protokollieren` | Schalter | berechnet (Template) |  |
+| Syslog verworfene Zeilen | `sensor.wp_syslog_verworfene_zeilen` | Sensor | berechnet (Template) |  |
 
 ## FSV, nur lesend
 
@@ -235,147 +399,3 @@ die ein Programm außerhalb dieses Repositorys in HA einspeist (`wp_diagnose_*`,
 | FSV 6031 - Heizen optionales Thermo-Ein-Aus | `sensor.wp_fsv_6031` | Sensor | FSV 6031 |  |
 | FSV Laden und Speichern Status | `sensor.wp_nasa_4125` | Sensor | NASA 0x4125 |  |
 | FSV über FSV-Info lesen (0x4612) | `button.wp_fsv_info_lesen` | Taste | berechnet (Template) |  |
-
-## Kältekreis & Verdichter
-
-| Name | entity_id | Art | Quelle | Einheit |
-|---|---|---|---|---|
-| Ansaug Überhitzung berechnet | `sensor.wp_ansaug_ueberhitzung_berechnet` | Sensor | berechnet (Template) | K |
-| Außeneinheit Lüfterstufe | `sensor.wp_ausseneinheit_luefterstufe` | Sensor | NASA 0x8226 |  |
-| Doppelrohr Wärmetauscher Temperatur | `sensor.wp_doppelrohr_waermetauscher_temperatur` | Sensor | NASA 0x821C | °C |
-| EVI Bypassventil Status | `binary_sensor.wp_evi_bypassventil_status` | Binärsensor | NASA 0x8021 |  |
-| EVI EEV Ansteuerung Rohwert | `sensor.wp_evi_eev_ansteuerung_rohwert` | Sensor | NASA 0x822E |  |
-| EVI Einspritzkreislauf Austrittstemperatur | `sensor.wp_evi_einspritzkreislauf_austrittstemperatur` | Sensor | NASA 0x8220 | °C |
-| EVI Einspritzkreislauf Eintrittstemperatur | `sensor.wp_evi_einspritzkreislauf_eintrittstemperatur` | Sensor | NASA 0x821E | °C |
-| EVI SOL EEV Ansteuerung Rohwert | `sensor.wp_evi_sol_eev_ansteuerung_rohwert` | Sensor | NASA 0x82FC |  |
-| EVI Temperaturdifferenz Austritt minus Eintritt | `sensor.wp_evi_temperaturdifferenz_austritt_minus_eintritt` | Sensor | berechnet (Template) | K |
-| Haupt-EEV Schritt | `sensor.wp_haupt_eev_schritt` | Sensor | NASA 0x823F |  |
-| Haupt-EEV1 | `sensor.wp_haupt_eev1` | Sensor | NASA 0x8229 | Schritte |
-| Heißgas Überhitzung berechnet | `sensor.wp_heissgas_ueberhitzung_berechnet` | Sensor | berechnet (Template) | K |
-| Heißgasventil Status | `binary_sensor.wp_heissgasventil_status` | Binärsensor | NASA 0x8017 |  |
-| Hochdruck | `sensor.wp_hochdruck` | Sensor | NASA 0x8206 | bar |
-| Kältekreis Hochdruck Sättigungstemperatur | `sensor.wp_kaeltekreis_hochdruck_saettigungstemperatur` | Sensor | NASA 0x829F | °C |
-| Kältekreis Niederdruck Sättigungstemperatur | `sensor.wp_kaeltekreis_niederdruck_saettigungstemperatur` | Sensor | NASA 0x82A0 | °C |
-| Kältemittel Flüssigkeitsventil Status | `binary_sensor.wp_kaeltemittel_fluessigkeitsventil_status` | Binärsensor | NASA 0x8019 |  |
-| Kältemittel Vierwegeventil Status | `binary_sensor.wp_kaeltemittel_vierwegeventil_status` | Binärsensor | NASA 0x801A |  |
-| Lüfter Drehzahl | `sensor.wp_luefter_drehzahl` | Sensor | NASA 0x823D | RPM |
-| Niederdruck | `sensor.wp_niederdruck` | Sensor | NASA 0x8208 | bar |
-| Verdampfer Temperatur | `sensor.wp_verdampfer_temperatur` | Sensor | NASA 0x8234 | °C |
-| Verdichter angeforderte Frequenz | `sensor.wp_verdichter_angeforderte_frequenz` | Sensor | NASA 0x8236 | Hz |
-| Verdichter Ansaugtemperatur | `sensor.wp_verdichter_ansaugtemperatur` | Sensor | NASA 0x821A | °C |
-| Verdichter Frequenz | `sensor.wp_verdichter_frequenz` | Sensor | NASA 0x8238 | Hz |
-| Verdichter Gehäusetemperatur TOP1 | `sensor.wp_verdichter_gehaeusetemperatur_top1` | Sensor | NASA 0x8280 | °C |
-| Verdichter Heißgastemperatur | `sensor.wp_verdichter_heissgastemperatur` | Sensor | NASA 0x820A | °C |
-| Verdichter in Betrieb | `binary_sensor.wp_verdichter_in_betrieb` | Binärsensor | NASA 0x8010 |  |
-| Verdichter Last | `sensor.wp_verdichter_last` | Sensor | NASA 0x8239 |  |
-| Verdichter Zielfrequenz | `sensor.wp_verdichter_zielfrequenz` | Sensor | NASA 0x8237 | Hz |
-| Verdichter Überhitzungsfühler DSH1 Temperatur | `sensor.wp_verdichter_ueberhitzungsfuehler_dsh1_temperatur` | Sensor | NASA 0x827A | °C |
-| Wechselrichter Gleichspannungszwischenkreis | `sensor.wp_wechselrichter_gleichspannungszwischenkreis` | Sensor | NASA 0x823B | V |
-| Wechselrichter Leistungsmodul IPM1 Temperatur | `sensor.wp_wechselrichter_leistungsmodul_ipm1_temperatur` | Sensor | NASA 0x8254 | °C |
-
-## Heizwasser & Heizkurve
-
-| Name | entity_id | Art | Quelle | Einheit |
-|---|---|---|---|---|
-| Heizkurve Vorlauf Soll | `sensor.wp_heizkurve_vorlauf_soll` | Sensor | NASA 0x427F | °C |
-| Heizkurvenversatz | `sensor.wp_heizkurvenversatz` | Sensor | NASA 0x4248 | K |
-| Heizwasser berechnete thermische Leistung | `sensor.wp_heizwasser_berechnete_thermische_leistung` | Sensor | berechnet (Template) | W |
-| Heizwasser Rücklauf Tw1 Außeneinheit Spiegelwert | `sensor.wp_heizwasser_ruecklauf_tw1_ausseneinheit_spiegelwert` | Sensor | NASA 0x82DF | °C |
-| Heizwasser Rücklauf Tw1 | `sensor.wp_heizwasser_ruecklauf_tw1` | Sensor | NASA 0x4236 | °C |
-| Heizwasser Spreizung Vorlauf minus Rücklauf | `sensor.wp_heizwasser_spreizung_vorlauf_minus_ruecklauf` | Sensor | berechnet (Template) | K |
-| Heizwasser Temperatur nach Zusatzheizer Tw3 | `sensor.wp_heizwasser_temperatur_nach_zusatzheizer_tw3` | Sensor | NASA 0x4239 | °C |
-| Heizwasser Volumenstrom | `sensor.wp_heizwasser_volumenstrom` | Sensor | NASA 0x42E9 | L/min |
-| Heizwasser Vorlauf Tw2 | `sensor.wp_heizwasser_vorlauf_tw2` | Sensor | NASA 0x4238 | °C |
-| Heizwasser Vorlaufabweichung Ist minus Soll | `sensor.wp_heizwasser_vorlaufabweichung_ist_minus_soll` | Sensor | berechnet (Template) | K |
-| Heizwasserpumpe aktiv | `binary_sensor.wp_heizwasserpumpe_aktiv` | Binärsensor | NASA 0x4089 |  |
-| Heizwasserpumpe PWM Ansteuerung | `sensor.wp_heizwasserpumpe_pwm_ansteuerung` | Sensor | NASA 0x40C4 | % |
-| Raum Solltemperatur | `sensor.wp_raum_solltemperatur` | Sensor | NASA 0x4201 | °C |
-| Raumtemperatur | `sensor.wp_raumtemperatur` | Sensor | NASA 0x4203 | °C |
-| Vorlauf Solltemperatur (Anzeige) | `sensor.wp_vorlauf_solltemperatur_anzeige` | Sensor | berechnet (Template) | °C |
-| Vorlauf Solltemperatur | `sensor.wp_vorlauf_solltemperatur` | Sensor | NASA 0x4247 | °C |
-| Vorlauftemperatur als Regelreferenz aktiv | `binary_sensor.wp_vorlauftemperatur_als_regelreferenz_aktiv` | Binärsensor | NASA 0x406F |  |
-| Vorlauftemperatur Samsung | `sensor.wp_vorlauftemperatur_samsung` | Sensor | NASA 0x82E0 | °C |
-| Zone 2 Raumtemperatur | `sensor.wp_zone_2_raumtemperatur` | Sensor | NASA 0x42D4 | °C |
-
-## Warmwasser
-
-| Name | entity_id | Art | Quelle | Einheit |
-|---|---|---|---|---|
-| Dreiwegeventil Warmwasserstellung | `binary_sensor.wp_dreiwegeventil_warmwasserstellung` | Binärsensor | NASA 0x4067 |  |
-| Warmwasser Betriebsart | `sensor.wp_warmwasser_betriebsart` | Text | NASA 0x4066 |  |
-| Warmwasser Ein | `binary_sensor.wp_warmwasser_ein` | Binärsensor | NASA 0x4065 |  |
-| Warmwasser Heizstab Status | `binary_sensor.wp_warmwasser_heizstab_status` | Binärsensor | NASA 0x4087 |  |
-| Warmwasser Solltemperatur | `sensor.wp_warmwasser_solltemperatur` | Sensor | NASA 0x4235 | °C |
-| Warmwasser Solltemperatur (Anzeige) | `sensor.wp_warmwasser_solltemperatur_anzeige` | Sensor | berechnet (Template) | °C |
-| Warmwasser Temperatur | `sensor.wp_warmwasser_temperatur` | Sensor | NASA 0x4237 | °C |
-
-## Energie & Leistung
-
-| Name | entity_id | Art | Quelle | Einheit |
-|---|---|---|---|---|
-| Außeneinheit Energie gesamt | `sensor.wp_ausseneinheit_energie_gesamt` | Sensor | NASA 0x8414 | kWh |
-| Außeneinheit gemeldete Leistung | `sensor.wp_ausseneinheit_gemeldete_leistung` | Sensor | NASA 0x8240 | kW |
-| Außeneinheit Leistung | `sensor.wp_ausseneinheit_leistung` | Sensor | NASA 0x8411 | W |
-| Außeneinheit Spannung | `sensor.wp_ausseneinheit_spannung` | Sensor | NASA 0x24FC |  |
-| Außeneinheit Strom | `sensor.wp_ausseneinheit_strom` | Sensor | NASA 0x8217 | A |
-| Außenwärmetauscher Austrittstemperatur | `sensor.wp_aussenwaermetauscher_austrittstemperatur` | Sensor | NASA 0x8218 | °C |
-| COP gesamt | `sensor.wp_cop_gesamt_esp` | Sensor | berechnet (Template) | COP |
-| COP momentan | `sensor.wp_cop_momentan` | Sensor | berechnet (Template) |  |
-| Inneneinheit Wärmetauscher Austrittstemperatur | `sensor.wp_inneneinheit_waermetauscher_austrittstemperatur` | Sensor | NASA 0x4206 | °C |
-| Inneneinheit Wärmetauscher Eintrittstemperatur | `sensor.wp_inneneinheit_waermetauscher_eintrittstemperatur` | Sensor | NASA 0x4205 | °C |
-| Leistungsaufnahme | `sensor.wp_leistungsaufnahme` | Sensor | NASA 0x8413 | W |
-| Plattenwärmetauscher Zusatzheizung Status | `binary_sensor.wp_plattenwaermetauscher_zusatzheizung_status` | Binärsensor | NASA 0x80D7 |  |
-| Strom davon Abtauen | `sensor.wp_strom_davon_abtauen` | Sensor | berechnet (Template) | kWh |
-| Strom Heizen | `sensor.wp_strom_heizen` | Sensor | berechnet (Template) | kWh |
-| Strom Pause | `sensor.wp_strom_pause` | Sensor | berechnet (Template) | kWh |
-| Strom unbekannt | `sensor.wp_strom_unbekannt` | Sensor | berechnet (Template) | kWh |
-| Strom verbraucht gesamt | `sensor.wp_strom_verbraucht_gesamt` | Sensor | NASA 0x8414 | kWh |
-| Strom Warmwasser | `sensor.wp_strom_warmwasser` | Sensor | berechnet (Template) | kWh |
-| Verdichter Laufzeit davon Abtauen | `sensor.wp_verdichter_laufzeit_davon_abtauen` | Sensor | berechnet (Template) | h |
-| Verdichter Laufzeit Heizen | `sensor.wp_verdichter_laufzeit_heizen` | Sensor | berechnet (Template) | h |
-| Verdichter Laufzeit Warmwasser | `sensor.wp_verdichter_laufzeit_warmwasser` | Sensor | berechnet (Template) | h |
-| Verdichter Pausenzeit | `sensor.wp_verdichter_pausenzeit` | Sensor | berechnet (Template) | h |
-| Verdichter Starts Heizen | `sensor.wp_verdichter_starts_heizen` | Sensor | berechnet (Template) |  |
-| Verdichter Starts Warmwasser | `sensor.wp_verdichter_starts_warmwasser` | Sensor | berechnet (Template) |  |
-| Wärme davon Abtauen | `sensor.wp_waerme_davon_abtauen` | Sensor | berechnet (Template) | kWh |
-| Wärme erzeugt gesamt | `sensor.wp_waerme_erzeugt_gesamt` | Sensor | NASA 0x4427 | kWh |
-| Wärme Heizen | `sensor.wp_waerme_heizen` | Sensor | berechnet (Template) | kWh |
-| Wärme Pause und unbekannt | `sensor.wp_waerme_pause_und_unbekannt` | Sensor | berechnet (Template) | kWh |
-| Wärme Warmwasser | `sensor.wp_waerme_warmwasser` | Sensor | berechnet (Template) | kWh |
-| Wärmeleistung | `sensor.wp_waermeleistung` | Sensor | NASA 0x4426 | W |
-| Backup-Heater Energie | `sensor.warmepumpe_warmepumpe_backup_heater_energie` | Sensor | berechnet (Zähler) | kWh |
-| Backup-Heater letzte Laufzeit | `sensor.warmepumpe_warmepumpe_backup_heater_letzte_laufzeit` | Sensor | berechnet (Template) | min |
-| Backup-Heater Leistung | `sensor.warmepumpe_warmepumpe_backup_heater_leistung` | Sensor | berechnet (Status × FSV 3081) | W |
-| Heizstab Energie | `sensor.warmepumpe_warmepumpe_heizstab_energie` | Sensor | berechnet (Zähler) | kWh |
-| Heizstab letzte Laufzeit | `sensor.warmepumpe_warmepumpe_heizstab_letzte_laufzeit` | Sensor | berechnet (Template) | min |
-| Heizstab Leistung | `sensor.warmepumpe_warmepumpe_heizstab_leistung` | Sensor | berechnet (Status × FSV 3083) | W |
-
-„COP gesamt“ rechnet mit den Zählerständen der Wärmepumpe. Nach einem Zählerrücksprung (z. B. Tausch des EEPROM-Moduls am
-Außengerät) stimmt er nicht mehr. Ein über Zählerwechsel hinweg richtiger Wert braucht die Historie und wird deshalb außerhalb
-des ESP berechnet; Offsets in der Firmware gibt es bewusst nicht.
-
-## Betrieb & Status
-
-| Name | entity_id | Art | Quelle | Einheit |
-|---|---|---|---|---|
-| Abtauung Ablaufcode | `sensor.wp_abtauung_ablaufcode` | Sensor | NASA 0x8061 |  |
-| Abtauung Ablaufstatus | `sensor.wp_abtauung_ablaufstatus` | Text | NASA 0x8061 |  |
-| Abtauung aktiv | `binary_sensor.wp_abtauung_aktiv` | Binärsensor | NASA 0x402E |  |
-| Aktive Betriebsstunden seit Inbetriebnahme | `sensor.wp_aktive_betriebsstunden_seit_inbetriebnahme` | Sensor | NASA 0x4424 | h |
-| Automatische Reinigung | `binary_sensor.wp_automatische_reinigung` | Binärsensor | NASA 0x4111 |  |
-| Außeneinheit Betriebszustand | `sensor.wp_ausseneinheit_betriebszustand` | Text | NASA 0x8001 |  |
-| Außeneinheit Bodenheizung Status | `binary_sensor.wp_ausseneinheit_bodenheizung_status` | Binärsensor | NASA 0x80AF |  |
-| Außeneinheit Servicebetriebsart | `sensor.wp_ausseneinheit_servicebetriebsart` | Text | NASA 0x8000 |  |
-| Außeneinheit Servicebetriebsart Code | `sensor.wp_ausseneinheit_servicebetriebsart_code` | Sensor | NASA 0x8000 |  |
-| Außentemperatur | `sensor.wp_aussentemperatur` | Sensor | NASA 0x8204 | °C |
-| Betriebsmodus | `sensor.wp_betriebsmodus` | Text | NASA 0x4001 |  |
-| Betriebsmodus Code | `sensor.wp_betriebsmodus_code` | Sensor | NASA 0x8001 |  |
-| Dreiwegeventil Stellung | `sensor.wp_dreiwegeventil_stellung` | Text | NASA 0x4067 |  |
-| Elektrische Zusatzheizung Status | `binary_sensor.wp_elektrische_zusatzheizung_status` | Binärsensor | NASA 0x406C |  |
-| Heizung Ein | `binary_sensor.wp_heizung_ein` | Binärsensor | NASA 0x4000 |  |
-| Inneneinheit Betriebsart | `sensor.wp_inneneinheit_betriebsart` | Text | NASA 0x4002 |  |
-| Inneneinheit Betriebsart Code | `sensor.wp_inneneinheit_betriebsart_code` | Sensor | NASA 0x4002 |  |
-| Leisebetrieb aktiv (abgeleitet) | `binary_sensor.wp_leisebetrieb_aktiv_abgeleitet` | Binärsensor | berechnet (Template) |  |
-| Nachtfenster aktiv (20–06) | `binary_sensor.wp_nachtfenster_aktiv_20_06` | Binärsensor | berechnet (Template) |  |
-| Tage seit Inbetriebnahme | `sensor.wp_tage_seit_inbetriebnahme` | Sensor | NASA 0x4423 | d |
-| Thermoanforderung aktiv | `binary_sensor.wp_thermoanforderung_aktiv` | Binärsensor | NASA 0x4028 |  |

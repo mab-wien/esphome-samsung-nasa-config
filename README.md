@@ -5,18 +5,14 @@ AE140BXYDGG) am internen NASA-Bus (RS485) – Messwerte und FSV-Anzeigen in Home
 
 > ⚠️ **Sicherheitshinweis**
 >
-> Diese Konfiguration liest nur: Sie enthält keine Entität und keinen Befehl, der Einstellungen der Wärmepumpe ändert. Der
-> ESP sendet aber Leseanfragen auf dem internen Bus, Nutzung daher auf eigene Verantwortung. Siehe [Warnung](#warnung) und
-> die Sicherheitshinweise im [README der Komponente](https://github.com/Beormund/esphome-samsung-nasa#readme) – beide vor
-> der Nutzung lesen. Mit der Komponente lassen sich auch schreibende Entitäten anlegen (`number`, `select`, `switch`,
-> `climate`), hier sind sie bewusst nicht enthalten.
+> Diese Konfiguration liest nur und ändert keine Einstellungen der Wärmepumpe. Sie sendet aber Leseanfragen auf dem internen
+> Bus. Nutzung auf eigene Verantwortung; zuerst die [Warnung](#warnung) und die Sicherheitshinweise im
+> [README der Komponente](https://github.com/Beormund/esphome-samsung-nasa#readme) lesen.
 >
-> Die Konfiguration ist auf genau diese Anlage abgestimmt und als Beispiel gedacht. Andere Geräte, Firmware-Stände
-> und Installationen (Zusatzheizung, mehrere Zonen, weitere Pumpen, externe Zähler) unterscheiden sich in
-> Kennungen, Wertebereichen, Skalierung und Busadressen; manche Werte liefert nicht jede Anlage. Vor dem Übernehmen
-> jede Entität an der eigenen Anlage prüfen; was hier fehlt, steht unter [Nicht enthalten](#nicht-enthalten).
-> Energie- und COP-Werte stammen aus den Zählern der Wärmepumpe und sind teils berechnet; genauer sind ein echter
-> Strom- und Wärmemengenzähler.
+> Die Konfiguration ist auf diese Anlage abgestimmt und als Beispiel gedacht. Kennungen, Wertebereiche, Skalierung und Busadressen
+> unterscheiden sich je nach Gerät, Firmware und Installation: vor dem Übernehmen jede Entität an der eigenen Anlage prüfen. Was
+> fehlt, steht unter [Nicht enthalten](#nicht-enthalten). Energie- und COP-Werte sind teils berechnet und ersetzen keinen Strom-
+> und Wärmemengenzähler.
 
 ## Aufbau
 
@@ -26,7 +22,7 @@ AE140BXYDGG) am internen NASA-Bus (RS485) – Messwerte und FSV-Anzeigen in Home
 | [`esphome/secrets.example.yaml`](esphome/secrets.example.yaml) | Vorlage für `secrets.yaml` (echte Werte nie ins Repo) |
 | [`docs/entitaeten.md`](docs/entitaeten.md) | alle Entitäten mit Name, entity_id (`wp_*`), Quelle und Einheit |
 | [`docs/diagnose.md`](docs/diagnose.md) | Debug-Mitschnitt, Rohbytes, Syslog-Format, Geräte- und Fehlerdaten |
-| [`docs/firmware.md`](docs/firmware.md) | aktueller Firmware-Stand (ESPHome-Version, Komponente) |
+| [`docs/firmware.md`](docs/firmware.md) | Versionen, Komponente mit Pull Requests, Umstellung |
 | [`CHANGELOG.md`](CHANGELOG.md) | Änderungen im Überblick |
 | [`docs/nasa/`](docs/nasa/) | Erkenntnisse zu NASA-Kennungen, Busadressen, Diagnose E438 |
 | [`LICENSE`](LICENSE) | Apache License 2.0 |
@@ -38,38 +34,19 @@ AE140BXYDGG) am internen NASA-Bus (RS485) – Messwerte und FSV-Anzeigen in Home
 
 ## Software
 
-- ESPHome 2026.12.3
-- Komponente `samsung_nasa` von [Beormund/esphome-samsung-nasa](https://github.com/Beormund/esphome-samsung-nasa),
-  in der YAML auf einen festen Commit gesetzt – Builds sind reproduzierbar. Eigene Erweiterungen sind als Pull Requests
-  dort eingeflossen (#123, #124, #130–#135, #138, #139, #141–#143, #145, #146, #150, #151, #154–#156, #158, #160, #176,
-  #178, #179).
-- Bis #180 bis #185 dort übernommen sind, kommt die Komponente aus dem
-  [Fork](https://github.com/mab-wien/esphome-samsung-nasa). Danach ändert sich nur die Quelle, siehe
-  [`docs/firmware.md`](docs/firmware.md#umstellung-auf-beormund).
-- Aktueller Stand: [`docs/firmware.md`](docs/firmware.md)
+- ESPHome mit der Komponente `samsung_nasa` von [Beormund/esphome-samsung-nasa](https://github.com/Beormund/esphome-samsung-nasa),
+  in der YAML auf einen festen Commit gesetzt, damit Builds reproduzierbar sind
 - Home Assistant über die ESPHome-API (verschlüsselt)
-
-### Verwendete Funktionen der Komponente
-
-| Funktion | Zweck hier | Pull Request |
-|---|---|---|
-| `source_address: 80.ff.02` | eigene Absenderadresse, kein Vermischen mit anderen Geräten auf 80.ff.00 | übernommen |
-| `address: 62.xx.xx` | Busadresse des WLAN-Moduls wird selbst erkannt | #178, übernommen |
-| `structure_reads: true` | Gerätedaten (Modell, Seriennummern, Micom, MAC) nach dem Start lesen, `request_read` auch dafür | #180, offen |
-| `preset: true` | geprüfte Einheit und Umrechnung für weitere NASA-Kennungen | #182, offen |
-| `preset: true` bei 0x24FC | Telegrammzähler statt Spannung | #183, offen |
-| `fsv:` bei `sensor`, `text_sensor`, `binary_sensor` | FSV nur lesen, auch solche ohne eigene Kennung (z. B. 1061–1064) | #184, offen |
-| `delta: 0` | nur Änderungen senden, einmal für alle NASA-Sensoren | #185, offen |
+- Versionen und Stand der Komponente: [`docs/firmware.md`](docs/firmware.md), Änderungen: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Bauen und flashen
 
-Maßgeblich ist dieses Repository. Kompiliert wird in einem ESPHome-Container (gleiche Version wie oben), geflasht per OTA
-über WLAN; im Notfall per USB. Vor jedem Flash: `esphome config` und `compile`, danach
-[`docs/firmware.md`](docs/firmware.md) aktualisieren.
+Kompiliert wird in einem ESPHome-Container, geflasht per OTA über WLAN, im Notfall per USB. `<Version>` steht in
+[`docs/firmware.md`](docs/firmware.md). Vor jedem Flash `esphome config` und `compile` ausführen.
 
 ```bash
-docker run --rm -v "$PWD/esphome:/config" esphome/esphome:2026.12.3 compile esphome-samsung-hvac-bus_ro.yaml
-docker run --rm --network host -v "$PWD/esphome:/config" esphome/esphome:2026.12.3 upload esphome-samsung-hvac-bus_ro.yaml --device <IP>
+docker run --rm -v "$PWD/esphome:/config" esphome/esphome:<Version> compile esphome-samsung-hvac-bus_ro.yaml
+docker run --rm --network host -v "$PWD/esphome:/config" esphome/esphome:<Version> upload esphome-samsung-hvac-bus_ro.yaml --device <IP>
 ```
 
 ## Namensschema
@@ -95,8 +72,8 @@ Komponente unterstützt es, siehe [README der Komponente](https://github.com/Beo
 
 Das Projekt kommuniziert direkt mit dem internen Bus der Wärmepumpe. Diese Konfiguration sendet dort nur Leseanfragen. Auch
 damit sind Störungen der Buskommunikation nicht ausgeschlossen, zum Beispiel durch falschen Anschluss. Wer sie um schreibende
-Entitäten erweitert, kann Einstellungen verstellen, den Betrieb stören, Störungen auslösen oder die Anlage beschädigen. Die
-Sicherheitshinweise und Warnungen im [README der Komponente](https://github.com/Beormund/esphome-samsung-nasa#readme)
+Entitäten (`number`, `select`, `switch`, `climate`) erweitert, kann Einstellungen verstellen, den Betrieb stören, Störungen
+auslösen oder die Anlage beschädigen. Die Sicherheitshinweise und Warnungen im [README der Komponente](https://github.com/Beormund/esphome-samsung-nasa#readme)
 gelten ebenso und sind vor der Nutzung zu lesen. Nutzung auf eigene Verantwortung.
 
 ## Quellen und Dank

@@ -34,10 +34,11 @@ solche, die der ESP verwerfen musste: jede Lücke in `q` ist ein Verlust, am ESP
 
 ## Geräte- und Fehlerdaten abrufen
 
-Tasten in Home Assistant, sie senden nur Leseanfragen:
+Tasten in Home Assistant, sie senden nur Leseanfragen. Nach einem Druck ist die Taste 30 s gesperrt (Fehlerhistorie 10 s);
+die automatischen Abfragen laufen davon unabhängig.
 
 | Taste | Anfrage | Antwort |
 |---|---|---|
 | `button.wp_fehlerhistorie_0x461e_lesen` | 0x461E an 20.00.00 | Fehlerhistorie Innengerät (bisher immer leer); wird zusätzlich bei jeder Änderung des Fehlercodes automatisch gelesen |
-| `button.wp_geraetedaten_lesen` | Strukturen 0x0600–0x0608, 0x061F (innen), 0x061A/0x0605/0x0607/0x8601/0x860A/0x860F (außen), 0x061C und 0x0025 (WLAN-Modul) | Modell, Ausstattung, Seriennummern, Standort, Micom-Versionen, MAC; ebenso nach dem Start (fehlt danach ein Wert, die Taste einmal drücken) |
+| `button.wp_geraetedaten_lesen` | Strukturen an Innengerät, Außengerät und WLAN-Modul | Modell, Ausstattung, Seriennummern, Standort, Micom-Versionen, MAC; ebenso nach dem Start (fehlt danach ein Wert, die Taste einmal drücken) |
 | `button.wp_fsv_info_lesen` | 0x4612 an 20.00.00 | FSV, die die Anlage nur über die FSV-Info liefert (z. B. 1061–1064, 4054, 6022, 6031); ebenso stündlich |
