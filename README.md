@@ -66,8 +66,7 @@ selbst, auch nicht nach einem Neustart, und übernimmt die Zustände vom Bus.
 **Nur lesen:** in der modularen Fassung in `samsung-ehs-mono-ht-quiet.yaml` die Zeile `- !include packages/basic-control.yaml`
 auskommentieren. Danach kann die Konfiguration nichts mehr an die Anlage schreiben, die Anzeige dieser drei Werte entfällt mit.
 
-Die Komponente kommt vorerst aus einem [Fork](https://github.com/mab-wien/esphome-samsung-nasa) mit festem Commit, bis die Pull Requests
-[#180 bis #186](https://github.com/Beormund/esphome-samsung-nasa/pulls) bei Beormund übernommen sind.
+Die Komponente kommt direkt von [Beormund](https://github.com/Beormund/esphome-samsung-nasa), mit festem Commit aus dem Zweig `test`.
 
 ## Schnellstart
 

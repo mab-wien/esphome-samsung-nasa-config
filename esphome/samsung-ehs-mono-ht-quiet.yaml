@@ -2,7 +2,7 @@
 # Main file: brings the modules from packages/ together. README.md shows what each module contains.
 # Reads the values of the bus and offers three controls: heating on/off, DHW on/off, water law offset -5...+5 K.
 # Entity names have no prefix. Never change a name: Home Assistant recognises the entities by it.
-# FSVs are read-only (fsv: on sensor/text_sensor/binary_sensor); checked units and conversions come from the component with preset: true.
+# FSVs are read-only (fsv: on sensor/text_sensor/binary_sensor); checked units and conversions come from the component.
 # Ids without a confirmed meaning are named "NASA 0x...".
 # Credentials belong in secrets.yaml only (not in Git). Tested versions: see the README.
 

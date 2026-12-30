@@ -9,6 +9,10 @@ Nur Änderungen, die bestehende Nutzer betreffen. Alles Weitere steht im Verlauf
 **Voraussetzung:** ESPHome ab 2026.12.0. Eine Rückkehr auf ältere Versionen setzt die Zähler „Backup-Heater Energie“ und „Heizstab
 Energie“ zurück.
 
+- **Komponente direkt von Beormund** statt aus dem Fork. Entitäten und Werte bleiben gleich. Wer in eigenen Ergänzungen `preset: true`
+  verwendet, entfernt diese Zeile: Die Umrechnung ist jetzt immer aktiv
+- **Spannung des Durchflusssensors (0x42E8):** Der eigene Filter `multiply: 0.1` entfällt, die Bibliothek rechnet jetzt selbst richtig um.
+  Der angezeigte Wert bleibt gleich
 - **Drei Bedienfunktionen:** Die Konfiguration ist nicht mehr nur lesend. Heizung Ein/Aus, Warmwasser Ein/Aus und Heizkurvenversatz
   (−5 bis +5 K) liegen im neuen Gerät „WP Steuerung“ und wirken auf die Anlage, siehe [Sicherheit](README.md#sicherheit). Die bisherigen
   Anzeigen dieser drei Werte ersetzt Home Assistant durch neue Entitäten (`switch` und `number` statt `binary_sensor` und `sensor`).

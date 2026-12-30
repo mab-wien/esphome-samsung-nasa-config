@@ -39,7 +39,6 @@ sensor:
     id: fan_speed_rpm
   - platform: samsung_nasa
     message: 0x8229
-    preset: true
     entity_category: ''  # not a diagnostic value, as before
     nasa_device_id: samsung_outdoor
     name: 'Haupt-EEV1'
@@ -157,14 +156,12 @@ sensor:
   # If a message is not sent, the entity stays unknown.
   - platform: samsung_nasa
     message: 0x822E
-    preset: true
     nasa_device_id: samsung_outdoor
     name: 'EVI EEV Ansteuerung Rohwert'
     device_id: wp_outdoor
     id: evi_eev_raw
   - platform: samsung_nasa
     message: 0x82FC
-    preset: true
     nasa_device_id: samsung_outdoor
     name: 'EVI SOL EEV Ansteuerung Rohwert'
     device_id: wp_outdoor

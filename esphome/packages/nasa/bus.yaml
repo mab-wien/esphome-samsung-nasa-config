@@ -29,9 +29,8 @@ uart:
   parity: EVEN
 
 external_components:
-  # Fork = Beormund test + pull requests #180 to #186 (structure_reads, preset, fsv: sensors, delta, request_read in on_value) and FSV catalog.
-  # Once all of them are merged, change only this line to github://Beormund/esphome-samsung-nasa@<commit>.
-  - source: github://mab-wien/esphome-samsung-nasa@8c1fb0712ff225c3dec40d0949f565fa06c6fb1b
+  # fixed commit of the branch test, so that every build is the same
+  - source: github://Beormund/esphome-samsung-nasa@ad805b7c2f6d01ef7a7fe81e9122d997b6a1da87
     components: [samsung_nasa]
 
 samsung_nasa:
@@ -293,7 +292,6 @@ sensor:
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x22F7  # bus load reported by the device
-    preset: true
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x22F7'
     device_id: nasa_network
@@ -381,7 +379,6 @@ sensor:
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x24fc  # telegrams sent by the outdoor unit since its last report
-    preset: true
     accuracy_decimals: 1  # displayed as before
     nasa_device_id: samsung_outdoor
     name: 'Außengerät gesendete Telegramme'

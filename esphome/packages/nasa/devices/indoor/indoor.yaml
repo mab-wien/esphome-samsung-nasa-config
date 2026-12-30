@@ -98,9 +98,6 @@ sensor:
     name: 'Durchflusssensor Messsignal (NASA)'
     device_id: wp_indoor
     id: flow_voltage
-    accuracy_decimals: 2
-    filters:
-      - multiply: 0.1  # raw value / 100 = V, scaling unconfirmed: raw value / 10 would give up to 17 V
   - platform: samsung_nasa
     message: 0x40c4
     nasa_device_id: samsung_indoor

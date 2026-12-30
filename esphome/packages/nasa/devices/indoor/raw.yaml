@@ -372,7 +372,6 @@ sensor:
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x420C  # same as 0x8204; the name stays, otherwise HA creates a new entity
-    preset: true
     nasa_device_id: samsung_indoor
     name: 'Außentemperatur Innengerät Rohwert'
     device_id: nasa_indoor

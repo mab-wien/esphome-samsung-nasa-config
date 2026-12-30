@@ -9,20 +9,17 @@ esphome:
 sensor:
   - platform: samsung_nasa
     message: 0x8062
-    preset: true
     nasa_device_id: samsung_outdoor
     name: 'Abtauschritt logisch'
     device_id: wp_outdoor
   - platform: samsung_nasa
     message: 0x8225  # target of the condensing temperature in heating
-    preset: true
     nasa_device_id: samsung_outdoor
     name: 'NASA 0x8225'
     device_id: wp_outdoor
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x8247  # 255 = no defrost
-    preset: true
     nasa_device_id: samsung_outdoor
     name: 'Abtauschritt'
     device_id: wp_outdoor
@@ -36,13 +33,15 @@ sensor:
     state_class: measurement
   - platform: samsung_nasa
     message: 0x8278
-    preset: true
     nasa_device_id: samsung_outdoor
     name: 'OCT1 Temperatur'
     device_id: wp_outdoor
     entity_category: diagnostic
     filters:
       - throttle_average: 60s
+    on_raw_value:
+      then:
+        - lambda: 'id(nasa_8278_raw).publish_state(x);'
   - platform: samsung_nasa
     message: 0x8204
     nasa_device_id: samsung_outdoor

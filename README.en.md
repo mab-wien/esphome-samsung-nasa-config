@@ -66,8 +66,7 @@ even after a restart, and takes the states from the bus.
 **Read-only:** in the modular version, comment out the line `- !include packages/basic-control.yaml` in
 `samsung-ehs-mono-ht-quiet.yaml`. After that the configuration cannot write anything to the unit, these three values are no longer shown.
 
-For now the component comes from a [fork](https://github.com/mab-wien/esphome-samsung-nasa) pinned to a commit, until the pull requests
-[#180 to #186](https://github.com/Beormund/esphome-samsung-nasa/pulls) are merged by Beormund.
+The component comes directly from [Beormund](https://github.com/Beormund/esphome-samsung-nasa), pinned to a commit of the branch `test`.
 
 ## Quick start
 

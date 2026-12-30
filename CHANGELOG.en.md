@@ -9,6 +9,10 @@ Only changes that affect existing users. Everything else is in the commit histor
 **Requirement:** ESPHome 2026.12.0 or later. Going back to older versions resets the counters "Backup-Heater Energie" and "Heizstab
 Energie".
 
+- **Component directly from Beormund** instead of the fork. Entities and values stay the same. If you use `preset: true` in your own
+  additions, remove this line: the conversion is always active now
+- **Flow sensor voltage (0x42E8):** the own filter `multiply: 0.1` is gone, the component now converts the value correctly itself.
+  The displayed value stays the same
 - **Three controls:** the configuration is no longer read-only. Heating on/off, DHW on/off and water law offset (−5 to +5 K) are in the new
   device "WP Steuerung" and act on the unit, see [Safety](README.en.md#safety). Home Assistant replaces the previous read-only values of
   these three with new entities (`switch` and `number` instead of `binary_sensor` and `sensor`). To stay read-only, comment out the module

@@ -105,14 +105,12 @@ sensor:
     device_id: wp_energy
   - platform: samsung_nasa
     message: 0x4401  # estimated power consumption of the indoor unit (pump, control, active heaters), not measured
-    preset: true
     nasa_device_id: samsung_indoor
     name: 'NASA 0x4401'
     device_id: wp_energy
     entity_category: diagnostic
   - platform: samsung_nasa
     message: 0x8405  # stored in the EEPROM module of the outdoor unit
-    preset: true
     nasa_device_id: samsung_outdoor
     name: 'Verdichter Betriebsstunden'
     device_id: wp_energy

@@ -398,15 +398,17 @@ sensor:
     device_id: nasa_outdoor
     disabled_by_default: true  # no function on this unit
     entity_category: diagnostic
-  - platform: samsung_nasa
-    message: 0x8278  # raw value kept for the existing history; sensor position unconfirmed
-    nasa_device_id: samsung_outdoor
+  - platform: template  # raw value of 0x8278 kept for the existing history; sensor position unconfirmed
     name: 'OCT1 Temperatur Rohwert'
     device_id: nasa_outdoor
+    id: nasa_8278_raw
+    accuracy_decimals: 0
+    update_interval: never
     entity_category: diagnostic
     state_class: measurement
     filters:
       - throttle_average: 60s  # toggles every second between 100 and 110 (OCT1 10.0 and 11.0 °C)
+      - delta: 0
   # unit/scaling from the component
   - platform: samsung_nasa
     message: 0x8287

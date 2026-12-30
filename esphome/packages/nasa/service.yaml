@@ -9,23 +9,27 @@ esphome:
 sensor:
   - platform: samsung_nasa
     message: 0x0202
-    preset: true
     nasa_device_id: samsung_outdoor
     name: 'Fehlercode Kopie Außengerät'
     device_id: wp_service
   - platform: samsung_nasa
     message: 0x440F  # error code = lower 16 bits; the next sensor has the whole raw value
-    preset: true
     nasa_device_id: samsung_indoor
     name: 'Fehlercode Kopie Innengerät'
     device_id: wp_service
     state_class: measurement  # only to keep the long-term statistics running
-  - platform: samsung_nasa
-    message: 0x440F  # bits 16-23: additional value, 1 for E919 and E101, otherwise 0; meaning unconfirmed
-    nasa_device_id: samsung_indoor
+    on_raw_value:
+      then:
+        - lambda: 'id(nasa_440f_raw).publish_state(x);'
+  - platform: template  # raw value of 0x440F, bits 16-23: additional value, 1 for E919 and E101, otherwise 0; meaning unconfirmed
     name: 'NASA 0x440F Rohwert'
     device_id: wp_service
+    id: nasa_440f_raw
+    accuracy_decimals: 0
+    update_interval: never
     entity_category: diagnostic
+    filters:
+      - delta: 0
   - platform: samsung_nasa
     message: 0x803F
     nasa_device_id: samsung_outdoor
