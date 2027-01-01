@@ -4,16 +4,21 @@
 
 Applies to the configuration Samsung EHS Mono HT Quiet. Installation: [README](../README.en.md#quick-start)
 
-The paths apply to the modules. In a single file, look for the section `samsung_nasa:`. Entity names are those of the English version.
+Modules, switches and examples are in the [README](../README.en.md#including-the-modules), the template for your own configuration is
+[`esphome/local.example.yaml`](../esphome/local.example.yaml).
 
 ## Adjusting
 
-- **Bus addresses** in `esphome/packages/nasa/bus.yaml`: indoor unit `20.00.00`, outdoor unit `10.00.00`; the address of the Wi-Fi kit is
-  detected automatically
-- **FSV texts** in `esphome/packages/nasa/bus.yaml`: `fsv_language: de` or `en`
-- **Modules:** each one is included in the main file. Some use values from other modules, for example `energy.yaml` from the indoor and
-  outdoor unit. If you leave out a module, also remove the references to it; `config` reports missing ones. Only
-  `basic-control.yaml` can be commented out without any other change, the configuration is read-only after that
+| Setting | With modules, in your own configuration | In a single file |
+|---|---|---|
+| Board and pins | `esp32:` and `uart:` | `esp32:` and `uart:` |
+| Bus addresses | `indoor_address`, `outdoor_address` under `substitutions` | `samsung_nasa:`, section `devices` |
+| Language | `language: de` or `en`, applies to all texts | one file per language |
+| Leaving out modules | `enable_<module>: false`, the configuration then reads values needed by other modules itself | not intended |
+| Your own additions | directly in your own configuration or in your own files | in the file, they are lost with the next download |
+
+- **Changing values of the modules:** with `!extend` and the id, removing with `!remove`, see
+  [ESPHome](https://esphome.io/components/packages/). Your own changes are kept with updates
 - **Names:** do not change them in the YAML after the first upload. Home Assistant recognises entities by their name, so a new name is a
   new entity without history. Set other display names in Home Assistant
 

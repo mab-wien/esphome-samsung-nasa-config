@@ -1,0 +1,126 @@
+# Generated from packages/fsv/2xxx.yaml with scripts/translations/en.yaml, do not edit here.
+# FSV 2xxx: water law.
+
+esphome:
+  devices:
+    - id: fsv_2
+      name: 'FSV 2xxx Water Law'
+      relation: via
+
+sensor:
+  - platform: samsung_nasa
+    fsv: 2011
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2011 - Heating Water Law Outdoor Temperature Cold'
+    device_id: fsv_2
+    id: fsv_2011
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2012
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2012 - Heating Water Law Outdoor Temperature Warm'
+    device_id: fsv_2
+    id: fsv_2012
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2021
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2021 - Heating Water Law WL1 Water Outlet Cold'
+    device_id: fsv_2
+    id: fsv_2021
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2022
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2022 - Heating Water Law WL1 Water Outlet Warm'
+    device_id: fsv_2
+    id: fsv_2022
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2031
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2031 - Heating Water Law WL2 Water Outlet Cold'
+    device_id: fsv_2
+    id: fsv_2031
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2032
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2032 - Heating Water Law WL2 Water Outlet Warm'
+    device_id: fsv_2
+    id: fsv_2032
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2051
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2051 - Cooling Water Law Outdoor Temperature Lower Limit'
+    device_id: fsv_2
+    id: fsv_2051
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2052
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2052 - Cooling Water Law Outdoor Temperature Upper Limit'
+    device_id: fsv_2
+    id: fsv_2052
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2061
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2061 - Cooling Water Law WL1 Maximum Water Outlet Temperature'
+    device_id: fsv_2
+    id: fsv_2061
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2062
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2062 - Cooling Water Law WL1 Minimum Water Outlet Temperature'
+    device_id: fsv_2
+    id: fsv_2062
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2071
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2071 - Cooling Water Law WL2 Maximum Water Outlet Temperature'
+    device_id: fsv_2
+    id: fsv_2071
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 2072
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2072 - Cooling Water Law WL2 Minimum Water Outlet Temperature'
+    device_id: fsv_2
+    id: fsv_2072
+    state_class: measurement
+
+text_sensor:
+  - platform: samsung_nasa
+    fsv: 2041
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2041 - Heating Water Law WL1 or WL2 Selection'
+    device_id: fsv_2
+    id: fsv_2041
+  - platform: samsung_nasa
+    fsv: 2081
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2081 - Cooling Water Law WL1 or WL2 Selection'
+    device_id: fsv_2
+    id: fsv_2081
+  - platform: samsung_nasa
+    fsv: 2091
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2091 - External Room Thermostat Zone 1'
+    device_id: fsv_2
+    id: fsv_2091
+  - platform: samsung_nasa
+    fsv: 2092
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2092 - External Room Thermostat Zone 2'
+    device_id: fsv_2
+    id: fsv_2092
+  - platform: samsung_nasa
+    fsv: 2093
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 2093 - Room Temperature Control Mode'
+    device_id: fsv_2
+    id: fsv_2093

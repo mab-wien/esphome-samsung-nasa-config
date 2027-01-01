@@ -1,0 +1,27 @@
+# Generated from packages/energy/inputs-fsv.yaml with scripts/translations/en.yaml, do not edit here.
+# Values of the module fsv that the calculation needs, for a configuration without that module.
+
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - delay: 5s
+        - samsung_nasa.request_read:
+            id: [fsv_3081, fsv_3082, fsv_3083]
+
+sensor:
+  - platform: samsung_nasa
+    fsv: 3081
+    nasa_device_id: ${indoor_id}
+    id: fsv_3081
+    internal: true
+  - platform: samsung_nasa
+    fsv: 3082
+    nasa_device_id: ${indoor_id}
+    id: fsv_3082
+    internal: true
+  - platform: samsung_nasa
+    fsv: 3083
+    nasa_device_id: ${indoor_id}
+    id: fsv_3083
+    internal: true

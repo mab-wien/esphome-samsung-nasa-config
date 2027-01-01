@@ -26,7 +26,7 @@ energy sensors again.
 | Id | Content |
 |---|---|
 | 0x4204 | water outlet Tw2 − 2.0 K, internal control value, not a sensor of its own |
-| 0x408A | 3 = domestic hot water, 2 = heating (mode Heat), 0 = heating in mode Auto, or idle |
+| 0x408A | 2-way valves of the two heating zones: 0 = both open, 1 = zone 2 only, 2 = zone 1 only, 3 = both closed. With one zone: 3 = domestic hot water, 2 = heating (mode Heat), 0 = heating in mode Auto, or idle |
 | 0x440E | bit field: bit 0 = heating or domestic hot water on, bit 1 = thermo demand, bits 8–11 = mode (4 = heating, 14 = auto heating) |
 | 0x440F | error code in the lower 16 bits, above it an additional value with an open meaning |
 | 0x4211 | requested capacity, 0 or 120; / 8.6 = 13.95 kW |

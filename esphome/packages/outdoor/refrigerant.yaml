@@ -1,0 +1,254 @@
+# Outdoor unit, refrigerant circuit: compressor, fan, pressures, temperatures, valves and EVI.
+
+sensor:
+  - platform: samsung_nasa
+    message: 0x8238
+    nasa_device_id: ${outdoor_id}
+    name: 'Verdichter Frequenz'
+    device_id: wp_outdoor
+    id: compressor_frequency
+    accuracy_decimals: 1
+    filters:
+      - throttle_average: 10s  # often toggles between two values (median 2 s), a 10 s average is enough
+  - platform: samsung_nasa
+    message: 0x8237
+    nasa_device_id: ${outdoor_id}
+    name: 'Verdichter Zielfrequenz'
+    device_id: wp_outdoor
+    id: target_compressor_frequency
+    accuracy_decimals: 1
+    filters:
+      - throttle_average: 10s  # often toggles between two values (median 2 s), a 10 s average is enough
+  - platform: samsung_nasa
+    message: 0x8236
+    nasa_device_id: ${outdoor_id}
+    name: 'Verdichter angeforderte Frequenz'
+    device_id: wp_outdoor
+    id: order_compressor_frequency
+    accuracy_decimals: 1
+  - platform: samsung_nasa
+    message: 0x823d
+    nasa_device_id: ${outdoor_id}
+    name: 'Lüfter Drehzahl'
+    device_id: wp_outdoor
+    id: fan_speed_rpm
+  - platform: samsung_nasa
+    message: 0x8229
+    entity_category: ''  # not a diagnostic value, as before
+    nasa_device_id: ${outdoor_id}
+    name: 'Haupt-EEV1'
+    device_id: wp_outdoor
+    id: main_eev1
+    unit_of_measurement: 'Schritte'
+  # Raw diagnostic register: verify on your own unit.
+  - platform: samsung_nasa
+    message: 0x8239  # upper limit of the compressor frequency in Hz, not a load
+    nasa_device_id: ${outdoor_id}
+    name: 'Verdichter Frequenzobergrenze'
+    device_id: wp_outdoor
+    id: compressor_load
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x820a
+    nasa_device_id: ${outdoor_id}
+    name: 'Verdichter Heißgastemperatur'
+    device_id: wp_outdoor
+    id: discharge_temp
+  # Old code 0x823B is the DC link voltage, NOT the compressor current.
+  - platform: samsung_nasa
+    message: 0x823b
+    nasa_device_id: ${outdoor_id}
+    name: 'Wechselrichter Gleichspannungszwischenkreis'
+    device_id: wp_outdoor
+    id: dc_link_voltage
+  - platform: samsung_nasa
+    message: 0x8206
+    nasa_device_id: ${outdoor_id}
+    name: 'Hochdruck'
+    device_id: wp_outdoor
+    id: high_pressure
+    # the component provides kPa (raw value kgf/cm² x 9.80665); here in bar (gauge pressure)
+    unit_of_measurement: bar
+    filters:
+      - multiply: 0.01
+  - platform: samsung_nasa
+    message: 0x8208
+    nasa_device_id: ${outdoor_id}
+    name: 'Niederdruck'
+    device_id: wp_outdoor
+    id: low_pressure
+    # the component provides kPa (raw value kgf/cm² x 9.80665); here in bar (gauge pressure)
+    unit_of_measurement: bar
+    filters:
+      - multiply: 0.01
+  # Raw diagnostic register: verify on your own unit.
+  - platform: samsung_nasa
+    message: 0x8226
+    nasa_device_id: ${outdoor_id}
+    name: 'Außeneinheit Lüfterstufe'
+    device_id: wp_outdoor
+    id: fan_step
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x821a
+    nasa_device_id: ${outdoor_id}
+    name: 'Verdichter Ansaugtemperatur'
+    device_id: wp_outdoor
+    id: suction
+  - platform: samsung_nasa
+    message: 0x821c  # confirmed: refrigerant at the plate heat exchanger, liquid at the condenser outlet in heating
+    nasa_device_id: ${outdoor_id}
+    name: 'Doppelrohr Wärmetauscher Temperatur'
+    device_id: wp_outdoor
+    id: doubletube
+  - platform: samsung_nasa
+    message: 0x821e
+    nasa_device_id: ${outdoor_id}
+    name: 'EVI Einspritzkreislauf Eintrittstemperatur'
+    device_id: wp_outdoor
+    id: eviin
+  - platform: samsung_nasa
+    message: 0x8220
+    nasa_device_id: ${outdoor_id}
+    name: 'EVI Einspritzkreislauf Austrittstemperatur'
+    device_id: wp_outdoor
+    id: eviout
+  - platform: samsung_nasa
+    message: 0x8254
+    nasa_device_id: ${outdoor_id}
+    name: 'Wechselrichter Leistungsmodul IPM1 Temperatur'
+    device_id: wp_outdoor
+    id: ipm1
+  # Not a sensor but a calculated superheat (K). Main software 260310: max(discharge gas, TOP1) - high pressure saturation.
+  # With 220706 the value equalled the discharge superheat; whether it was calculated differently is not proven (TOP1 was always lower).
+  - platform: samsung_nasa
+    message: 0x827a
+    nasa_device_id: ${outdoor_id}
+    name: 'Verdichter Überhitzungsfühler DSH1 Temperatur'
+    device_id: wp_outdoor
+    id: dsh1
+  - platform: samsung_nasa
+    message: 0x8280
+    nasa_device_id: ${outdoor_id}
+    name: 'Verdichter Gehäusetemperatur TOP1'
+    device_id: wp_outdoor
+    id: top1
+  - platform: samsung_nasa
+    message: 0x829f
+    nasa_device_id: ${outdoor_id}
+    name: 'Kältekreis Hochdruck Sättigungstemperatur'
+    device_id: wp_outdoor
+    id: sat_high
+  - platform: samsung_nasa
+    message: 0x82a0
+    nasa_device_id: ${outdoor_id}
+    name: 'Kältekreis Niederdruck Sättigungstemperatur'
+    device_id: wp_outdoor
+    id: sat_low
+  # EVI diagnostics: passive status sensors only.
+  # The control value is NOT a measured mechanical valve position.
+  # Raw values without scaling: verify meaning/unit on your own model.
+  # If a message is not sent, the entity stays unknown.
+  - platform: samsung_nasa
+    message: 0x822E
+    nasa_device_id: ${outdoor_id}
+    name: 'EVI EEV Ansteuerung Rohwert'
+    device_id: wp_outdoor
+    id: evi_eev_raw
+  - platform: samsung_nasa
+    message: 0x82FC
+    nasa_device_id: ${outdoor_id}
+    name: 'EVI SOL EEV Ansteuerung Rohwert'
+    device_id: wp_outdoor
+    id: evi_sol_eev_raw
+  # Derived temperature differences, only while the compressor is running.
+  # The bus messages arrive at different times: not a synchronous set of values.
+  # The EVI delta is NOT an injection superheat (intermediate pressure is missing).
+  - platform: template
+    name: 'Heißgas Überhitzung berechnet'
+    device_id: wp_outdoor
+    id: dsh_calculated
+    unit_of_measurement: 'K'
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 1
+    update_interval: 10s
+    lambda: |-
+      if (!id(compressor_frequency).has_state() ||
+          !std::isfinite(id(compressor_frequency).state) ||
+          id(compressor_frequency).state <= 0.0f) return NAN;
+      if (!id(discharge_temp).has_state() || !id(sat_high).has_state()) return NAN;
+      const float a = id(discharge_temp).state;
+      const float b = id(sat_high).state;
+      if (!std::isfinite(a) || !std::isfinite(b)) return NAN;
+      return a - b;
+    filters:
+      - delta: 0  # send real changes only
+  - platform: template
+    name: 'Ansaug Überhitzung berechnet'
+    device_id: wp_outdoor
+    id: suction_superheat_calculated
+    unit_of_measurement: 'K'
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 1
+    update_interval: 10s
+    lambda: |-
+      if (!id(compressor_frequency).has_state() ||
+          !std::isfinite(id(compressor_frequency).state) ||
+          id(compressor_frequency).state <= 0.0f) return NAN;
+      if (!id(suction).has_state() || !id(sat_low).has_state()) return NAN;
+      const float a = id(suction).state;
+      const float b = id(sat_low).state;
+      if (!std::isfinite(a) || !std::isfinite(b)) return NAN;
+      return a - b;
+    filters:
+      - delta: 0  # send real changes only
+  - platform: template
+    name: 'EVI Temperaturdifferenz Austritt minus Eintritt'
+    device_id: wp_outdoor
+    id: evi_temperature_delta
+    unit_of_measurement: 'K'
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 1
+    update_interval: 10s
+    lambda: |-
+      if (!id(compressor_frequency).has_state() ||
+          !std::isfinite(id(compressor_frequency).state) ||
+          id(compressor_frequency).state <= 0.0f) return NAN;
+      if (!id(eviout).has_state() || !id(eviin).has_state()) return NAN;
+      const float a = id(eviout).state;
+      const float b = id(eviin).state;
+      if (!std::isfinite(a) || !std::isfinite(b)) return NAN;
+      return a - b;
+    filters:
+      - delta: 0  # send real changes only
+
+binary_sensor:
+  - platform: samsung_nasa
+    message: 0x8010
+    nasa_device_id: ${outdoor_id}
+    name: 'Verdichter in Betrieb'
+    device_id: wp_outdoor
+  - platform: samsung_nasa
+    message: 0x8017
+    nasa_device_id: ${outdoor_id}
+    name: 'Heißgasventil Status'
+    device_id: wp_outdoor
+  - platform: samsung_nasa
+    message: 0x8019
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x8019'
+    device_id: wp_outdoor
+    id: nasa_8019
+  - platform: samsung_nasa
+    message: 0x8021
+    nasa_device_id: ${outdoor_id}
+    name: 'EVI Bypassventil Status'
+    device_id: wp_outdoor
+  - platform: samsung_nasa
+    message: 0x801a
+    nasa_device_id: ${outdoor_id}
+    name: 'Kältemittel Vierwegeventil Status'
+    device_id: wp_outdoor

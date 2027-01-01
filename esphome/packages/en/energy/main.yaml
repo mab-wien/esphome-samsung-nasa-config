@@ -1,0 +1,563 @@
+# Generated from packages/energy/main.yaml with scripts/translations/en.yaml, do not edit here.
+# Energy, power and COP: measured values and values calculated from them.
+# Works without the modules indoor, outdoor and fsv: then it reads the values it needs itself, as internal sensors.
+
+substitutions:
+  indoor_id: samsung_indoor
+  outdoor_id: samsung_outdoor
+  # true if the module is in use as well
+  enable_indoor: false
+  enable_outdoor: false
+  enable_fsv: false
+  # where the C++ helper comes from (energy, run time and starts per mode): this repository in the same version, or a local folder
+  config_version: main
+  components_source: github://mab-wien/esphome-samsung-nasa-config@${config_version}
+
+external_components:
+  - source: ${components_source}
+    components: [energy_buckets]
+
+energy_buckets:
+
+esphome:
+  min_version: 2026.12.0
+  devices:
+    - id: wp_energy
+      name: 'HP Energy'
+      relation: via
+  on_boot:
+    - priority: -100
+      then:
+        # values that would otherwise arrive with the next broadcast only
+        - delay: 36s
+        - samsung_nasa.request_read:
+            id: [since_install, active_since_install, outdoor_instantaneous_power, outdoor_capacity]
+
+packages:
+  - !include
+    file: inputs-indoor.yaml
+    condition: ${enable_indoor|string|lower != 'true'}
+  - !include
+    file: inputs-outdoor.yaml
+    condition: ${enable_outdoor|string|lower != 'true'}
+  - !include
+    file: inputs-fsv.yaml
+    condition: ${enable_fsv|string|lower != 'true'}
+
+sensor:
+  # on every reception (not only on change): determine the mode reliably, even if valve/defrost
+  # get their first value some time after the start
+  - id: !extend compressor_frequency
+    on_raw_value:
+      then:
+        - script.execute: betriebsart_pruefen
+  # Electric heaters: power from status x rated power (FSV 3081/3082 backup heater, FSV 3083 booster heater, in kW each),
+  # and from it energy and duration of the last run. Calculated, not measured (backup heater really ~5.8 instead of 6 kW).
+  # The heaters are already part of 0x8413/0x8414 (see there): do not add their energy again.
+  # The status arrives about every 162 s; after 10 min without a telegram it is unknown and the energy stops counting.
+  # Stage of the backup heater (0 off, 1, 2 according to the protocol description). Stage 2 = FSV 3081 + 3082 is assumed;
+  # it cannot be checked on this single-stage unit (FSV 3082 = 0).
+  - platform: samsung_nasa
+    message: 0x406C
+    nasa_device_id: ${indoor_id}
+    name: 'Backup Heater Stage (internal)'
+    delta: null  # pass on every reception
+    id: zusatzheizung_stufe
+    internal: true
+    filters:
+      - timeout: 10min
+    on_value:
+      then:
+        - component.update: zusatzheizung_leistung
+  - platform: template
+    name: 'Backup Heater Power'
+    device_id: wp_energy
+    id: zusatzheizung_leistung
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: 60s  # and at once with every status telegram
+    lambda: |-
+      const float stufe = id(zusatzheizung_stufe).state;
+      if (!id(zusatzheizung_stufe).has_state() || std::isnan(stufe)) return NAN;
+      if (stufe < 1.0f) return 0.0f;
+      if (!id(fsv_3081).has_state()) return NAN;
+      if (stufe < 2.0f) return id(fsv_3081).state * 1000.0f;
+      if (!id(fsv_3082).has_state()) return NAN;
+      return (id(fsv_3081).state + id(fsv_3082).state) * 1000.0f;
+  - platform: template
+    name: 'Booster Heater Power'
+    device_id: wp_energy
+    id: heizstab_leistung
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: 60s  # and at once with every status change
+    lambda: |-
+      if (!id(heizstab_status).has_state()) return NAN;
+      if (!id(heizstab_status).state) return 0.0f;
+      if (!id(fsv_3083).has_state()) return NAN;
+      return id(fsv_3083).state * 1000.0f;
+  - platform: integration
+    name: 'Backup Heater Energy'
+    device_id: wp_energy
+    sensor: zusatzheizung_leistung
+    time_unit: h
+    integration_method: left  # the power counts from the moment of switching, gaps do not count
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+    restore: true
+    filters:
+      - multiply: 0.001
+  - platform: integration
+    name: 'Booster Heater Energy'
+    device_id: wp_energy
+    sensor: heizstab_leistung
+    time_unit: h
+    integration_method: left  # the power counts from the moment of switching, gaps do not count
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+    restore: true
+    filters:
+      - multiply: 0.001
+  - platform: template
+    name: 'Backup Heater Last Run Time'
+    device_id: wp_energy
+    id: zusatzheizung_letzte_laufzeit
+    unit_of_measurement: min
+    accuracy_decimals: 1
+    update_interval: never
+  - platform: template
+    name: 'Booster Heater Last Run Time'
+    device_id: wp_energy
+    id: heizstab_letzte_laufzeit
+    unit_of_measurement: min
+    accuracy_decimals: 1
+    update_interval: never
+  # unit/scaling from the component
+  - platform: samsung_nasa
+    message: 0x4211
+    nasa_device_id: ${indoor_id}
+    name: 'Requested Capacity Indoor Unit'
+    device_id: wp_energy
+  - platform: samsung_nasa
+    message: 0x4401  # estimated power consumption of the indoor unit (pump, control, active heaters), not measured
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x4401'
+    device_id: wp_energy
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8405  # stored in the EEPROM module of the outdoor unit
+    nasa_device_id: ${outdoor_id}
+    name: 'Compressor Operating Hours'
+    device_id: wp_energy
+    # not total_increasing: after swapping the EEPROM module and back, the jump would count as run time
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x4427
+    nasa_device_id: ${indoor_id}
+    name: 'Heat Produced Total'
+    device_id: wp_energy
+    id: total_produced_energy
+    accuracy_decimals: 1
+    # after the filters (kWh; the raw value is Wh), only on change
+    on_value:
+      then:
+        - script.execute: betriebsart_pruefen
+        - lambda: 'energie_toepfe::zaehlerstand(0, x, millis());'
+        - script.execute: toepfe_senden
+  # Calculated, not measured: flow rate (l/min) x (Tw2 - Tw1) x 4.18 x 0.995 / 60 in kW, 0 for a negative difference (defrost),
+  # plus the rated power of active heaters. 0x4427 adds this value up and is about 0.6 % lower due to rounding down.
+  - platform: samsung_nasa
+    message: 0x4426
+    nasa_device_id: ${indoor_id}
+    name: 'Heat Output'
+    device_id: wp_energy
+    id: instant_power_out
+    on_raw_value:
+      then:
+        - lambda: 'id(cop_waerme_frisch) = true;'
+        - script.execute: cop_paar
+  - platform: samsung_nasa
+    message: 0x4423
+    nasa_device_id: ${indoor_id}
+    name: 'Days since Commissioning'
+    device_id: wp_energy
+    id: since_install
+  - platform: samsung_nasa
+    message: 0x4424
+    nasa_device_id: ${indoor_id}
+    name: 'Active Operating Hours since Commissioning'
+    device_id: wp_energy
+    id: active_since_install
+  - platform: samsung_nasa
+    message: 0x4284
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x4284'
+    device_id: wp_energy
+    id: nasa_4284
+    disabled_by_default: true  # this unit provides no value (65535)
+  - platform: samsung_nasa
+    message: 0x8414
+    nasa_device_id: ${outdoor_id}
+    name: 'Electricity Consumed Total'
+    device_id: wp_energy
+    id: total_consumed_energy
+    accuracy_decimals: 1
+    # after the filters (kWh; the raw value is Wh), only on change
+    on_value:
+      then:
+        - script.execute: betriebsart_pruefen
+        - lambda: 'energie_toepfe::zaehlerstand(1, x, millis());'
+        - script.execute: toepfe_senden
+  - platform: samsung_nasa
+    message: 0x8414
+    nasa_device_id: ${outdoor_id}
+    name: 'Outdoor Unit Energy Total'
+    device_id: wp_energy
+    id: outdoor_cumulative_energy
+    accuracy_decimals: 1
+  # System boundary: 0x8413 = 0x8411 (outdoor unit) + 0x4401 (estimate for the indoor unit: pump, control, active heaters).
+  # 0x8414 adds 0x8413 up. Checked with the booster heater running: 4387 = 1355 + 3032 W.
+  - platform: samsung_nasa
+    message: 0x8413
+    nasa_device_id: ${outdoor_id}
+    name: 'Power Consumption'
+    device_id: wp_energy
+    id: instant_power_in
+    on_raw_value:
+      then:
+        - lambda: 'id(cop_strom_frisch) = true;'
+        - script.execute: cop_paar
+  - platform: samsung_nasa
+    message: 0x8411
+    nasa_device_id: ${outdoor_id}
+    name: 'Outdoor Unit Power'
+    device_id: wp_energy
+    id: outdoor_instantaneous_power
+  - platform: samsung_nasa
+    message: 0x8240
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x8240'
+    device_id: wp_energy
+    id: outdoor_capacity
+  # Existing templates: same visible names as before.
+  # Total COP: calculated with every new meter reading (script toepfe_senden), rounded to 0.01,
+  # sent on change only, so it is available right after the start instead of 5 min later
+  - platform: template
+    name: 'COP Total'
+    device_id: wp_energy
+    id: cop_gesamt
+    unit_of_measurement: 'COP'
+    accuracy_decimals: 2
+    update_interval: never
+    filters:
+      - delta: 0  # send real changes only
+  # Current COP: calculated again as soon as heat output 0x4426 and power consumption 0x8413 have both
+  # been received since the last calculation (each about once a minute, at different times). Script cop_paar.
+  - platform: template
+    name: 'COP Current'
+    device_id: wp_energy
+    id: cop_momentan
+    accuracy_decimals: 2
+    state_class: measurement
+    update_interval: never
+    filters:
+      - delta: 0  # send real changes only
+  # Energy, run time and starts per mode (energy_buckets.h). In RAM only, starting at 0 after a restart;
+  # HA continues counting through total_increasing. Defrost is part of heating/DHW and also listed separately.
+  - platform: template
+    name: 'Heat Heating'
+    device_id: wp_energy
+    id: waerme_heizen
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    update_interval: never
+  - platform: template
+    name: 'Heat DHW'
+    device_id: wp_energy
+    id: waerme_warmwasser
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    update_interval: never
+  - platform: template
+    name: 'Heat of which Defrost'
+    device_id: wp_energy
+    id: waerme_abtauen
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    update_interval: never
+  - platform: template
+    name: 'Heat Idle and Unknown'
+    device_id: wp_energy
+    id: waerme_sonstige
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    update_interval: never
+  - platform: template
+    name: 'Electricity Heating'
+    device_id: wp_energy
+    id: strom_heizen
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    update_interval: never
+  - platform: template
+    name: 'Electricity DHW'
+    device_id: wp_energy
+    id: strom_warmwasser
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    update_interval: never
+  - platform: template
+    name: 'Electricity of which Defrost'
+    device_id: wp_energy
+    id: strom_abtauen
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    update_interval: never
+  - platform: template
+    name: 'Electricity Idle'
+    device_id: wp_energy
+    id: strom_pause
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    update_interval: never
+  - platform: template
+    name: 'Electricity Unknown'
+    device_id: wp_energy
+    id: strom_unbekannt
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    update_interval: never
+  - platform: template
+    name: 'Compressor Run Time Heating'
+    device_id: wp_energy
+    id: laufzeit_heizen
+    unit_of_measurement: 'h'
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 4
+    update_interval: never
+  - platform: template
+    name: 'Compressor Run Time DHW'
+    device_id: wp_energy
+    id: laufzeit_warmwasser
+    unit_of_measurement: 'h'
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 4
+    update_interval: never
+  - platform: template
+    name: 'Compressor Run Time of which Defrost'
+    device_id: wp_energy
+    id: laufzeit_abtauen
+    unit_of_measurement: 'h'
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 4
+    update_interval: never
+  - platform: template
+    name: 'Compressor Idle Time'
+    device_id: wp_energy
+    id: laufzeit_pause
+    unit_of_measurement: 'h'
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 4
+    update_interval: never
+  - platform: template
+    name: 'Compressor Starts Heating'
+    device_id: wp_energy
+    id: starts_heizen
+    state_class: total_increasing
+    accuracy_decimals: 0
+    update_interval: never
+  - platform: template
+    name: 'Compressor Starts DHW'
+    device_id: wp_energy
+    id: starts_warmwasser
+    state_class: total_increasing
+    accuracy_decimals: 0
+    update_interval: never
+  - platform: template
+    name: 'Water Calculated Thermal Output'
+    device_id: wp_energy
+    unit_of_measurement: 'W'
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      float q = id(water_flow).state;
+      float dt = id(water_out).state - id(water_in).state;
+      // Report positive heat output only while the compressor is running.
+      // With reverse flow/standstill the value is NOT the output of the heat pump.
+      if (!id(compressor_frequency).has_state() || !std::isfinite(id(compressor_frequency).state) ||
+          id(compressor_frequency).state <= 0) return NAN;
+      if (!std::isfinite(q) || !std::isfinite(dt) || q <= 0 || q > 120 || dt <= 0 || dt > 35) return NAN;
+      return q * dt * 69.77f; // L/min * Kelvin * 69.77 = W
+    filters:
+      - delta: 0  # send real changes only
+
+binary_sensor:
+  # What happens when a state of the unit changes
+  - id: !extend ventil_warmwasser
+    on_state:
+      then:
+        - script.execute: betriebsart_pruefen
+  - id: !extend heizwasserpumpe_aktiv
+    on_state:
+      then:
+        - script.execute: betriebsart_pruefen
+  - id: !extend abtauung_aktiv
+    on_state:
+      then:
+        - script.execute: betriebsart_pruefen
+  - id: !extend zusatzheizung_status
+    on_state_change:
+      then:
+        - lambda: |-
+            // report the run time only if switching on and off were both seen (not after a restart or a reception gap)
+            if (x.has_value() && !*x && id(zusatzheizung_start_ms) != 0)
+              id(zusatzheizung_letzte_laufzeit).publish_state((millis() - id(zusatzheizung_start_ms)) / 60000.0f);
+            const bool start = x.has_value() && *x && x_previous.has_value() && !*x_previous;
+            id(zusatzheizung_start_ms) = start ? millis() : 0;
+  - id: !extend heizstab_status
+    on_state_change:
+      then:
+        - component.update: heizstab_leistung
+        - lambda: |-
+            if (x.has_value() && !*x && id(heizstab_start_ms) != 0)
+              id(heizstab_letzte_laufzeit).publish_state((millis() - id(heizstab_start_ms)) / 60000.0f);
+            const bool start = x.has_value() && *x && x_previous.has_value() && !*x_previous;
+            id(heizstab_start_ms) = start ? millis() : 0;
+
+text_sensor:
+  # Overall state, set by the script betriebsart_pruefen
+  - platform: template
+    name: 'Overall State'
+    device_id: wp_energy
+    id: anlagenzustand
+    update_interval: never
+    filters:
+      - map:
+          - 'defrost -> Defrost'
+          - 'dhw -> DHW'
+          - 'heating -> Heating'
+          - 'cooling -> Cooling'
+          - 'pump -> Pump Only'
+          - 'idle -> Idle'
+
+globals:
+  - id: zusatzheizung_start_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: heizstab_start_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  # Current COP: heat output/power consumption received since the last calculation
+  - id: cop_waerme_frisch
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cop_strom_frisch
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+
+script:
+  # Mode (heating/DHW/idle/unknown, defrost) with every change of frequency, valve or defrost
+  - id: betriebsart_pruefen
+    mode: queued
+    then:
+      - lambda: |-
+          auto art = energie_toepfe::art_aus(
+              id(compressor_frequency).has_state() && std::isfinite(id(compressor_frequency).state),
+              id(compressor_frequency).state, id(ventil_warmwasser).has_state(), id(ventil_warmwasser).state);
+          bool abtau = id(abtauung_aktiv).has_state() && id(abtauung_aktiv).state;
+          energie_toepfe::fortschreiben(millis(), art, abtau);
+      # Overall state of the unit. The pump alone runs for up to 2 min before and after the compressor, this is not frost protection.
+      - lambda: |-
+          if (!id(compressor_frequency).has_state() || !std::isfinite(id(compressor_frequency).state) ||
+              !id(ventil_warmwasser).has_state() || !id(heizwasserpumpe_aktiv).has_state()) return;
+          auto an = [](binary_sensor::BinarySensor *s) { return s->has_state() && s->state; };
+          const bool verdichter = id(compressor_frequency).state > 0;
+          const float modus = id(indoor_mode_code).state;
+          const char *zustand = "idle";
+          if (an(id(abtauung_aktiv))) zustand = "defrost";
+          else if (verdichter && id(ventil_warmwasser).state) zustand = "dhw";
+          else if (verdichter && (modus == 1 || modus == 11)) zustand = "cooling";
+          else if (verdichter) zustand = "heating";
+          // electric heaters without the compressor
+          else if (an(id(heizstab_status)) || (an(id(zusatzheizung_status)) && id(ventil_warmwasser).state)) zustand = "dhw";
+          else if (an(id(zusatzheizung_status))) zustand = "heating";
+          else if (id(heizwasserpumpe_aktiv).state) zustand = "pump";
+          if (!id(anlagenzustand).has_state() || id(anlagenzustand).get_raw_state() != zustand)
+            id(anlagenzustand).publish_state(zustand);
+      - script.execute: toepfe_senden
+  - id: toepfe_senden
+    mode: queued
+    then:
+      - lambda: |-
+          using namespace energie_toepfe;
+          auto senden = [](sensor::Sensor *s, float v) { if (!s->has_state() || s->state != v) s->publish_state(v); };
+          senden(id(waerme_heizen), kwh(0, HEIZEN));
+          senden(id(waerme_warmwasser), kwh(0, WARMWASSER));
+          senden(id(waerme_abtauen), abtau_kwh(0));
+          senden(id(waerme_sonstige), kwh(0, PAUSE) + kwh(0, UNBEKANNT));
+          senden(id(strom_heizen), kwh(1, HEIZEN));
+          senden(id(strom_warmwasser), kwh(1, WARMWASSER));
+          senden(id(strom_abtauen), abtau_kwh(1));
+          senden(id(strom_pause), kwh(1, PAUSE));
+          senden(id(strom_unbekannt), kwh(1, UNBEKANNT));
+          senden(id(laufzeit_heizen), laufzeit_h(HEIZEN));
+          senden(id(laufzeit_warmwasser), laufzeit_h(WARMWASSER));
+          senden(id(laufzeit_abtauen), abtau_h());
+          senden(id(laufzeit_pause), laufzeit_h(PAUSE));
+          senden(id(starts_heizen), starts(HEIZEN));
+          senden(id(starts_warmwasser), starts(WARMWASSER));
+          float a = id(total_produced_energy).state, b = id(total_consumed_energy).state;
+          if (std::isfinite(a) && std::isfinite(b) && b > 0) senden(id(cop_gesamt), roundf(a / b * 100.0f) / 100.0f);
+  - id: cop_paar
+    mode: queued
+    then:
+      - lambda: |-
+          if (!id(cop_waerme_frisch) || !id(cop_strom_frisch)) return;
+          id(cop_waerme_frisch) = false;
+          id(cop_strom_frisch) = false;
+          // No heating COP at 0 Hz or without power values
+          float a = id(instant_power_out).get_raw_state();
+          float b = id(instant_power_in).get_raw_state();
+          const float hz = id(compressor_frequency).state;
+          if (!id(compressor_frequency).has_state() || !std::isfinite(hz) || hz <= 0 ||
+              !std::isfinite(a) || !std::isfinite(b) || b < 100) {
+            id(cop_momentan).publish_state(NAN);
+            return;
+          }
+          id(cop_momentan).publish_state(a / b);

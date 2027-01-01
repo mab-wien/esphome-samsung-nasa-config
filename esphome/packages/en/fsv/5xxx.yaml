@@ -1,0 +1,204 @@
+# Generated from packages/fsv/5xxx.yaml with scripts/translations/en.yaml, do not edit here.
+# FSV 5xxx: others and smart grid.
+
+esphome:
+  devices:
+    - id: fsv_5
+      name: 'FSV 5xxx Others and Smart Grid'
+      relation: via
+
+sensor:
+  # FSVs without an entry in the component; the ids were checked with read requests (answer = value on the controller).
+  # Read-only (sensor), raw value without scaling; meaning according to the user manual, not confirmed on the bus.
+  - platform: samsung_nasa
+    message: 0x427D
+    nasa_device_id: ${indoor_id}
+    id: wp_fsv_5031_roh
+    name: 'FSV 5031 Raw Value (0x427D)'
+    device_id: fsv_5
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x427E
+    nasa_device_id: ${indoor_id}
+    id: wp_fsv_5032_roh
+    name: 'FSV 5032 Raw Value (0x427E)'
+    device_id: fsv_5
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x40B4
+    nasa_device_id: ${indoor_id}
+    id: wp_fsv_5061_roh
+    name: 'FSV 5061 Raw Value (0x40B4)'
+    device_id: fsv_5
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x4280
+    nasa_device_id: ${indoor_id}
+    id: nasa_4280
+    name: 'NASA 0x4280'
+    device_id: fsv_5
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    fsv: 5012
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5012 - Outing Mode Cooling Room Temperature'
+    device_id: fsv_5
+    id: fsv_5012
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5011
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5011 - Outing Mode Cooling Water Outlet Temperature'
+    device_id: fsv_5
+    id: fsv_5011
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5013
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5013 - Outing Mode Heating Water Outlet Temperature'
+    device_id: fsv_5
+    id: fsv_5013
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5014
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5014 - Outing Mode Heating Room Temperature'
+    device_id: fsv_5
+    id: fsv_5014
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5015
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5015 - Outing Mode Cooling WL1 Temperature'
+    device_id: fsv_5
+    id: fsv_5015
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5016
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5016 - Outing Mode Cooling WL2 Temperature'
+    device_id: fsv_5
+    id: fsv_5016
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5017
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5017 - Outing Mode Heating WL1 Temperature'
+    device_id: fsv_5
+    id: fsv_5017
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5018
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5018 - Outing Mode Heating WL2 Temperature'
+    device_id: fsv_5
+    id: fsv_5018
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5019
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5019 - Outing Mode DHW Tank Temperature'
+    device_id: fsv_5
+    id: fsv_5019
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5021
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5021 - DHW Saving Temperature Reduction'
+    device_id: fsv_5
+    id: fsv_5021
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5023
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5023 - DHW Saving Thermo On Temperature'
+    device_id: fsv_5
+    id: fsv_5023
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5082
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5082 - PV Control Cooling Temperature Shift'
+    device_id: fsv_5
+    id: fsv_5082
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5083
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5083 - PV Control Heating Temperature Shift'
+    device_id: fsv_5
+    id: fsv_5083
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5092
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5092 - Smart Grid Heating Temperature Shift'
+    device_id: fsv_5
+    id: fsv_5092
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 5093
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5093 - Smart Grid DHW Temperature Shift'
+    device_id: fsv_5
+    id: fsv_5093
+    state_class: measurement
+
+binary_sensor:
+  - platform: samsung_nasa
+    fsv: 5022
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5022 - DHW Saving Mode Enabled'
+    device_id: fsv_5
+    id: fsv_5022
+  - platform: samsung_nasa
+    fsv: 5041
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5041 - Power Peak Control Enabled'
+    device_id: fsv_5
+    id: fsv_5041
+  - platform: samsung_nasa
+    fsv: 5051
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5051 - Compressor Frequency Ratio Control Enabled'
+    device_id: fsv_5
+    id: fsv_5051
+  - platform: samsung_nasa
+    fsv: 5081
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5081 - PV Control Enabled'
+    device_id: fsv_5
+    id: fsv_5081
+  - platform: samsung_nasa
+    fsv: 5091
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5091 - Smart Grid Control Enabled'
+    device_id: fsv_5
+    id: fsv_5091
+  - platform: samsung_nasa
+    fsv: 5094
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5094 - Smart Grid DHW Mode'
+    device_id: fsv_5
+    id: fsv_5094
+
+text_sensor:
+  - platform: samsung_nasa
+    fsv: 5033
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5033 - TDM Priority A2A or DHW (TDM only)'
+    id: fsvinfo_5033
+    device_id: fsv_5
+  # FSV 5042/5043: option texts from the component.
+  - platform: samsung_nasa
+    fsv: 5042
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5042 - Power Peak Control Permitted Heat Sources'
+    device_id: fsv_5
+    id: fsv_5042
+  - platform: samsung_nasa
+    fsv: 5043
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 5043 - Power Peak Control Input Logic'
+    device_id: fsv_5
+    id: fsv_5043

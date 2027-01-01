@@ -1,0 +1,78 @@
+# FSV: all field settings of the indoor unit, read-only. One file per group.
+# Read after the start and then hourly: they change only when set on the controller or with a tool.
+
+substitutions:
+  indoor_id: samsung_indoor
+
+esphome:
+  min_version: 2026.12.0
+  on_boot:
+    - priority: -100
+      then:
+        - delay: 5s
+        - script.execute: fsv_lesen
+
+packages:
+  - !include 1xxx.yaml
+  - !include 2xxx.yaml
+  - !include 3xxx.yaml
+  - !include 4xxx.yaml
+  - !include 5xxx.yaml
+  - !include 6xxx.yaml
+
+interval:
+  - interval: 1h
+    startup_delay: 1h
+    then:
+      - script.execute: fsv_lesen
+      - script.wait: fsv_lesen
+      - script.execute: fsv_info_lesen
+
+script:
+  - id: fsv_lesen
+    mode: single
+    then:
+      - samsung_nasa.request_read:
+          id: [fsv_1011, fsv_1012, fsv_1021, fsv_1022, fsv_1031, fsv_1032, fsv_1041, fsv_1042]
+      - delay: 2s
+      - samsung_nasa.request_read:
+          id: [fsv_1051, fsv_1052, fsv_2011, fsv_2012, fsv_2021, fsv_2022, fsv_2031, fsv_2032]
+      - delay: 2s
+      - samsung_nasa.request_read:
+          id: [fsv_2051, fsv_2052, fsv_2061, fsv_2062, fsv_2071, fsv_2072, fsv_3021, fsv_3022]
+      - delay: 2s
+      - samsung_nasa.request_read:
+          id: [fsv_3023, fsv_3024, fsv_3025, fsv_3026, fsv_3032, fsv_3033, fsv_3043, fsv_3044]
+      - delay: 2s
+      - samsung_nasa.request_read:
+          id: [fsv_3045, fsv_3052, fsv_3046, fsv_3081, fsv_3082, fsv_3083, fsv_4012, fsv_4013]
+      - delay: 2s
+      - samsung_nasa.request_read:
+          id: [fsv_4024, fsv_4025, fsv_4033, fsv_4042, fsv_4043, fsv_4044, fsv_4045, fsv_4046]
+      - delay: 2s
+      - samsung_nasa.request_read:
+          id: [fsv_5011, fsv_5013, fsv_5014, fsv_5015, fsv_5016, fsv_5017, fsv_5018, fsv_5019]
+      - delay: 2s
+      - samsung_nasa.request_read:
+          id: [fsv_5021, fsv_5023, fsv_5082, fsv_5083, fsv_5092, fsv_5093, fsv_2041, fsv_2081]
+      - delay: 2s
+      - samsung_nasa.request_read:
+          id: [fsv_2091, fsv_2092, fsv_2093, fsv_3011, fsv_3042, fsv_3061, fsv_3071, fsv_4011]
+      - delay: 2s
+      - samsung_nasa.request_read:
+          id: [fsv_4021, fsv_4022, fsv_4041, fsv_4051, fsv_4052, fsv_4053, fsv_3031, fsv_3041]
+      - delay: 2s
+      - samsung_nasa.request_read:
+          id: [fsv_3051, fsv_4023, fsv_4031, fsv_4032, fsv_4061, fsv_5022, fsv_5041, fsv_5051]
+      - delay: 2s
+      - samsung_nasa.request_read:
+          id: [fsv_5081, fsv_5091, fsv_5094, fsv_5012, fsv_5042, fsv_5043]  # otherwise 5012/5042/5043 are unknown after a restart of the ESP
+      - delay: 2s
+      - samsung_nasa.request_read:
+          id: [wp_fsv_3034_roh, wp_fsv_4014_roh, wp_fsv_5031_roh, wp_fsv_5032_roh, wp_fsv_5061_roh, nasa_4280]
+  - id: fsv_info_lesen
+    mode: single
+    then:
+      - samsung_nasa.request_read:
+          id: [fsvinfo_1061, fsvinfo_1062, fsvinfo_1063, fsvinfo_1064, fsvinfo_4054, fsvinfo_4062, fsvinfo_4063, fsvinfo_5033,
+               fsvinfo_6022, fsvinfo_6031, fsvinfo_6041]

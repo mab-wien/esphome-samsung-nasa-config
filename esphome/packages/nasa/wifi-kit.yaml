@@ -1,0 +1,35 @@
+# Wi-Fi kit of the manufacturer on the NASA bus (address class 62): bus address and raw values.
+
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        # listen for the bus address of the Wi-Fi kit (class 62, without the temporary addresses during pairing), read-only
+        - lambda: |-
+            id(${client_id}).register_address_callback([](std::string adresse) {
+              id(${controller_id}).register_address(adresse);
+              if (adresse.rfind("62.00.", 0) != 0 || adresse == "62.00.00" || adresse == "62.00.ff") return;
+              if (!id(wifikit_adresse).has_state() || id(wifikit_adresse).state != adresse)
+                id(wifikit_adresse).publish_state(adresse);
+            });
+        - delay: 32s
+        - samsung_nasa.request_read:
+            addressed: true
+            id: [wp_nasa_0025_wifikit]
+
+sensor:
+  - platform: samsung_nasa
+    message: 0x0025
+    nasa_device_id: ${wifikit_id}
+    name: 'NASA 0x0025 WLAN-Modul'
+    device_id: nasa_network
+    id: wp_nasa_0025_wifikit
+    entity_category: diagnostic
+
+text_sensor:
+  - platform: template
+    name: 'WLAN-Modul Busadresse'
+    device_id: nasa_network
+    id: wifikit_adresse
+    entity_category: diagnostic
+    update_interval: never

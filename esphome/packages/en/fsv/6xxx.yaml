@@ -1,0 +1,30 @@
+# Generated from packages/fsv/6xxx.yaml with scripts/translations/en.yaml, do not edit here.
+# FSV 6xxx: outdoor unit control.
+
+esphome:
+  devices:
+    - id: fsv_6
+      name: 'FSV 6xxx Outdoor Unit Control'
+      relation: via
+
+sensor:
+  - platform: samsung_nasa
+    fsv: 6022
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 6022 - Minimum Run Time after Thermo On'
+    id: fsvinfo_6022
+    device_id: fsv_6
+  - platform: samsung_nasa
+    fsv: 6031
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 6031 - Heating Optional Thermo On Off'
+    id: fsvinfo_6031
+    device_id: fsv_6
+
+text_sensor:
+  - platform: samsung_nasa
+    fsv: 6041
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 6041 - Additional Output Type'
+    id: fsvinfo_6041
+    device_id: fsv_6

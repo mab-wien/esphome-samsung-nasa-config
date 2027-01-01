@@ -1,0 +1,181 @@
+# Generated from packages/outdoor/main.yaml with scripts/translations/en.yaml, do not edit here.
+# Outdoor unit: values and states with a known meaning.
+
+substitutions:
+  indoor_id: samsung_indoor
+  outdoor_id: samsung_outdoor
+
+esphome:
+  min_version: 2026.12.0
+  devices:
+    - id: wp_outdoor
+      name: 'HP Outdoor Unit'
+      relation: via
+  on_boot:
+    - priority: -100
+      then:
+        # sent rarely without a request
+        - delay: 35s
+        - samsung_nasa.request_read:
+            id: [dc_link_voltage]
+
+packages:
+  - !include refrigerant.yaml
+
+sensor:
+  - platform: samsung_nasa
+    message: 0x8062
+    nasa_device_id: ${outdoor_id}
+    name: 'Defrost Step Logical'
+    device_id: wp_outdoor
+  - platform: samsung_nasa
+    message: 0x8225  # target of the condensing temperature in heating
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x8225'
+    device_id: wp_outdoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8247  # 255 = no defrost
+    nasa_device_id: ${outdoor_id}
+    name: 'Defrost Step'
+    device_id: wp_outdoor
+    state_class: measurement  # long-term statistics as before
+  - platform: samsung_nasa
+    message: 0x824C  # confirmed: counts with the compressor, restarts at each defrost, stored in the EEPROM module; unit open
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x824C'
+    device_id: wp_outdoor
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x8278
+    nasa_device_id: ${outdoor_id}
+    name: 'OCT1 Temperature'
+    device_id: wp_outdoor
+    id: oct1_temperatur
+    entity_category: diagnostic
+    filters:
+      - throttle_average: 60s
+  - platform: samsung_nasa
+    message: 0x8204
+    nasa_device_id: ${outdoor_id}
+    name: 'Outdoor Temperature'
+    device_id: wp_outdoor
+    id: outdoor_temperature
+  - platform: samsung_nasa
+    message: 0x8217
+    nasa_device_id: ${outdoor_id}
+    name: 'Outdoor Unit Current'
+    device_id: wp_outdoor
+    id: outdoor_current
+  - platform: samsung_nasa
+    message: 0x8218
+    nasa_device_id: ${outdoor_id}
+    name: 'Outdoor Heat Exchanger Outlet Temperature'
+    device_id: wp_outdoor
+    id: condout
+  - platform: samsung_nasa
+    message: 0x8061
+    nasa_device_id: ${outdoor_id}
+    name: 'Defrost Sequence Code'
+    device_id: wp_outdoor
+    id: defrost_step_code
+
+binary_sensor:
+  - platform: samsung_nasa
+    message: 0x402e
+    nasa_device_id: ${indoor_id}
+    name: 'Defrost Active'
+    device_id: wp_outdoor
+    id: abtauung_aktiv
+  - platform: samsung_nasa
+    message: 0x80af
+    nasa_device_id: ${outdoor_id}
+    name: 'Outdoor Unit Base Heater Status'
+    device_id: wp_outdoor
+  - platform: samsung_nasa
+    message: 0x80d7
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x80D7'
+    device_id: wp_outdoor
+    id: nasa_80d7
+  - platform: template
+    name: 'Quiet Mode Active (Derived)'
+    device_id: wp_outdoor
+    lambda: |-
+      // Heuristic low-load detection only; not a real quiet mode status.
+      if (!id(compressor_frequency).has_state() || id(compressor_frequency).state <= 0) return false;
+      if (!id(fan_speed_rpm).has_state() || !id(target_compressor_frequency).has_state()) return false;
+      return id(fan_speed_rpm).state <= 320 && id(target_compressor_frequency).state <= 45;
+
+text_sensor:
+  - platform: samsung_nasa
+    message: 0x8003
+    nasa_device_id: ${outdoor_id}
+    name: 'Operating State Outdoor Unit'
+    device_id: wp_outdoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x800D  # confirmed: fan, normal while the compressor runs and stop while it stands still
+    nasa_device_id: ${outdoor_id}
+    name: 'Fan Operating State Outdoor Unit'
+    device_id: wp_outdoor
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8001
+    nasa_device_id: ${outdoor_id}
+    name: 'Outdoor Unit Operating State'
+    device_id: wp_outdoor
+    mapping:  # texts (values as in the component)
+      0: 'Stop'
+      1: 'Safety'
+      2: 'Normal'
+      3: 'Balance'
+      4: 'Recovery'
+      5: 'Defrost'
+      6: 'Compressor Down'
+      7: 'Prohibited'
+      8: 'Line Jig'
+      9: 'PCB Jig'
+      10: 'Test Mode'
+      11: 'Recharge'
+      12: 'Pump Down'
+      13: 'Pump Out'
+      14: 'Vacuum'
+      15: 'Calorimetry Jig'
+      16: 'Pump Down Stop'
+      17: 'Sub Stop'
+      18: 'Pipe Check'
+      19: 'Refrigerant Check'
+      20: 'FPT Jig'
+      21: 'Nonstop Heating/Cooling Change'
+      22: 'Auto Inspection'
+      23: 'Electric Discharge'
+      24: 'Split Defrost'
+      25: 'Inverter Check'
+      26: 'Nonstop Defrost'
+      27: 'Remote Test'
+      28: 'Rating'
+      29: 'PC Test'
+      30: 'Pump Down Thermo Off'
+      31: '3-Phase Test'
+      32: 'Smart Install'
+      33: 'Defrost Performance Test'
+      34: 'Fan Inverter PCB Check'
+      35: 'Auto Pipe Pairing'
+      36: 'Auto Charge'
+  - platform: samsung_nasa
+    message: 0x8061
+    nasa_device_id: ${outdoor_id}
+    name: 'Defrost Sequence Status'
+    device_id: wp_outdoor
+    mapping:  # texts (values as in the component)
+      0: 'No Defrost'
+      1: 'Defrost Ready'
+      2: 'Defrost Start'
+      3: 'Defrost Stage 1'
+      4: 'Defrost Stage 2'
+      5: 'Defrost Finishing'
+      6: 'Defrost End'
+      7: 'Defrost Complete'
+      255: 'No Defrost (No Value)'

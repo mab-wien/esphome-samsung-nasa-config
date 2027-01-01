@@ -1,0 +1,278 @@
+# Generated from packages/esp/main.yaml with scripts/translations/en.yaml, do not edit here.
+# Operation of the ESP: web server, Wi-Fi, API, OTA, time, diagnostics via syslog.
+# Diagnostics (switch "Debug & Syslog") starts OFF and ends automatically after 20 min or when free memory is low;
+# syslog lines carry a sequence number q; lines dropped (d) or truncated (k) on the ESP are counted.
+
+substitutions:
+  controller_id: samsung_nasa_controller
+  time_id: ha_time
+
+esphome:
+  # The sub-devices in HA are defined in the modules.
+  # Without device_id an entity stays on the main device (operation of the ESP only).
+  # Moving an entity to another device keeps history and entity_id as long as the name stays the same; never change both at once.
+  devices:
+    # Empty, for the transition only: if a former device is missing, Home Assistant deletes it with its entities before it
+    # moves them to the new devices. Remove it with a later update, once it is empty in HA.
+    - id: nasa_roh
+      name: 'NASA Raw Values (Diagnostics)'
+      relation: via
+  on_boot:
+    - priority: -100
+      then:
+        - script.execute: startrunde
+        # safety net: Wi-Fi after 240 s at the latest, even if the start round hangs
+        - delay: 240s
+        - wifi.enable:
+
+web_server:
+  port: 80
+  ota: false  # firmware only via encrypted OTA, no unencrypted /update upload through the web server
+  auth:
+    type: digest  # basic sends the password in an easily reversible form; digest becomes the default with ESPHome 2027.1
+    username: !secret web_username
+    password: !secret web_password
+
+# Debug & Syslog starts OFF. Local INFO/WARN/ERROR stay available.
+# No separate syslog: block: lines are sent only behind the switch check.
+logger:
+  level: DEBUG
+  initial_level: INFO
+  on_message:
+    level: DEBUG
+    then:
+      - if:
+          condition:
+            lambda: |-
+              if (!id(debug_stream_enabled) || std::string(tag) == "udp") return false;
+              // q counts every generated line, also dropped ones: each gap in q is a loss (ESP or Wi-Fi)
+              id(syslog_laufnummer)++;
+              if (id(syslog_forwarding_busy)) { id(syslog_verworfen)++; return false; }
+              // memory low (e.g. packet flood after many bus requests): switch off at once, before a string allocation
+              // fails (crash by abort in operator new). The 10 s interval reports the reason.
+              if (heap_caps_get_free_size(MALLOC_CAP_8BIT) < 12000 ||
+                  heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) < 2048) {
+                id(debug_stream_enabled) = false;
+                id(${controller_id}).set_debug_log_messages(false);
+                id(${controller_id}).set_debug_log_undefined_messages(false);
+                id(${controller_id}).set_debug_log_messages_raw(false);
+                id(syslog_verworfen)++;
+                return false;
+              }
+              return true;
+          then:
+            - lambda: |-
+                id(syslog_forwarding_busy) = true;
+            - udp.write:
+                id: syslog_udp
+                data: !lambda |-
+                  // BSD/RFC3164, facility local0. No log calls in this callback!
+                  const int severity = level == 1 ? 3 : level == 2 ? 4 : level == 3 ? 6 : 7;
+                  auto clock = id(${time_id}).now();
+                  std::string stamp = clock.is_valid() ? clock.strftime("%b %e %H:%M:%S")
+                                                       : "Jan  1 00:00:00";
+                  // Remove ANSI colour codes; one syslog message per log line.
+                  std::string clean;
+                  const std::string raw(message);
+                  for (size_t i = 0; i < raw.size(); ++i) {
+                    if (raw[i] == '\x1b' && i + 1 < raw.size() && raw[i + 1] == '[') {
+                      i += 2;
+                      while (i < raw.size() && !(raw[i] >= '@' && raw[i] <= '~')) ++i;
+                    } else {
+                      clean += (raw[i] == '\n' || raw[i] == '\r') ? ' ' : raw[i];
+                    }
+                  }
+                  std::string packet = "<" + std::to_string(16 * 8 + severity) + ">" + stamp
+                                     + " " + App.get_name().c_str() + " " + tag + ": q="
+                                     + std::to_string(id(syslog_laufnummer)) + " " + clean;
+                  // UDP component: 508 bytes per datagram at most; truncation is counted.
+                  if (packet.size() > 508) { packet.resize(508); id(syslog_gekuerzt)++; }
+                  return std::vector<uint8_t>(packet.begin(), packet.end());
+            - lambda: |-
+                id(syslog_forwarding_busy) = false;
+
+udp:
+  id: syslog_udp
+  addresses:
+    - !secret syslog_server_ip
+  port: !secret syslog_server_port
+
+mdns:
+  disabled: false
+
+wifi:
+  # switched on after the start round (script startrunde), safety net of 240 s in on_boot
+  enable_on_boot: false
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  min_auth_mode: WPA3
+  manual_ip:
+    static_ip: !secret static_ip
+    gateway: !secret gateway
+    subnet: !secret subnet
+    dns1: !secret dns1
+  ap:
+    ssid: !secret wifi_hotspot_ssid
+    password: !secret wifi_hotspot_password
+
+api:
+  encryption:
+    key: !secret api_key
+
+# Encrypted OTA (REQUIRED)
+ota:
+  - platform: esphome
+    # Encrypted with the API key (Noise) instead of a password; unencrypted uploads are rejected.
+    encryption:
+
+captive_portal:
+
+sensor:
+  - platform: template
+    name: 'Free Memory'
+    id: diag_freier_speicher
+    unit_of_measurement: B
+    device_class: data_size
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: return (float) esp_get_free_heap_size();
+    filters:
+      - delta: 0  # send real changes only
+  - platform: template
+    name: 'Syslog Dropped Lines'
+    id: diag_syslog_verworfen
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: return (float) id(syslog_verworfen);
+    filters:
+      - delta: 0  # send real changes only
+
+switch:
+  - platform: template
+    name: 'Debug & Syslog'
+    id: debug_gesamt
+    icon: mdi:bug
+    entity_category: diagnostic
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - logger.set_level: DEBUG
+      - lambda: |-
+          id(debug_start_ms) = millis();
+          id(debug_stream_enabled) = true;
+          // raw byte mode: RAW lines only (decoded by the receiver), otherwise decoded single lines
+          id(${controller_id}).set_debug_log_messages_raw(id(nasa_rohbytes).state);
+          id(${controller_id}).set_debug_log_messages(!id(nasa_rohbytes).state);
+          id(${controller_id}).set_debug_log_undefined_messages(!id(nasa_rohbytes).state);
+      - logger.log:
+          level: INFO
+          tag: syslog_control
+          format: 'Debug & Syslog ON'
+    turn_off_action:
+      - lambda: |-
+          // Block sending first: from now on no warnings/errors to syslog either.
+          id(debug_stream_enabled) = false;
+          id(${controller_id}).set_debug_log_messages(false);
+          id(${controller_id}).set_debug_log_undefined_messages(false);
+          id(${controller_id}).set_debug_log_messages_raw(false);
+          id(nasa_rohbytes).publish_state(false);
+      - logger.set_level: INFO
+      - logger.log:
+          level: INFO
+          tag: syslog_control
+          format: 'Debug & Syslog OFF - local logs only'
+  - platform: template
+    name: 'Log NASA Raw Bytes'
+    id: nasa_rohbytes
+    icon: mdi:code-brackets
+    entity_category: diagnostic
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    # Works only while "Debug & Syslog" is on: raw telegrams only (decoded by the receiver), no single lines
+    turn_on_action:
+      - lambda: |-
+          // raw lines only while the main switch is on (otherwise the automatic switch-off does not apply)
+          id(${controller_id}).set_debug_log_messages_raw(id(debug_stream_enabled));
+          id(${controller_id}).set_debug_log_messages(false);
+          id(${controller_id}).set_debug_log_undefined_messages(false);
+    turn_off_action:
+      - lambda: |-
+          id(${controller_id}).set_debug_log_messages_raw(false);
+          id(${controller_id}).set_debug_log_messages(id(debug_stream_enabled));
+          id(${controller_id}).set_debug_log_undefined_messages(id(debug_stream_enabled));
+
+globals:
+  - id: debug_stream_enabled
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: syslog_forwarding_busy
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: syslog_laufnummer
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: syslog_verworfen
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: syslog_gekuerzt
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: debug_start_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+interval:
+  # Limit diagnostics: switches off after 20 min or below 30 kB of free memory (reason in the log)
+  - interval: 10s
+    then:
+      - if:
+          condition:
+            lambda: |-
+              // also if sending was already blocked in on_message because of low memory
+              return id(debug_gesamt).state &&
+                     (!id(debug_stream_enabled) || millis() - id(debug_start_ms) > 20UL * 60UL * 1000UL ||
+                      esp_get_free_heap_size() < 30000);
+          then:
+            - logger.log:
+                level: WARN
+                tag: syslog_control
+                format: 'Diagnostics ended automatically (run time %u s, free memory %u bytes)'
+                args: ['(unsigned) ((millis() - id(debug_start_ms)) / 1000)', '(unsigned) esp_get_free_heap_size()']
+            - switch.turn_off: debug_gesamt
+
+script:
+  # Start round: the modules read their values from the bus in the first 40 s, then Wi-Fi is switched on. This way the ESP
+  # connects to HA only when the values are complete (instead of "unknown" for minutes). Safety net in on_boot.
+  - id: startrunde
+    mode: single
+    then:
+      - delay: 36s
+      # wait until no further value arrives for 20 s (90 s at most)
+      - wait_until:
+          timeout: 90s
+          condition:
+            lambda: |-
+              static uint32_t letzte_aenderung = millis();
+              static int letzte_anzahl = -1;
+              int fehlend = 0;
+              for (auto *x : App.get_sensors()) if (!x->has_state()) fehlend++;
+              for (auto *x : App.get_binary_sensors()) if (!x->has_state()) fehlend++;
+              for (auto *x : App.get_text_sensors()) if (!x->has_state()) fehlend++;
+              if (fehlend != letzte_anzahl) { letzte_anzahl = fehlend; letzte_aenderung = millis(); }
+              return millis() - letzte_aenderung > 20000;
+      - logger.log:
+          level: INFO
+          tag: startrunde
+          format: 'Start round finished after %u s, Wi-Fi on'
+          args: ['(unsigned) (millis() / 1000)']
+      - wifi.enable:

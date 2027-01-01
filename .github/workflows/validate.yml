@@ -50,21 +50,21 @@ jobs:
       - name: Compare the configurations resolved by ESPHome
         run: |
           mkdir -p cache/platformio single/components resolved
-          # Without Basic Control: only this one line is commented out, as described in the README
-          cp -r esphome readonly
-          sed -i 's|^  - !include packages/basic-control.yaml$|  # &|' readonly/samsung-ehs-mono-ht-quiet.yaml
           cp test-secrets.yaml esphome/secrets.yaml
           cp test-secrets.yaml single/secrets.yaml
-          cp test-secrets.yaml readonly/secrets.yaml
           cp dist/*.yaml single/
           cp -r esphome/components/. single/components/
-          config() { docker run --rm -v "$PWD/cache:/cache" -v "$PWD/$1:/config" "$IMAGE" config "$2" > "resolved/$3.yaml"; }
-          config esphome samsung-ehs-mono-ht-quiet.yaml modules
-          config readonly samsung-ehs-mono-ht-quiet.yaml readonly
+          config() { docker run --rm -v "$PWD/cache:/cache" -v "$PWD/$1:/config" "$IMAGE" "${@:4}" config "$2" > "resolved/$3.yaml"; }
+          config esphome complete.yaml modules
+          config esphome complete.yaml readonly -s enable_control false
           config single samsung-ehs-mono-ht-quiet-de.yaml de
           config single samsung-ehs-mono-ht-quiet-en.yaml en
           docker run --rm -v "$PWD:/repo" -w /repo --entrypoint python3 "$IMAGE" \
             scripts/validate.py --resolved resolved/{modules,de,en,readonly}.yaml
+      - name: Check all variants and the use cases of the README
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -v "$PWD/cache:/cache" -w /repo --entrypoint python3 "$IMAGE" scripts/test-variants.py | tee variants.log
+          { echo '```'; cat variants.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: dist
@@ -82,7 +82,9 @@ jobs:
     timeout-minutes: 45
     strategy:
       matrix:
-        variant: [modules, readonly, de, en]
+        # de and en are the single files, the others are names of scripts/test-variants.py
+        variant: [de, en, complete, standard-en, read-only, minimal, existing-main-file, existing-all-direct,
+                  local-example-uncommented, readme-9]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -95,16 +97,15 @@ jobs:
           VARIANT: ${{ matrix.variant }}
         run: |
           (cd artifacts/dist && sha256sum --check SHA256SUMS.txt)
-          if [ "$VARIANT" = modules ] || [ "$VARIANT" = readonly ]; then
-            folder=esphome main=samsung-ehs-mono-ht-quiet.yaml
-            if [ "$VARIANT" = readonly ]; then sed -i 's|^  - !include packages/basic-control.yaml$|  # &|' "$folder/$main"; fi
-          else
+          if [ "$VARIANT" = de ] || [ "$VARIANT" = en ]; then
             # Only the single file and secrets.yaml, as after a download
-            folder=single main=samsung-ehs-mono-ht-quiet-$VARIANT.yaml
+            main=samsung-ehs-mono-ht-quiet-$VARIANT.yaml
             mkdir single
             cp "artifacts/dist/$main" single/
+            cp artifacts/test-secrets/test-secrets.yaml single/secrets.yaml
             if [ "$GITHUB_EVENT_NAME" = pull_request ]; then cp -r esphome/components single/; fi
+            docker run --rm -v "$PWD/single:/config" "$IMAGE" compile "$main" | tee compile.log
+          else
+            docker run --rm -v "$PWD:/repo:ro" -w /repo --entrypoint python3 "$IMAGE" scripts/test-variants.py --compile "$VARIANT" | tee compile.log
           fi
-          cp artifacts/test-secrets/test-secrets.yaml "$folder/secrets.yaml"
-          docker run --rm -v "$PWD/$folder:/config" "$IMAGE" compile "$main" | tee compile.log
-          { echo "**$VARIANT**"; grep -aoE '(RAM|Flash): .*' compile.log; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "**$VARIANT**"; grep -aoE '(RAM|Flash): .*|built, .*' compile.log; } >> "$GITHUB_STEP_SUMMARY"

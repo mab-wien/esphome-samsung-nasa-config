@@ -1,0 +1,53 @@
+# Generated from packages/base/main.yaml with scripts/translations/en.yaml, do not edit here.
+# Base: the NASA component with the devices on the bus, and the time from Home Assistant.
+# The pins, the board and the source of the component belong to your own configuration, see local.example.yaml.
+# Not needed if your configuration already has samsung_nasa: then pass the ids of your devices to the other modules.
+
+substitutions:
+  language: en  # texts of the FSV options: de or en
+  indoor_id: samsung_indoor
+  outdoor_id: samsung_outdoor
+  wifikit_id: samsung_wifikit
+  controller_id: samsung_nasa_controller
+  client_id: samsung_nasa_client
+  time_id: ha_time
+  indoor_address: 20.00.00
+  outdoor_address: 10.00.00
+  # Wi-Fi kit MIM-H04EN: 62.xx.xx = the component picks up the address itself as soon as the kit sends (#178).
+  # It can change, e.g. when an EEPROM module is swapped; the sensor "Wi-Fi Kit Bus Address" shows it.
+  wifikit_address: 62.xx.xx
+  # own source address instead of 80.ff.00: otherwise other devices on the bus using 80.ff.00 get our answers
+  # and we get theirs (80.ff.02 checked with indoor and outdoor unit)
+  source_address: 80.ff.02
+
+esphome:
+  min_version: 2026.12.0
+
+uart:
+  baud_rate: 9600
+  parity: EVEN
+
+samsung_nasa:
+  nasa_controller_id: ${controller_id}
+  fsv_language: ${language}
+  debug_log_messages: false
+  debug_log_undefined_messages: false
+  nasa_client:
+    nasa_client_id: ${client_id}
+  source_address: ${source_address}
+  structure_reads: true
+  delta: 0  # all NASA sensors send changes only; exception per sensor with delta: null
+  devices:
+    - address: ${indoor_address}
+      id: ${indoor_id}
+    - address: ${outdoor_address}
+      id: ${outdoor_id}
+    - address: ${wifikit_address}
+      id: ${wifikit_id}
+
+time:
+  - platform: homeassistant
+    id: ${time_id}
+
+# A climate of samsung_nasa only compiles if the select component is loaded. Empty: creates no entity
+select: []

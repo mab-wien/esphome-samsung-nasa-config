@@ -1,0 +1,364 @@
+# Raw network values of the NASA bus. Meaning unconfirmed unless noted otherwise.
+
+esphome:
+  devices:
+    - id: nasa_network
+      name: 'NASA Netzwerk'
+      relation: via
+
+sensor:
+  - platform: samsung_nasa
+    message: 0x0207
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x0207'
+    device_id: nasa_network
+    id: nasa_0207
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0210
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0210'
+    device_id: nasa_network
+    id: nasa_0210
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0217
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x0217'
+    device_id: nasa_network
+    id: nasa_0217
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0401
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0401'
+    device_id: nasa_network
+    id: nasa_0401
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0402
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0402'
+    device_id: nasa_network
+    id: nasa_0402
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0408
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0408'
+    device_id: nasa_network
+    id: nasa_0408
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0409
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0409'
+    device_id: nasa_network
+    id: nasa_0409
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x040A
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x040A'
+    device_id: nasa_network
+    id: nasa_040a
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x040B
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x040B'
+    device_id: nasa_network
+    id: nasa_040b
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x040C
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x040C'
+    device_id: nasa_network
+    id: nasa_040c
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x040D
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x040D'
+    device_id: nasa_network
+    id: nasa_040d
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x040E
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x040E'
+    device_id: nasa_network
+    id: nasa_040e
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0410
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x0410'
+    device_id: nasa_network
+    id: nasa_0410
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0411
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0411'
+    device_id: nasa_network
+    id: nasa_0411
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0412
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0412'
+    device_id: nasa_network
+    id: nasa_0412
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0413
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0413'
+    device_id: nasa_network
+    id: nasa_0413
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0414
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0414'
+    device_id: nasa_network
+    id: nasa_0414
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0415
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0415'
+    device_id: nasa_network
+    id: nasa_0415
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0416
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0416'
+    device_id: nasa_network
+    id: nasa_0416
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0417
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0417'
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0418
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0418'
+    device_id: nasa_network
+    id: nasa_0418
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x0419
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0419'
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x041B
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x041B'
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x2000
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x2000'
+    device_id: nasa_network
+    id: nasa_2000
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x2003
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x2003'
+    device_id: nasa_network
+    id: nasa_2003
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x2004
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x2004'
+    device_id: nasa_network
+    id: nasa_2004
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x200F
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x200F'
+    device_id: nasa_network
+    id: nasa_200f
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x2012
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x2012'
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x2015
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x2015'
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x20FF
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x20FF'
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x22F7  # bus load reported by the device
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x22F7'
+    device_id: nasa_network
+  - platform: samsung_nasa
+    message: 0x22F8
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x22F8'
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x22F9
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x22F9'
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x22FA
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x22FA'
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x22FB
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x22FB'
+    device_id: nasa_network
+    id: nasa_22fb
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x22FC
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x22FC'
+    device_id: nasa_network
+    id: nasa_22fc
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x22FD
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x22FD'
+    device_id: nasa_network
+    id: nasa_22fd
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x22FE
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x22FE'
+    device_id: nasa_network
+    id: nasa_22fe
+    entity_category: diagnostic
+    state_class: measurement
+  - platform: samsung_nasa
+    message: 0x22FF
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x22FF'
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x2400
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x2400'
+    device_id: nasa_network
+    id: nasa_2400
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x2401
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x2401'
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x24FB
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x24FB'
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x24fc  # telegrams sent by the outdoor unit since its last report
+    accuracy_decimals: 1  # displayed as before
+    nasa_device_id: ${outdoor_id}
+    name: 'Außengerät gesendete Telegramme'
+    device_id: nasa_network
+    id: outdoor_voltage
+
+text_sensor:
+  # NASA structures: content as text if printable, otherwise hex; meaning unconfirmed
+  - platform: samsung_nasa
+    message: 0x0601
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0601'
+    id: nasa_0601
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0602
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0602'
+    id: nasa_0602
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0603
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x0603'
+    id: nasa_0603
+    device_id: nasa_network
+    disabled_by_default: true  # no function on this unit
+    entity_category: diagnostic

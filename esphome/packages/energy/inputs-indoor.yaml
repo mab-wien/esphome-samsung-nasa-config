@@ -1,0 +1,49 @@
+# Values of the module indoor that the calculation needs, for a configuration without that module.
+
+sensor:
+  - platform: samsung_nasa
+    message: 0x4002
+    nasa_device_id: ${indoor_id}
+    id: indoor_mode_code
+    internal: true
+  - platform: samsung_nasa
+    message: 0x4236
+    nasa_device_id: ${indoor_id}
+    id: water_in
+    internal: true
+  - platform: samsung_nasa
+    message: 0x4238
+    nasa_device_id: ${indoor_id}
+    id: water_out
+    internal: true
+  - platform: samsung_nasa
+    message: 0x42E9
+    nasa_device_id: ${indoor_id}
+    id: water_flow
+    internal: true
+
+binary_sensor:
+  - platform: samsung_nasa
+    message: 0x4067
+    nasa_device_id: ${indoor_id}
+    id: ventil_warmwasser
+    internal: true
+  - platform: samsung_nasa
+    message: 0x406C
+    nasa_device_id: ${indoor_id}
+    id: zusatzheizung_status
+    internal: true
+    filters:
+      - timeout: 10min  # unknown instead of outdated if no telegram arrives
+  - platform: samsung_nasa
+    message: 0x4087
+    nasa_device_id: ${indoor_id}
+    id: heizstab_status
+    internal: true
+    filters:
+      - timeout: 10min  # unknown instead of outdated if no telegram arrives
+  - platform: samsung_nasa
+    message: 0x4089
+    nasa_device_id: ${indoor_id}
+    id: heizwasserpumpe_aktiv
+    internal: true

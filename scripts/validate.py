@@ -5,12 +5,13 @@
   scripts/validate.py --standalone DE EN    also the single files: same content as the modules, English differs in texts only
   scripts/validate.py --resolved MODULAR DE EN READONLY
                                             compares the output of "esphome config" of the variants; READONLY is the modular
-                                            configuration without packages/basic-control.yaml
+                                            configuration with enable_control false
   scripts/validate.py --test-secrets FILE   writes placeholder values for a test build
 
 All problems are reported together, the exit code is 1 if there is one.
 """
 import argparse
+import importlib
 import re
 import sys
 from collections import Counter
@@ -18,11 +19,8 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
-ESPHOME = ROOT / "esphome"
-MAIN = ESPHOME / "samsung-ehs-mono-ht-quiet.yaml"
-PACKAGES = ESPHOME / "packages"
-CONTROL = PACKAGES / "basic-control.yaml"
+from modules import ESPHOME, LANGUAGES, MAIN, MODULES, PACKAGES, ROOT, SWITCHES, extend, files, load, problems, resolve
+
 EXPERIMENTAL = ESPHOME / "experimental"
 ENTITIES = ("sensor", "binary_sensor", "text_sensor", "switch", "button", "number")
 # Basic Control: exactly these entities may write to the unit, as (section, message, id). They have no other keys, so no own
@@ -31,9 +29,10 @@ CONTROLS = {("switch", 0x4000, "heating_power"), ("switch", 0x4065, "dhw_power")
 CONTROL_KEYS = {"platform", "message", "nasa_device_id", "name", "device_id", "id"}
 CONTROL_ID = re.compile(r"\b(" + "|".join(i for *_, i in CONTROLS) + r")\b")
 OFFSET_LIMITS = {"min_value": -5, "max_value": 5}
+TRANSITION = "nasa_roh"  # empty sub-device, see packages/esp/main.yaml
 # Everything else is read-only. Sections and actions that are not listed here could write, directly or indirectly.
 SECTIONS = {"api", "binary_sensor", "button", "captive_portal", "energy_buckets", "esp32", "esphome", "external_components", "globals",
-            "interval", "logger", "mdns", "number", "ota", "samsung_nasa", "script", "sensor", "substitutions", "switch", "text_sensor", "time",
+            "interval", "logger", "mdns", "number", "ota", "samsung_nasa", "script", "sensor", "switch", "text_sensor", "time",
             "uart", "udp", "web_server", "wifi"}
 ACTIONS = {"component.update", "logger.log", "logger.set_level", "samsung_nasa.request_read", "samsung_nasa.send_structure",
            "script.execute", "script.wait", "switch.turn_off", "udp.write", "wifi.enable"}
@@ -41,51 +40,6 @@ READING_METHODS = re.compile(r"set_debug_log_\w+|register_address(_callback)?")
 WRITING_CODE = re.compile(r"(?:\.|->)\s*(?:control|make_call|perform|turn_on|turn_off|toggle|press|write\w*|send_structure|request_write\w*)\s*\("
                           r"|App\s*\.\s*get_(?:switch|number|select|climate|button|uart)\w*|\bNASA_\w+")
 PRIVATE = re.compile(r"\b(?:192\.168|10\.\d+|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+\b|\b(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\b")
-problems = []
-
-
-class Loader(yaml.SafeLoader):
-    """Keeps !secret, !lambda and !include as text; keys must be unique."""
-
-    def construct_mapping(self, node, deep=False):
-        for key, count in Counter(key.value for key, _ in node.value).items():
-            if count > 1:
-                problems.append(f"{self.name}: key {key} listed twice in line {node.start_mark.line + 1}")
-        return super().construct_mapping(node, deep)
-
-
-Loader.add_multi_constructor("!", lambda loader, tag, node: f"!{tag} {loader.construct_scalar(node)}")
-
-
-def load(path):
-    with open(path) as f:
-        return yaml.load(f, Loader)
-
-
-def merge(first, second):
-    """Like ESPHome packages: lists are joined, mappings merged, the later value wins."""
-    if isinstance(first, dict) and isinstance(second, dict):
-        return first | {k: merge(first[k], v) if k in first else v for k, v in second.items()}
-    if isinstance(first, list) and isinstance(second, list):
-        return first + second
-    return second
-
-
-def modular(path=MAIN, included=None, skip=None):
-    """Configuration with all packages resolved, without the module skip."""
-    config, result = load(path), {}
-    for entry in config.pop("packages", []):
-        target = (path.parent / entry.removeprefix("!include ")).resolve()
-        if not entry.startswith("!include ") or not target.is_relative_to(PACKAGES):
-            problems.append(f"{path.name}: package not allowed: {entry}")
-        elif not target.exists():
-            problems.append(f"{path.name}: {entry} does not exist")
-        else:
-            if included is not None:
-                included.append(target)
-            if target != skip:
-                result = merge(result, modular(target, included, skip))
-    return merge(result, config)
 
 
 def walk(node, path=()):
@@ -108,7 +62,7 @@ def message(entity):
 
 def check_writing(name, config, controls):
     """Only the given controls can write to the unit, and nothing else in the configuration uses them."""
-    for section in sorted(set(config) - SECTIONS):
+    for section in sorted({k for k, v in config.items() if v != []} - SECTIONS):  # select: [] in base creates nothing
         problems.append(f"{name}: section {section} is not released")
     if set(config.get("api") or {}) - {"encryption"}:
         problems.append(f"{name}: api offers more than the entities")
@@ -156,18 +110,19 @@ def check_config(name, config, controls=CONTROLS):
 
 
 def comparable(config):
-    """Without the only differences between the modules and a single file: the version, and the header as local include or component."""
-    config = {k: v for k, v in config.items() if k not in ("energy_buckets", "substitutions")}
-    config["esphome"] = {k: v for k, v in config["esphome"].items() if k != "includes"}
-    config["esphome"]["project"] = config["esphome"]["project"]["name"]
+    """Without the only differences between the modules and a single file: the version, and where the C++ helper comes from."""
+    config = {k: v for k, v in config.items() if k != "substitutions"}
+    config["esphome"] = config["esphome"] | {"project": config["esphome"]["project"]["name"]}
     config["external_components"] = [c for c in config["external_components"] if c.get("components") != ["energy_buckets"]]
+    # The order of the sections is different, it has no effect
     return config
 
 
 def is_text(path):
     """Fields that may differ between languages."""
     return (path[-1] == "name" and (path[0] in ENTITIES and len(path) == 3 or path[:2] == ("esphome", "devices"))
-            or len(path) > 1 and path[-2] == "mapping" or path[-1] == "format" or path == ("samsung_nasa", "fsv_language"))
+            or len(path) > 1 and path[-2] in ("mapping", "map") or path[-1] == "to" and "map" in path or path[-1] == "format"
+            or path == ("samsung_nasa", "fsv_language"))
 
 
 def compare(name, first, second, texts=False):
@@ -182,12 +137,20 @@ def compare(name, first, second, texts=False):
 
 
 def check_files():
-    """Includes, anchors and guesses in all files of the configuration."""
-    included = []
-    config = modular(included=included)
-    for path in sorted((ESPHOME / "packages").rglob("*.yaml")):
-        if included.count(path) != 1:
-            problems.append(f"{path.relative_to(ROOT)} is included {included.count(path)} times")
+    """Includes, anchors and guesses in all files, then every variant of the switches."""
+    for lang in ("de", *LANGUAGES):
+        folder = PACKAGES if lang == "de" else PACKAGES / lang
+        included = [path for path, *_ in files(MAIN, {"language": lang}, every=True)]
+        for path in sorted(folder.rglob("*.yaml")):
+            if path.relative_to(PACKAGES).parts[0] in (() if lang != "de" else LANGUAGES):
+                continue
+            if included.count(path) != 1:
+                problems.append(f"{path.relative_to(ROOT)} is included {included.count(path)} times")
+        if lang != "de":
+            expected = importlib.import_module("build-standalone").translated_modules(lang)
+            for path in sorted({*expected, *folder.rglob("*.yaml")}):
+                if not path.exists() or path not in expected or path.read_text() != expected[path]:
+                    problems.append(f"{path.relative_to(ROOT)} is not up to date: scripts/build-standalone.py --modules")
     for path in ESPHOME.rglob("*.yaml"):
         if path.name == "secrets.yaml" or ".esphome" in path.parts:
             continue
@@ -196,12 +159,25 @@ def check_files():
                 problems.append(f"{path.relative_to(ROOT)}:{token.start_mark.line + 1}: YAML anchor or alias")
         if m := re.search(r"#.*\b(presumabl|suspect|probabl|likely)\w*", path.read_text()):
             problems.append(f"{path.relative_to(ROOT)}: guess in a comment: {m[0][:80]}")
-    if MAIN.read_text().count(f"\n  - !include packages/{CONTROL.name}\n") != 1:
-        problems.append(f"{MAIN.name} must include packages/{CONTROL.name} once")
-    for path in [MAIN, *(PACKAGES.rglob("*.yaml"))]:
+    for path in [MAIN, MODULES, *(PACKAGES.rglob("*.yaml"))]:
         if "experimental" in path.read_text().lower():
             problems.append(f"{path.relative_to(ROOT)} mentions the experimental area")
-    check_config("read-only", modular(skip=CONTROL), controls=set())
+    # Every module switched off, alone, and with the other languages; only the module control may write
+    variants = {"only the base": {m: False for m in SWITCHES}}
+    for m in SWITCHES:
+        variants[f"without {m}"] = {m: False}
+        variants[f"only {m}"] = {x: x == m for x in SWITCHES}
+    for name, switches in variants.items():
+        config = resolve(**{f"enable_{m}": on for m, on in switches.items()})
+        check_config(name, config, CONTROLS if switches.get("control", True) else set())
+        unused = {d["id"] for d in config["esphome"]["devices"]} - {e.get("device_id") for _, e in entities(config)} - {TRANSITION}
+        if unused:
+            problems.append(f"{name}: sub-devices without entities: {', '.join(sorted(unused))}")
+    config = resolve()
+    for lang in LANGUAGES:
+        other = resolve(language=lang)
+        check_config(lang, other)
+        compare(f"modules de and {lang}", config, other, texts=True)
     return config
 
 
@@ -302,7 +278,7 @@ def main():
         check_config("modules", config)
         check_experimental()
     if a.standalone:
-        german, english = map(load, a.standalone)
+        german, english = (extend(load(path)) for path in a.standalone)
         for name, single in (("de", german), ("en", english)):
             check_config(name, single)
             if "packages" in single or "!include" in str(single):

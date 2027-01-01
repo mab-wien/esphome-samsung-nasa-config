@@ -1,0 +1,29 @@
+# Complete configuration for an M5Stack Atom with RS485 module: board, operation of the ESP, component and all modules.
+# For a build from a local copy of this repository; the single files for download are made from it.
+# Credentials belong in secrets.yaml only (not in Git). Tested versions: see the README.
+
+# Firmware version in Home Assistant. Set it when building, for example to the Git commit:
+#   esphome -s version "$(git rev-parse --short=7 HEAD)" run complete.yaml
+substitutions:
+  version: unversioned
+  language: de  # entity names and texts: de or en, choose before the first installation
+  enable_nasa: true  # with the raw values for diagnostics
+  components_source: components  # C++ helper from this folder instead of GitHub
+
+esphome:
+  min_version: 2026.12.0
+  name: !secret name
+  friendly_name: !secret name
+  project:
+    name: mab-wien.samsung-ehs-mono-ht-quiet
+    version: ${version}
+
+external_components:
+  # fixed commit of the branch test, so that every build is the same
+  - source: github://Beormund/esphome-samsung-nasa@ad805b7c2f6d01ef7a7fe81e9122d997b6a1da87
+    components: [samsung_nasa]
+
+packages:
+  - !include packages/boards/m5stack-atom.yaml
+  - !include packages/${language_folder}esp/main.yaml
+  - !include samsung-ehs-mono-ht-quiet.yaml

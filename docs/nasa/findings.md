@@ -26,7 +26,7 @@ Energiesensoren nicht noch einmal dazuzählen.
 | Kennung | Inhalt |
 |---|---|
 | 0x4204 | Vorlauf Tw2 − 2,0 K, interne Regelgröße, kein eigener Fühler |
-| 0x408A | 3 = Warmwasser, 2 = Heizen (Betriebsart Heizen), 0 = Heizen in Betriebsart Auto oder Ruhe |
+| 0x408A | 2-Wege-Ventile der beiden Heizkreise: 0 = beide offen, 1 = nur Kreis 2, 2 = nur Kreis 1, 3 = beide zu. Mit einem Heizkreis: 3 = Warmwasser, 2 = Heizen (Betriebsart Heizen), 0 = Heizen in Betriebsart Auto oder Ruhe |
 | 0x440E | Bitfeld: Bit 0 = Heizung oder Warmwasser ein, Bit 1 = Thermoanforderung, Bits 8–11 = Betriebsart (4 = Heizen, 14 = Auto-Heizen) |
 | 0x440F | Fehlercode in den unteren 16 Bit, darüber ein Zusatzwert mit offener Bedeutung |
 | 0x4211 | angeforderte Leistung, 0 oder 120; / 8,6 = 13,95 kW |

@@ -1,0 +1,114 @@
+# Your own configuration: hardware, network and everything individual is here, the modules come from GitHub.
+# Copy this file, for example as waermepumpe.yaml, and put the credentials into secrets.yaml next to it. Updates of the modules
+# never change this file. More examples: README, section "Use cases".
+
+substitutions:
+  # --- Versions, independent of each other ---
+  # Component Beormund/esphome-samsung-nasa: a tested commit, a release, or "test" for the newest state
+  nasa_version: "ad805b7c2f6d01ef7a7fe81e9122d997b6a1da87"
+  # Modules of this project: "main" for the newest state, or a commit that stays unchanged. Tested combinations: README
+  config_version: "main"
+
+  # --- Language of the entity names and texts: de or en. Choose before the first installation ---
+  language: en
+
+  # --- Modules, the names are the folders in esphome/packages/ ---
+  enable_indoor: true
+  enable_outdoor: true
+  enable_energy: true
+  enable_service: true
+  enable_fsv: true
+  enable_nasa: false  # raw values for diagnostics, about 220 entities
+  enable_control: true  # heating on/off, DHW on/off, water law offset. They act on the unit; false = read-only
+
+  # --- Addresses on the NASA bus, only if yours are different ---
+  # indoor_address: 20.00.00
+  # outdoor_address: 10.00.00
+
+esphome:
+  name: heat-pump
+  friendly_name: Heat Pump
+
+# --- Hardware ---
+esp32:
+  board: m5stack-atom
+  framework:
+    type: esp-idf
+
+uart:  # speed and parity are set by the modules
+  tx_pin: GPIO19
+  rx_pin: GPIO22
+
+# RS485 module with a direction pin (DE/RE): remove the comment signs
+# samsung_nasa:
+#   nasa_client:
+#     flow_control_pin: GPIO4
+
+# --- Network and operation ---
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    encryption:
+
+logger:
+  level: INFO
+
+# Send the log to a syslog server: remove the comment signs
+# udp:
+#   addresses: [!secret syslog_server_ip]
+# syslog:
+#   time_id: ha_time
+#   level: INFO
+
+# --- Component ---
+external_components:
+  - source: github://Beormund/esphome-samsung-nasa@${nasa_version}
+    components: [samsung_nasa]
+
+# --- Modules from GitHub, then your own files. Later entries have priority ---
+packages:
+  - url: https://github.com/mab-wien/esphome-samsung-nasa-config
+    ref: ${config_version}
+    files: [esphome/samsung-ehs-mono-ht-quiet.yaml]
+    refresh: 1d
+  # - !include my/diagnostics.yaml
+  # - !include
+  #   file: my/zone.yaml
+  #   vars: {zone: 2, msg_room: 0x42D4, msg_target: 0x42D6}  # meaning according to the component, unconfirmed here
+
+# --- Your own extensions: every ESPHome option is possible here. Remove the comment signs to try the examples ---
+
+# sensor:
+#   # another value of the heat pump
+#   - platform: samsung_nasa
+#     message: 0x4203  # meaning according to the component, unconfirmed here
+#     nasa_device_id: samsung_indoor
+#     name: 'My Room Temperature'
+#     id: my_room_temperature
+#   # a calculation with values of the modules
+#   - platform: template
+#     name: 'My Temperature Spread'
+#     unit_of_measurement: K
+#     accuracy_decimals: 1
+#     update_interval: 30s
+#     lambda: 'return id(water_out).state - id(water_in).state;'
+#   # change an entity of a module
+#   - id: !extend outdoor_temperature
+#     filters:
+#       - throttle_average: 5min
+#   # remove an entity of a module
+#   - id: !remove flow_voltage
+
+# binary_sensor:
+#   # your own automation
+#   - id: !extend abtauung_aktiv
+#     on_press:
+#       then:
+#         - logger.log: 'Defrost started'

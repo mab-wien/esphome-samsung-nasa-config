@@ -1,0 +1,187 @@
+# Generated from packages/fsv/3xxx.yaml with scripts/translations/en.yaml, do not edit here.
+# FSV 3xxx: domestic hot water (DHW).
+
+esphome:
+  devices:
+    - id: fsv_3
+      name: 'FSV 3xxx Domestic Hot Water'
+      relation: via
+
+sensor:
+  # FSVs without an entry in the component; the ids were checked with read requests (answer = value on the controller).
+  # Read-only (sensor), raw value without scaling; meaning according to the user manual, not confirmed on the bus.
+  - platform: samsung_nasa
+    message: 0x4268
+    nasa_device_id: ${indoor_id}
+    id: wp_fsv_3034_roh
+    name: 'FSV 3034 Raw Value (0x4268)'
+    device_id: fsv_3
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    fsv: 3021
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3021 - DHW Maximum Heat Pump Temperature'
+    device_id: fsv_3
+    id: fsv_3021
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 3022
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3022 - DHW Stop Hysteresis'
+    device_id: fsv_3
+    id: fsv_3022
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 3023
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3023 - DHW Start Hysteresis'
+    device_id: fsv_3
+    id: fsv_3023
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 3024
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3024 - Space Heating Minimum Run Time'
+    device_id: fsv_3
+    id: fsv_3024
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: samsung_nasa
+    fsv: 3025
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3025 - DHW Heat Pump Maximum Run Time'
+    device_id: fsv_3
+    id: fsv_3025
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: samsung_nasa
+    fsv: 3026
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3026 - Space Heating Maximum Run Time between DHW'
+    device_id: fsv_3
+    id: fsv_3026
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 3032
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3032 - DHW Booster Heater Start Delay'
+    device_id: fsv_3
+    id: fsv_3032
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: samsung_nasa
+    fsv: 3033
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3033 - DHW Booster Heater Overshoot'
+    device_id: fsv_3
+    id: fsv_3033
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 3043
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3043 - DHW Disinfection Start Hour'
+    device_id: fsv_3
+    id: fsv_3043
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: samsung_nasa
+    fsv: 3044
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3044 - DHW Disinfection Target Temperature'
+    device_id: fsv_3
+    id: fsv_3044
+    state_class: measurement
+  - platform: samsung_nasa
+    fsv: 3045
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3045 - DHW Disinfection Duration'
+    device_id: fsv_3
+    id: fsv_3045
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: samsung_nasa
+    fsv: 3052
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3052 - DHW Timer Off Duration'
+    device_id: fsv_3
+    id: fsv_3052
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: samsung_nasa
+    fsv: 3046
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3046 - DHW Disinfection Time Limit'
+    device_id: fsv_3
+    id: fsv_3046
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: samsung_nasa
+    fsv: 3081
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3081 - Backup Heater Stage 1 Rated Power'
+    device_id: fsv_3
+    id: fsv_3081
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: samsung_nasa
+    fsv: 3082
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3082 - Backup Heater Stage 2 Rated Power'
+    device_id: fsv_3
+    id: fsv_3082
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: samsung_nasa
+    fsv: 3083
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3083 - DHW Booster Heater Rated Power'
+    device_id: fsv_3
+    id: fsv_3083
+    state_class: measurement
+    accuracy_decimals: 1
+
+binary_sensor:
+  - platform: samsung_nasa
+    fsv: 3031
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3031 - DHW Booster Heater Enabled'
+    device_id: fsv_3
+    id: fsv_3031
+  - platform: samsung_nasa
+    fsv: 3041
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3041 - DHW Disinfection Enabled'
+    device_id: fsv_3
+    id: fsv_3041
+  - platform: samsung_nasa
+    fsv: 3051
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3051 - DHW Timer Off Enabled'
+    device_id: fsv_3
+    id: fsv_3051
+
+text_sensor:
+  - platform: samsung_nasa
+    fsv: 3011
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3011 - DHW Heating Enabled Mode'
+    device_id: fsv_3
+    id: fsv_3011
+  - platform: samsung_nasa
+    fsv: 3042
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3042 - DHW Disinfection Weekday'
+    device_id: fsv_3
+    id: fsv_3042
+  - platform: samsung_nasa
+    fsv: 3061
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3061 - Solar Thermal or DHW Thermostat Enabled'
+    device_id: fsv_3
+    id: fsv_3061
+  - platform: samsung_nasa
+    fsv: 3071
+    nasa_device_id: ${indoor_id}
+    name: 'FSV 3071 - 3-Way Valve Direction'
+    device_id: fsv_3
+    id: fsv_3071

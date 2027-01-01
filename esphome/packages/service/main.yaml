@@ -1,0 +1,295 @@
+# Service: error codes, device data, firmware versions and the buttons to read them again.
+
+substitutions:
+  indoor_id: samsung_indoor
+  outdoor_id: samsung_outdoor
+  wifikit_id: samsung_wifikit
+  time_id: ha_time
+  enable_fsv: false  # true if the module fsv is in use as well
+  enable_nasa: false  # true if the module nasa is in use as well
+
+esphome:
+  min_version: 2026.12.0
+  devices:
+    - id: wp_service
+      name: 'WP Service'
+      relation: via
+
+packages:
+  - !include
+    file: with-fsv.yaml
+    condition: ${enable_fsv}
+  - !include
+    file: with-nasa.yaml
+    condition: ${enable_nasa}
+
+sensor:
+  - platform: samsung_nasa
+    message: 0x0202
+    nasa_device_id: ${outdoor_id}
+    name: 'Fehlercode Kopie Außengerät'
+    device_id: wp_service
+  - platform: samsung_nasa
+    message: 0x440F  # error code = lower 16 bits; the next sensor has the whole raw value
+    nasa_device_id: ${indoor_id}
+    name: 'Fehlercode Kopie Innengerät'
+    device_id: wp_service
+    state_class: measurement  # only to keep the long-term statistics running
+    on_raw_value:
+      then:
+        - lambda: 'id(nasa_440f_raw).publish_state(x);'
+  - platform: template  # raw value of 0x440F, bits 16-23: additional value, 1 for E919 and E101, otherwise 0; meaning unconfirmed
+    name: 'NASA 0x440F Rohwert'
+    device_id: wp_service
+    id: nasa_440f_raw
+    accuracy_decimals: 0
+    update_interval: never
+    entity_category: diagnostic
+    filters:
+      - delta: 0
+  - platform: samsung_nasa
+    message: 0x803F
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x803F'
+    device_id: wp_service
+    id: nasa_803f
+    entity_category: diagnostic
+    # every reception (before the filter) sets the time of reception
+    on_raw_value:
+      then:
+        - lambda: 'if (id(${time_id}).now().is_valid()) id(nasa_803f_empfang) = id(${time_id}).now().timestamp;'
+  - platform: samsung_nasa
+    message: 0x8000
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x8000'
+    device_id: wp_service
+    id: outdoor_service_code
+  - platform: samsung_nasa
+    message: 0x8235
+    nasa_device_id: ${outdoor_id}
+    name: 'Fehlercode'
+    device_id: wp_service
+    id: error_code
+    # read NASA 0x461E again as soon as the error code changes (new error or reset)
+    on_value:
+      then:
+        - delay: 5s
+        - samsung_nasa.request_read:
+            id: geraet_innen_fehlerhistorie
+
+binary_sensor:
+  - platform: template
+    name: 'Nachtfenster aktiv (20–06)'
+    device_id: wp_service
+    lambda: |-
+      auto now = id(${time_id}).now();
+      if (!now.is_valid()) return {};
+      return now.hour >= 20 || now.hour < 6;
+
+text_sensor:
+  # Last reception of NASA 0x803F (passive, from every telegram); once a minute at most, only after a new reception
+  - platform: template
+    name: 'NASA 0x803F letzter Empfang'
+    device_id: wp_service
+    id: nasa_803f_letzter_empfang
+    device_class: timestamp
+    entity_category: diagnostic
+    update_interval: never
+  - platform: samsung_nasa
+    message: 0x061C
+    nasa_device_id: ${wifikit_id}
+    name: WLAN-Modul MAC-Adresse
+    device_id: wp_service
+    id: geraet_wifikit_mac
+    entity_category: diagnostic
+  # Device data: the component reads them after the start (structure_reads)
+  - platform: samsung_nasa
+    message: 0x061A
+    nasa_device_id: ${outdoor_id}
+    name: 'Modellbezeichnung'
+    device_id: wp_service
+    id: geraet_aussen_modell
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0605
+    nasa_device_id: ${outdoor_id}
+    name: 'Außeneinheit Standort'
+    device_id: wp_service
+    id: geraet_aussen_standort
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0607
+    nasa_device_id: ${outdoor_id}
+    name: 'Außeneinheit Seriennummer'
+    device_id: wp_service
+    id: geraet_aussen_seriennummer
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0607
+    nasa_device_id: ${indoor_id}
+    name: 'Inneneinheit Seriennummer'
+    device_id: wp_service
+    id: geraet_innen_seriennummer
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8601
+    nasa_device_id: ${outdoor_id}
+    name: 'Inverter Micom'
+    device_id: wp_service
+    id: geraet_aussen_inverter
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x461E
+    nasa_device_id: ${indoor_id}
+    name: 'NASA 0x461E'
+    id: geraet_innen_fehlerhistorie
+    device_id: wp_service
+    entity_category: diagnostic
+  # NASA structures: content as text if printable, otherwise hex; meaning unconfirmed
+  - platform: samsung_nasa
+    message: 0x0600
+    nasa_device_id: ${indoor_id}
+    name: 'Produktoption Innengerät'
+    id: geraet_innen_produktoption
+    device_id: wp_service
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0608
+    nasa_device_id: ${indoor_id}
+    name: 'Firmware-Stand Innengerät'
+    id: geraet_innen_micom
+    device_id: wp_service
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x0608
+    nasa_device_id: ${outdoor_id}
+    name: 'Firmware-Stand Außengerät'
+    id: geraet_aussen_micom
+    device_id: wp_service
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x060C
+    nasa_device_id: ${outdoor_id}
+    name: 'EEPROM-Stand Außengerät'
+    id: geraet_aussen_eeprom
+    device_id: wp_service
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8608
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x8608'
+    device_id: wp_service
+    id: nasa_8608
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x860D  # model information, 5 bytes as hex; the single bytes are not assigned
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x860D OUTDOOR_MODELINFORMATION'
+    device_id: wp_service
+    id: nasa_860d
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x860A  # basic options of the outdoor unit, 35 bytes as hex; the single bytes are not assigned
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x860A Basisoptionen'
+    id: geraet_aussen_optionen
+    device_id: wp_service
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x860F  # equipment of the unit, 40 bytes as hex; the single bytes are not assigned
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x860F Geräteausstattung'
+    id: geraet_aussen_ausstattung
+    device_id: wp_service
+    entity_category: diagnostic
+  - platform: samsung_nasa
+    message: 0x8000
+    nasa_device_id: ${outdoor_id}
+    name: 'NASA 0x8000 Text'
+    device_id: wp_service
+    id: nasa_8000
+  - platform: samsung_nasa
+    message: 0x8235
+    nasa_device_id: ${outdoor_id}
+    name: 'Samsung Fehlerbeschreibung'
+    device_id: wp_service
+
+button:
+  - platform: template
+    name: 'Gerätedaten lesen'
+    device_id: wp_service
+    id: geraetedaten_lesen_taste
+    icon: mdi:information-outline
+    entity_category: diagnostic
+    on_press:
+      - script.execute: taste_geraetedaten
+  # NASA 0x461E: read request to 20.00.00 (answer of 46 bytes).
+  # Only read requests are sent.
+  - platform: template
+    name: 'NASA 0x461E lesen'
+    device_id: wp_service
+    id: fehlerhistorie_461e_lesen
+    icon: mdi:history
+    entity_category: diagnostic
+    on_press:
+      - script.execute: taste_fehlerhistorie
+
+globals:
+  # Diagnostics NASA 0x803F: time of the last reception (Unix time, 0 = not received yet)
+  - id: nasa_803f_empfang
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+interval:
+  # Publish the reception time of NASA 0x803F once a minute, only if new
+  - interval: 60s
+    then:
+      - lambda: |-
+          static uint32_t gesendet = 0;
+          if (id(nasa_803f_empfang) == 0 || id(nasa_803f_empfang) == gesendet) return;
+          gesendet = id(nasa_803f_empfang);
+          id(nasa_803f_letzter_empfang).publish_state(ESPTime::from_epoch_utc(gesendet).strftime("%Y-%m-%dT%H:%M:%SZ"));
+
+script:
+  # Buttons protected against repeated presses: mode: single drops further presses until the delay has ended (note in the log).
+  # Separate scripts, so the lock does not affect the automatic requests (hourly, after the start, with a new error code).
+  - id: taste_geraetedaten
+    mode: single
+    then:
+      - script.execute: geraetedaten_lesen
+      - delay: 30s
+  - id: taste_fehlerhistorie
+    mode: single
+    then:
+      - logger.log:
+          level: WARN
+          tag: fehlerdaten
+          format: "Lese 0x461E von 20.00.00"
+      - samsung_nasa.request_read:
+          id: geraet_innen_fehlerhistorie
+      - delay: 10s
+  # Read device data that are sent on request only (model, serial numbers, location, Micom, MAC, NASA 0x461E) when the button is pressed.
+  # After the start the component reads them itself (structure_reads). It knows the request length and spacing (one per second).
+  - id: geraetedaten_lesen
+    mode: single
+    then:
+      - samsung_nasa.request_read:
+          addressed: true
+          id: [geraet_innen_produktoption,
+               geraet_innen_seriennummer, geraet_innen_micom, geraet_aussen_modell, geraet_aussen_standort,
+               geraet_aussen_seriennummer, geraet_aussen_inverter, geraet_aussen_micom, geraet_aussen_eeprom,
+               geraet_aussen_optionen, geraet_aussen_ausstattung, geraet_wifikit_mac, geraet_innen_fehlerhistorie]
+      - delay: 18s
+      # no sensor of its own: the answer is visible in the debug log only
+      - samsung_nasa.send_structure:
+          nasa_device_id: ${indoor_id}
+          message: 0x0605
+          data_type: read
+          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+      - delay: 1500ms
+      - samsung_nasa.send_structure:
+          nasa_device_id: ${indoor_id}
+          message: 0x061F
+          data_type: read
+          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]

@@ -1,0 +1,18 @@
+# Generated from packages/energy/inputs-outdoor.yaml with scripts/translations/en.yaml, do not edit here.
+# Values of the module outdoor that the calculation needs, for a configuration without that module.
+
+sensor:
+  - platform: samsung_nasa
+    message: 0x8238
+    nasa_device_id: ${outdoor_id}
+    id: compressor_frequency
+    internal: true
+    filters:
+      - throttle_average: 10s
+
+binary_sensor:
+  - platform: samsung_nasa
+    message: 0x402E
+    nasa_device_id: ${indoor_id}
+    id: abtauung_aktiv
+    internal: true

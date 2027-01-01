@@ -3,7 +3,7 @@
 # Every German text of these fields needs an entry in the matching section, otherwise the build stops:
 #   devices   names of the sub-devices
 #   entities  names of the entities
-#   states    texts in mapping:
+#   states    texts in mapping: and in the filter map:
 #   messages  log messages (format:)
 # Texts that are the same in both languages belong in unchanged. Names that match a pattern in neutral are never translated.
 # Ids, NASA ids, addresses, lambdas and units are not touched.
@@ -63,6 +63,7 @@ entities:
   'Betriebsmodus': 'Operating Mode'
   'Betriebsmodus Code': 'Operating Mode Code'
   'Inneneinheit Betriebsart': 'Indoor Unit Operation'
+  'Anlagenzustand': 'Overall State'
   'Inneneinheit Betriebsart Code': 'Indoor Unit Operation Code'
   'Inneneinheit Wärmetauscher Eintrittstemperatur': 'Indoor Unit Heat Exchanger Inlet Temperature'
   'Heizung Ein': 'Heating On'
@@ -313,6 +314,12 @@ entities:
   'FSV 6041 - Ausgangstyp Zusatzausgang': 'FSV 6041 - Additional Output Type'
 
 states:
+  'defrost -> Abtauen': 'defrost -> Defrost'
+  'dhw -> Warmwasser': 'dhw -> DHW'
+  'heating -> Heizen': 'heating -> Heating'
+  'cooling -> Kühlen': 'cooling -> Cooling'
+  'pump -> Nur Pumpe': 'pump -> Pump Only'
+  'idle -> Ruhe': 'idle -> Idle'
   'Heizen': 'Heating'
   'Kühlen': 'Cooling'
   'Entfeuchten': 'Dry'

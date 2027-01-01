@@ -1,0 +1,29 @@
+# Button and last answer of the FSV info, needs the module fsv.
+
+text_sensor:
+  # FSV info 0x4612: last answer as hex; the values are provided by the sensors with fsv:
+  - platform: samsung_nasa
+    message: 0x4612
+    nasa_device_id: ${indoor_id}
+    name: 'FSV-Info Antwort (0x4612)'
+    device_id: wp_service
+    id: fsv_info_antwort
+    entity_category: diagnostic
+
+button:
+  # Read FSVs without an id of their own with the FSV info (0x4612 to 20.00.00), like the Wi-Fi kit at its start. Read-only.
+  - platform: template
+    name: 'FSV über FSV-Info lesen (0x4612)'
+    device_id: wp_service
+    id: fsv_info_lesen_taste
+    icon: mdi:magnify
+    entity_category: diagnostic
+    on_press:
+      - script.execute: taste_fsv_info
+
+script:
+  - id: taste_fsv_info
+    mode: single
+    then:
+      - script.execute: fsv_info_lesen
+      - delay: 30s

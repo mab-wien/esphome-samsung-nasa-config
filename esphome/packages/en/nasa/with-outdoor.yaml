@@ -1,0 +1,19 @@
+# Generated from packages/nasa/with-outdoor.yaml with scripts/translations/en.yaml, do not edit here.
+# Raw value of OCT1, fed by the sensor of the module outdoor.
+
+sensor:
+  - platform: template  # raw value of 0x8278 kept for the existing history; sensor position unconfirmed
+    name: 'OCT1 Temperature Raw Value'
+    device_id: nasa_outdoor
+    id: nasa_8278_raw
+    accuracy_decimals: 0
+    update_interval: never
+    entity_category: diagnostic
+    state_class: measurement
+    filters:
+      - throttle_average: 60s  # toggles every second between 100 and 110 (OCT1 10.0 and 11.0 °C)
+      - delta: 0
+  - id: !extend oct1_temperatur
+    on_raw_value:
+      then:
+        - lambda: 'id(nasa_8278_raw).publish_state(x);'

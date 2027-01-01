@@ -1,58 +1,52 @@
-# Samsung EHS (ClimateHub Mono): NASA bus via ESPHome, component: Beormund/esphome-samsung-nasa.
-# Main file: brings the modules from packages/ together. README.md shows what each module contains.
-# Reads the values of the bus and offers three controls: heating on/off, DHW on/off, water law offset -5...+5 K.
+# Samsung EHS Mono HT Quiet: all modules for the NASA bus, component: Beormund/esphome-samsung-nasa.
+# Include this file as a package in your own configuration, from GitHub or from a local folder. Board, pins, Wi-Fi, API, OTA, logger
+# and the component itself stay in your configuration: local.example.yaml is a complete example.
 # Entity names have no prefix. Never change a name: Home Assistant recognises the entities by it.
 # FSVs are read-only (fsv: on sensor/text_sensor/binary_sensor); checked units and conversions come from the component.
 # Ids without a confirmed meaning are named "NASA 0x...".
-# Credentials belong in secrets.yaml only (not in Git). Tested versions: see the README.
 
-# Firmware version in Home Assistant. Set it when building, for example to the Git commit:
-#   esphome -s version "$(git rev-parse --short=7 HEAD)" run samsung-ehs-mono-ht-quiet.yaml
+# Defaults. Set other values under substitutions: in your own configuration, this file stays unchanged.
 substitutions:
-  version: unversioned
+  language: de  # entity names and texts: de or en
+  # Modules: a module that is switched off is not compiled and creates no entities and no device in Home Assistant
+  enable_base: true  # component with the devices on the bus; false if your configuration has samsung_nasa already
+  enable_indoor: true
+  enable_outdoor: true
+  enable_energy: true  # reads the values it needs itself if indoor, outdoor or fsv is switched off
+  enable_service: true
+  enable_fsv: true
+  enable_nasa: false  # raw values for diagnostics, about 220 entities
+  # The three controls: heating on/off, DHW on/off, water law offset. Without them nothing can write to the unit.
+  enable_control: true
+  # The German modules are in packages/, each other language has a folder there
+  language_folder: "${'' if language == 'de' else language ~ '/'}"
 
 esphome:
   min_version: 2026.12.0
-  name: !secret name
-  friendly_name: !secret name
-  project:
-    name: mab-wien.samsung-ehs-mono-ht-quiet
-    version: ${version}
-  # The sub-devices in HA are defined in packages/.
-  # Without device_id an entity stays on the main device (operation of the ESP only).
-  # Moving an entity to another device keeps history and entity_id as long as the name stays the same; never change both at once.
-  devices:
-    # Empty, for the transition only: if a former device is missing, Home Assistant deletes it with its entities before it
-    # moves them to the new devices. Remove it with a later update, once it is empty in HA.
-    - id: nasa_roh
-      name: 'NASA Rohwerte (Diagnose)'
-      relation: via
-  includes:
-    - components/energy_buckets/energy_buckets.h
 
-esp32:
-  board: m5stack-atom
-  # Optional (silence ESPHome notice):
-  framework:
-    type: esp-idf
-
-# Order: operation, bus, devices, evaluation. ESPHome concatenates the lists (sensor, script, ...).
+# The modules do not depend on each other, only on base or on your own samsung_nasa
 packages:
-  - !include packages/core.yaml
-  - !include packages/nasa/bus.yaml
-  - !include packages/nasa/devices/indoor/indoor.yaml
-  - !include packages/nasa/devices/indoor/raw.yaml
-  - !include packages/nasa/devices/indoor/fsv/1xxx.yaml
-  - !include packages/nasa/devices/indoor/fsv/2xxx.yaml
-  - !include packages/nasa/devices/indoor/fsv/3xxx.yaml
-  - !include packages/nasa/devices/indoor/fsv/4xxx.yaml
-  - !include packages/nasa/devices/indoor/fsv/5xxx.yaml
-  - !include packages/nasa/devices/indoor/fsv/6xxx.yaml
-  - !include packages/nasa/devices/outdoor/outdoor.yaml
-  - !include packages/nasa/devices/outdoor/refrigerant.yaml
-  - !include packages/nasa/devices/outdoor/raw.yaml
-  - !include packages/nasa/devices/wifi-kit.yaml
-  - !include packages/nasa/service.yaml
-  - !include packages/energy.yaml
-  # The three controls. For a read-only configuration comment out the next line, nothing else can write to the unit.
-  - !include packages/basic-control.yaml
+  - !include
+    file: packages/${language_folder}base/main.yaml
+    condition: ${enable_base}
+  - !include
+    file: packages/${language_folder}indoor/main.yaml
+    condition: ${enable_indoor}
+  - !include
+    file: packages/${language_folder}outdoor/main.yaml
+    condition: ${enable_outdoor}
+  - !include
+    file: packages/${language_folder}fsv/main.yaml
+    condition: ${enable_fsv}
+  - !include
+    file: packages/${language_folder}nasa/main.yaml
+    condition: ${enable_nasa}
+  - !include
+    file: packages/${language_folder}service/main.yaml
+    condition: ${enable_service}
+  - !include
+    file: packages/${language_folder}energy/main.yaml
+    condition: ${enable_energy}
+  - !include
+    file: packages/${language_folder}control/main.yaml
+    condition: ${enable_control}

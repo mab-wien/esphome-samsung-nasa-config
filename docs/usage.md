@@ -4,16 +4,21 @@
 
 Gilt für die Konfiguration Samsung EHS Mono HT Quiet. Installation: [README](../README.md#schnellstart)
 
-Die Pfade gelten für die Module. In einer Einzeldatei stehen diese Einstellungen im Abschnitt `samsung_nasa:`.
+Module, Schalter und Beispiele stehen in der [README](../README.md#module-einbinden), die Vorlage für die eigene Konfiguration ist
+[`esphome/local.example.yaml`](../esphome/local.example.yaml).
 
 ## Anpassen
 
-- **Busadressen** in `esphome/packages/nasa/bus.yaml`: Innengerät `20.00.00`, Außengerät `10.00.00`; die Adresse des WLAN-Moduls wird
-  selbst erkannt
-- **FSV-Texte** in `esphome/packages/nasa/bus.yaml`: `fsv_language: de` oder `en`
-- **Module:** Jedes ist in der Hauptdatei eingebunden. Einige verwenden Werte aus anderen Modulen, zum Beispiel `energy.yaml` aus Innen-
-  und Außengerät. Wer ein Modul weglässt, muss auch die Verweise darauf entfernen; `config` meldet fehlende. Nur `basic-control.yaml` lässt sich ohne
-  weitere Änderung auskommentieren, danach ist die Konfiguration nur lesend
+| Einstellung | Mit Modulen, in der eigenen Konfiguration | In einer Einzeldatei |
+|---|---|---|
+| Board und Pins | `esp32:` und `uart:` | `esp32:` und `uart:` |
+| Busadressen | `indoor_address`, `outdoor_address` unter `substitutions` | `samsung_nasa:`, Abschnitt `devices` |
+| Sprache | `language: de` oder `en`, gilt für alle Texte | je Sprache eine eigene Datei |
+| Module weglassen | `enable_<modul>: false`, Werte für andere Module liest die Konfiguration dann selbst | nicht vorgesehen |
+| Eigene Ergänzungen | direkt in der eigenen Konfiguration oder in eigenen Dateien | in der Datei, sie gehen beim nächsten Download verloren |
+
+- **Werte der Module ändern:** mit `!extend` und der id, entfernen mit `!remove`, siehe
+  [ESPHome](https://esphome.io/components/packages/). Eigene Änderungen bleiben bei Updates erhalten
 - **Namen:** nach dem ersten Aufspielen in der YAML nicht mehr ändern. Home Assistant erkennt Entitäten am Namen, ein neuer Name ist eine
   neue Entität ohne Verlauf. Andere Anzeigenamen in Home Assistant vergeben
 

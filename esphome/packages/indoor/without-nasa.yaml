@@ -1,0 +1,8 @@
+# Value that the module nasa shows as a sensor. Without that module it is only used internally.
+
+sensor:
+  - platform: samsung_nasa
+    message: 0x4202
+    nasa_device_id: ${indoor_id}
+    id: nasa_4202
+    internal: true

@@ -1,0 +1,12 @@
+# Board: M5Stack Atom with RS485 module, pins of the NASA bus.
+# For other hardware copy this file in packages/boards/, adapt it and include the copy in the main file instead.
+
+esp32:
+  board: m5stack-atom
+  # Optional (silence ESPHome notice):
+  framework:
+    type: esp-idf
+
+uart:
+  tx_pin: GPIO19
+  rx_pin: GPIO22

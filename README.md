@@ -63,8 +63,8 @@ Energie und COP sind teils berechnet und ersetzen keinen Strom- oder Wärmemenge
 Die drei Bedienfunktionen sind die einzigen Schreibzugriffe. Alles andere, auch jede FSV, wird nur gelesen. Der ESP schreibt nichts von
 selbst, auch nicht nach einem Neustart, und übernimmt die Zustände vom Bus.
 
-**Nur lesen:** in der modularen Fassung in `samsung-ehs-mono-ht-quiet.yaml` die Zeile `- !include packages/basic-control.yaml`
-auskommentieren. Danach kann die Konfiguration nichts mehr an die Anlage schreiben, die Anzeige dieser drei Werte entfällt mit.
+**Nur lesen:** mit `enable_control: false`, siehe [Anwendungsfälle](#3-nur-lesen). Danach kann die Konfiguration nichts mehr an die Anlage
+schreiben, die Anzeige dieser drei Werte entfällt mit.
 
 Die Komponente kommt direkt von [Beormund](https://github.com/Beormund/esphome-samsung-nasa), mit festem Commit aus dem Zweig `test`.
 
@@ -83,23 +83,23 @@ Voraussetzung sind Docker, ein WLAN mit WPA3 und Home Assistant.
    curl -fL -o esphome/secrets.yaml https://raw.githubusercontent.com/mab-wien/esphome-samsung-nasa-config/main/esphome/secrets.example.yaml
    ```
 
-   **Module**, für eigene Anpassungen, mit deutschen Namen:
+   **Module**, für eigene Anpassungen:
 
    ```bash
-   git clone https://github.com/mab-wien/esphome-samsung-nasa-config.git
-   cd esphome-samsung-nasa-config
-   cp esphome/secrets.example.yaml esphome/secrets.yaml
+   mkdir -p samsung-ehs/esphome && cd samsung-ehs
+   curl -fL -o esphome/samsung-ehs-mono-ht-quiet.yaml https://raw.githubusercontent.com/mab-wien/esphome-samsung-nasa-config/main/esphome/local.example.yaml
+   curl -fL -o esphome/secrets.yaml https://raw.githubusercontent.com/mab-wien/esphome-samsung-nasa-config/main/esphome/secrets.example.yaml
    ```
 
-   Alle weiteren Schritte sind gleich. Die deutsche Einzeldatei und die Module ergeben dieselben Entitäten, ein Wechsel zwischen ihnen ist
-   jederzeit möglich.
+   Alle weiteren Schritte sind gleich. Danach in der YAML `language: de` eintragen und `name` und `friendly_name` anpassen. Gleiche Module
+   ergeben dieselben Entitäten wie die Einzeldatei; diese enthält zusätzlich die Rohwerte, die Weboberfläche und die Diagnose per Syslog.
 
-2. **`secrets.yaml` ausfüllen:** alle Felder werden gebraucht. `name` besteht aus Kleinbuchstaben, Ziffern und Bindestrichen, den
-   `api_key` erzeugt `openssl rand -base64 32`. Ohne Syslog-Server bleibt dort eine beliebige freie IP-Adresse stehen.
+2. **`secrets.yaml` ausfüllen:** Die Einzeldatei braucht alle Felder, die Module nur `wifi_ssid`, `wifi_password` und `api_key`. `name`
+   besteht aus Kleinbuchstaben, Ziffern und Bindestrichen, den `api_key` erzeugt `openssl rand -base64 32`. Ohne Syslog-Server bleibt dort
+   eine beliebige freie IP-Adresse stehen.
 3. **Hardware und Busadressen prüfen:** RS485-Modul am NASA-Bus der Inneneinheit, GPIO19 TX, GPIO22 RX, 9600 Baud, gerade Parität.
-   Eingetragen sind Innengerät `20.00.00` und Außengerät `10.00.00`. In der Einzeldatei stehen Pins unter `uart:`, Adressen unter
-   `samsung_nasa:` und das Board unter `esp32:`, bei den Modulen in [`packages/nasa/bus.yaml`](esphome/packages/nasa/bus.yaml) und in der
-   Hauptdatei.
+   Eingetragen sind Innengerät `20.00.00` und Außengerät `10.00.00`. Pins stehen unter `uart:` und das Board unter `esp32:`. Andere Adressen
+   trägt man in der Einzeldatei unter `samsung_nasa:` ein, bei den Modulen als `indoor_address` und `outdoor_address`.
 4. **Validieren und kompilieren**
 
    ```bash
@@ -116,35 +116,263 @@ Voraussetzung sind Docker, ein WLAN mit WPA3 und Home Assistant.
    docker run --rm --network host -v "$PWD/esphome:/config" esphome/esphome:2026.12.3 upload samsung-ehs-mono-ht-quiet.yaml --device <IP-Adresse>
    ```
 
-6. **In Home Assistant einbinden:** Einstellungen → Geräte & Dienste → ESPHome, mit IP-Adresse und `api_key`. Nach einem Start liest der
-   ESP zuerst alle Werte vom Bus und verbindet sich erst danach mit dem WLAN, das dauert bis zu vier Minuten. Beim Gerät steht als
-   Firmware der Commit der Einzeldatei. Bei den Modulen steht dort `unversioned`, außer beim Kompilieren steht vor `compile` zusätzlich
-   `-s version "$(git rev-parse --short=7 HEAD)"`.
+6. **In Home Assistant einbinden:** Einstellungen → Geräte & Dienste → ESPHome, mit IP-Adresse und `api_key`. Mit der
+   Einzeldatei liest der ESP nach einem Start zuerst alle Werte vom Bus und verbindet sich erst danach mit dem WLAN, das dauert bis zu vier
+   Minuten. Beim Gerät steht dann als Firmware der Commit der Einzeldatei.
 
 **Wiederherstellung:** Ist der ESP nach einem Update nicht mehr erreichbar, eine funktionierende Konfiguration wie bei der
 Erstinstallation über USB aufspielen.
 
 Anpassungen und Diagnose beschreibt [`docs/usage.md`](docs/usage.md).
 
+## Module einbinden
+
+Die Module liegen auf GitHub, die eigene Konfiguration bleibt lokal. In der lokalen Datei stehen Board, Pins, WLAN, API, OTA, die
+Versionen und die Auswahl der Module. Updates der Module verändern sie nicht.
+
+Vorlage: [`esphome/local.example.yaml`](esphome/local.example.yaml). Der Kern davon:
+
+```yaml
+substitutions:
+  nasa_version: "ad805b7c2f6d01ef7a7fe81e9122d997b6a1da87"  # Beormund/esphome-samsung-nasa
+  config_version: "main"                                    # dieses Repository
+  language: de
+external_components:
+  - source: github://Beormund/esphome-samsung-nasa@${nasa_version}
+    components: [samsung_nasa]
+packages:
+  - url: https://github.com/mab-wien/esphome-samsung-nasa-config
+    ref: ${config_version}
+    files: [esphome/samsung-ehs-mono-ht-quiet.yaml]
+```
+
+| Schalter | Standard | Inhalt |
+|---|---|---|
+| `enable_base` | `true` | Komponente, Busadressen, Uhrzeit. `false`, wenn die eigene Konfiguration schon `samsung_nasa` enthält |
+| `enable_indoor` | `true` | Innengerät: Wasserkreis, Warmwasser, Sollwerte, Betriebsart |
+| `enable_outdoor` | `true` | Außengerät: Verdichter, Lüfter, Kältekreis, Abtauung |
+| `enable_energy` | `true` | Leistung, Strom und Wärme je Betriebsart, Laufzeiten, COP, Anlagenzustand |
+| `enable_service` | `true` | Fehlercodes, Gerätedaten, Firmware-Stände |
+| `enable_fsv` | `true` | alle FSV, nur Anzeige |
+| `enable_control` | `true` | **die drei Bedienfunktionen** |
+| `enable_nasa` | `false` | rund 220 Rohwerte für die Diagnose |
+
+Ein abgeschaltetes Modul wird nicht kompiliert und legt in Home Assistant weder Entitäten noch ein Untergerät an. Die Module sind voneinander
+unabhängig: `energy` liest fehlende Werte selbst, wenn `indoor`, `outdoor` oder `fsv` abgeschaltet sind.
+
+**Versionen:** Komponente und Module werden getrennt gewählt. `main` und `test` ändern sich, ESPHome holt sie höchstens einmal am Tag neu
+(`refresh`). Wer immer denselben Stand bauen will, trägt bei beiden einen Commit ein. Gemeinsam geprüft ist:
+
+| Module | Komponente | ESPHome |
+|---|---|---|
+| `main` | `ad805b7c2f6d01ef7a7fe81e9122d997b6a1da87` | 2026.12.3 |
+
+Die letzte Version 2026.10.0 der Komponente genügt noch nicht, die Module brauchen Funktionen aus deren Zweig `test`.
+
+## Anwendungsfälle
+
+Jeder Ausschnitt gehört in die eigene lokale Datei. Gibt es einen Abschnitt wie `sensor:` oder `packages:` dort schon, kommen die Einträge
+dazu. Alle Ausschnitte werden bei jeder Änderung mit ESPHome geprüft.
+
+### 1. Einstieg mit allen Modulen
+
+[`local.example.yaml`](esphome/local.example.yaml) kopieren, `secrets.yaml` mit WLAN-Zugang und `api_key` anlegen, Board und Pins prüfen, bauen.
+Ohne eigene Datei geht es mit der [Einzeldatei](#schnellstart).
+
+### 2. Anderer ESP32, andere Pins
+
+Board, Pins und der Richtungspin eines RS485-Moduls stehen nur in der lokalen Datei:
+
+```yaml
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+uart:
+  tx_pin: GPIO17
+  rx_pin: GPIO18
+samsung_nasa:
+  nasa_client:
+    flow_control_pin: GPIO16  # nur für Module mit DE/RE
+```
+
+### 3. Nur lesen
+
+Ohne das Modul `control` kann die Konfiguration nichts an die Anlage schreiben:
+
+```yaml
+substitutions:
+  enable_control: false
+```
+
+### 4. Nur einzelne Module
+
+Hier bleiben Innengerät, Außengerät und Energie:
+
+```yaml
+substitutions:
+  enable_service: false
+  enable_fsv: false
+  enable_control: false
+```
+
+### 5. Eigene Werte und Berechnungen
+
+Weitere NASA-Kennungen lesen oder mit vorhandenen Werten rechnen. Die ids stehen in den Modulen und bleiben stabil:
+
+```yaml
+sensor:
+  - platform: samsung_nasa
+    message: 0x4203  # Bedeutung laut Komponente, hier unbestätigt
+    nasa_device_id: samsung_indoor
+    name: 'Eigene Raumtemperatur'
+    id: my_room_temperature
+  - platform: template
+    name: 'Eigene Wärmeleistung'
+    unit_of_measurement: kW
+    update_interval: 30s
+    lambda: 'return id(water_flow).state * (id(water_out).state - id(water_in).state) * 0.0698f;'
+```
+
+### 6. Eigene lokale Dateien
+
+Ergänzungen in eine eigene Datei auslagern und einbinden. Mit `!extend` und `!remove` lassen sich auch Entitäten der Module ändern oder
+entfernen:
+
+```yaml
+# my/diagnostics.yaml
+button:
+  - platform: template
+    name: 'Wassertemperaturen lesen'
+    on_press:
+      - samsung_nasa.request_read:
+          id: [water_in, water_out]
+```
+
+```yaml
+packages:
+  - !include my/diagnostics.yaml
+```
+
+### 7. Mehrere Heizkreise mit einer Datei
+
+Eine Datei, mehrfach mit anderen Werten eingebunden:
+
+```yaml
+# my/zone.yaml
+sensor:
+  - platform: samsung_nasa
+    message: ${msg_room}
+    nasa_device_id: ${indoor_id}
+    name: 'Zone ${zone} Raumtemperatur'
+    id: zone_${zone}_room
+  - platform: samsung_nasa
+    message: ${msg_outlet}
+    nasa_device_id: ${indoor_id}
+    name: 'Zone ${zone} Vorlauf'
+    id: zone_${zone}_outlet
+```
+
+```yaml
+packages:
+  - !include
+    file: my/zone.yaml
+    vars: {zone: 1, msg_room: 0x4203, msg_outlet: 0x42D8}  # Bedeutung laut Komponente, hier unbestätigt
+  - !include
+    file: my/zone.yaml
+    vars: {zone: 2, msg_room: 0x42D4, msg_outlet: 0x42D9}  # Bedeutung laut Komponente, hier unbestätigt
+```
+
+Fertige Pakete von Beormund, zum Beispiel eine `packages/zone.yaml` mit Klimakarte, lassen sich genauso einbinden. Sie erwarten meist
+`nasa_device_1` als Innengerät: dann bei den `substitutions` `indoor_id: nasa_device_1` eintragen. Weitere ids, die ein Paket braucht, etwa
+`heating_status`, gehören in die lokale Datei. Solche Klimakarten schreiben an die Anlage.
+
+### 8. Bestehende Konfiguration ergänzen
+
+Wer `samsung_nasa` schon eingerichtet hat, bindet einzelne Module direkt ein und übergibt die ids der eigenen Geräte. UART, Komponente und
+Board bleiben, wie sie sind. Deutsche Module liegen ohne `en/` im Pfad:
+
+```yaml
+packages:
+  - url: https://github.com/mab-wien/esphome-samsung-nasa-config
+    ref: main
+    files:
+      - path: esphome/packages/en/energy/main.yaml
+        vars: {indoor_id: nasa_device_1, outdoor_id: nasa_device_2, enable_fsv: true}  # FSV-Werte kommen vom zweiten Modul
+      - path: esphome/packages/en/fsv/main.yaml
+        vars: {indoor_id: nasa_device_1}
+```
+
+| Parameter | Gebraucht von | Vorgabe |
+|---|---|---|
+| `indoor_id` | allen | `samsung_indoor` |
+| `outdoor_id` | `indoor`, `outdoor`, `energy`, `service`, `nasa` | `samsung_outdoor` |
+| `wifikit_id` | `service`, `nasa` | `samsung_wifikit`, Gerät mit Adresse `62.xx.xx` |
+| `time_id` | `service`, `nasa` | `ha_time`, eine Uhr der Plattform `homeassistant` |
+| `controller_id`, `client_id` | `nasa` | `samsung_nasa_controller`, `samsung_nasa_client` |
+| `enable_fsv`, `enable_indoor`, … | `energy`, `service`, `indoor`, `nasa` | `false`, auf `true`, wenn das genannte Modul ebenfalls direkt eingebunden ist |
+
+Meldet ESPHome `ID … redefined`, gibt es eine id schon in der eigenen Konfiguration. Der doppelte Sensor des Moduls entfällt dann mit
+`sensor:` und `- id: !remove fsv_2011`, die eigene Entität bleibt. Für FSV ohne eigene Kennung und für Gerätedaten bei `samsung_nasa`
+zusätzlich `structure_reads: true` setzen. Werden mehrere Module direkt verwendet, ist es einfacher, die Hauptdatei mit
+`enable_base: false` und den ids unter `substitutions` einzubinden.
+
+### 9. Eigene Klimasteuerung
+
+Das Modul `control` abschalten, damit nichts doppelt vorkommt, und die eigene Steuerung ergänzen. Sie schreibt an die Anlage, siehe
+[Sicherheit](#sicherheit):
+
+```yaml
+substitutions:
+  enable_control: false
+switch:
+  - platform: samsung_nasa
+    message: 0x4065
+    nasa_device_id: samsung_indoor
+    id: my_dhw_power
+    internal: true
+number:
+  - platform: samsung_nasa
+    message: 0x4235
+    nasa_device_id: samsung_indoor
+    id: my_dhw_target
+    internal: true
+climate:
+  - platform: samsung_nasa
+    name: 'Warmwasser'
+    power_switch_id: my_dhw_power
+    current_temp_sensor_id: warm_water
+    target_temp_number_id: my_dhw_target
+```
+
+### 10. Eigene Komponenten
+
+Weitere Komponenten stehen neben der von Beormund. `samsung_nasa` nur einmal eintragen:
+
+```yaml
+external_components:
+  - source: my_components  # lokaler Ordner oder github://…
+    components: [my_component]
+my_component:
+```
+
 ## Modulare Struktur
 
 | Pfad | Inhalt |
 |---|---|
-| [`esphome/samsung-ehs-mono-ht-quiet.yaml`](esphome/samsung-ehs-mono-ht-quiet.yaml) | Hauptdatei für EHS Mono HT Quiet, bindet alle Module ein |
-| [`esphome/packages/core.yaml`](esphome/packages/core.yaml) | Betrieb des ESP: WLAN, API, OTA, Weboberfläche, Syslog |
-| [`esphome/packages/basic-control.yaml`](esphome/packages/basic-control.yaml) | **die drei Bedienfunktionen**, Gerät „WP Steuerung“ |
-| [`esphome/packages/energy.yaml`](esphome/packages/energy.yaml) | Leistung, Energie, Laufzeiten und COP |
-| [`esphome/packages/nasa/bus.yaml`](esphome/packages/nasa/bus.yaml) | Schnittstelle, Komponente, Busadressen und Abfragen |
-| [`esphome/packages/nasa/service.yaml`](esphome/packages/nasa/service.yaml) | Fehlercodes, Gerätedaten, Firmware-Stände und Tasten zum Nachlesen |
-| [`esphome/packages/nasa/devices/`](esphome/packages/nasa/devices/) | Entitäten je Gerät: Innengerät mit FSV je Tausendergruppe, Außengerät, WLAN-Modul |
-| [`esphome/components/energy_buckets/`](esphome/components/energy_buckets/) | Aufteilung von Strom und Wärme auf die Betriebsarten, wird von der Hauptdatei eingebunden |
+| [`esphome/samsung-ehs-mono-ht-quiet.yaml`](esphome/samsung-ehs-mono-ht-quiet.yaml) | Hauptdatei: alle Module mit ihren Schaltern, ohne Hardware und Netzwerk |
+| [`esphome/local.example.yaml`](esphome/local.example.yaml) | Vorlage für die eigene Konfiguration, holt die Module von GitHub |
+| [`esphome/complete.yaml`](esphome/complete.yaml) | vollständige Konfiguration für den M5Stack Atom aus einer lokalen Kopie, Grundlage der Einzeldateien |
+| [`esphome/packages/`](esphome/packages/) | je Modul ein Ordner mit `main.yaml`: `base`, `indoor`, `outdoor`, `energy`, `service`, `fsv`, `control`, `nasa` |
+| [`esphome/packages/esp/`](esphome/packages/esp/), [`boards/`](esphome/packages/boards/) | nur für `complete.yaml`: Betrieb des ESP (WLAN, API, OTA, Weboberfläche, Syslog), Board und Pins |
+| [`esphome/packages/en/`](esphome/packages/en/) | englische Fassung aller Module, automatisch erzeugt |
+| [`esphome/components/energy_buckets/`](esphome/components/energy_buckets/) | Aufteilung von Strom und Wärme auf die Betriebsarten, wird vom Modul `energy` geladen |
 | [`esphome/secrets.example.yaml`](esphome/secrets.example.yaml) | Vorlage für Zugangsdaten |
-| [`scripts/`](scripts/) | erzeugt aus den Modulen die Einzeldateien, prüft die Konfiguration, enthält die englischen Texte |
+| [`scripts/`](scripts/) | erzeugt die Einzeldateien und die englischen Module, prüft alle Varianten, enthält die englischen Texte |
 | [`.github/workflows/`](.github/workflows/) | Prüfung und Release |
 | [`docs/`](docs/) | Anpassung, Diagnose und bestätigte NASA-Kennungen |
 | [`CHANGELOG.md`](CHANGELOG.md) | Änderungen für bestehende Nutzer |
 
-Bearbeitet werden nur die Module, deutsch ist die Quelle. Die Einzeldateien entstehen daraus automatisch, die englische mit der
+Bearbeitet werden nur die deutschen Module. Einzeldateien und englische Module entstehen daraus mit `scripts/build-standalone.py` und der
 Übersetzungstabelle [`scripts/translations/en.yaml`](scripts/translations/en.yaml). Eigene Änderungen an einer heruntergeladenen
 Einzeldatei sind nach jedem neuen Download erneut einzutragen.
 

@@ -1,0 +1,23 @@
+# Generated from packages/nasa/main.yaml with scripts/translations/en.yaml, do not edit here.
+# NASA raw values for diagnostics: ids seen on the bus, mostly without a confirmed meaning. Off by default.
+
+substitutions:
+  indoor_id: samsung_indoor
+  outdoor_id: samsung_outdoor
+  wifikit_id: samsung_wifikit
+  controller_id: samsung_nasa_controller
+  client_id: samsung_nasa_client
+  time_id: ha_time
+  enable_outdoor: false  # true if the module outdoor is in use as well
+
+esphome:
+  min_version: 2026.12.0
+
+packages:
+  - !include network.yaml
+  - !include indoor.yaml
+  - !include outdoor.yaml
+  - !include wifi-kit.yaml
+  - !include
+    file: with-outdoor.yaml
+    condition: ${enable_outdoor}

@@ -1,0 +1,9 @@
+# Generated from packages/service/with-nasa.yaml with scripts/translations/en.yaml, do not edit here.
+# The button for the device data also reads the structures of the module nasa.
+
+script:
+  - id: !extend geraetedaten_lesen
+    then:
+      - samsung_nasa.request_read:
+          addressed: true
+          id: [nasa_0601, nasa_0602, nasa_0603, wp_nasa_0025_wifikit]

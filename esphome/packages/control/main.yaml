@@ -1,0 +1,44 @@
+# Basic Control: the only controls of this configuration, they act on the unit.
+# Heating off: no space heating, in frost the building and exposed pipes can cool down. DHW off: the tank is no longer heated.
+# Offset: shifts the target of the water law, the water law itself (FSV) stays unchanged. The component limits it to -5...+5 K.
+# Nothing is written at start, on reconnect or from saved values; the states come from the bus. Only a user, or an automation
+# of the user, writes. Do not add other controls here: scripts/validate.py accepts exactly these three.
+
+substitutions:
+  indoor_id: samsung_indoor
+
+esphome:
+  min_version: 2026.12.0
+  devices:
+    - id: wp_control
+      name: 'WP Steuerung'
+      relation: via
+  on_boot:
+    # read the current states once, after the requests of the start round
+    - priority: -100
+      then:
+        - delay: 45s
+        - samsung_nasa.request_read:
+            id: [heating_power, dhw_power, water_law_target]
+
+number:
+  - platform: samsung_nasa
+    message: 0x4248
+    nasa_device_id: ${indoor_id}
+    name: 'Heizkurvenversatz'
+    device_id: wp_control
+    id: water_law_target
+
+switch:
+  - platform: samsung_nasa
+    message: 0x4000
+    nasa_device_id: ${indoor_id}
+    name: 'Heizung Ein'
+    device_id: wp_control
+    id: heating_power
+  - platform: samsung_nasa
+    message: 0x4065
+    nasa_device_id: ${indoor_id}
+    name: 'Warmwasser Ein'
+    device_id: wp_control
+    id: dhw_power

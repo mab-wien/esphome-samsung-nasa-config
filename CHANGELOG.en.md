@@ -9,27 +9,35 @@ Only changes that affect existing users. Everything else is in the commit histor
 **Requirement:** ESPHome 2026.12.0 or later. Going back to older versions resets the counters "Backup-Heater Energie" and "Heizstab
 Energie".
 
+- **Include modules from GitHub:** `samsung-ehs-mono-ht-quiet.yaml` now contains all modules with switches, in German or English, and can be
+  included in your own configuration, also in an existing one. The template is `local.example.yaml`, see
+  [Including the modules](README.en.md#including-the-modules)
+- **If you build from a clone,** use `complete.yaml` instead of `samsung-ehs-mono-ht-quiet.yaml` now. Entities and values stay the same.
+  The single files keep their names
+- **New sensor "Overall State":** Heating, DHW, Cooling, Defrost, Pump Only or Idle
+- **Board and pins** are in your own configuration, for `complete.yaml` in `packages/boards/`. If you have adapted them, transfer the
+  values there
 - **Component directly from Beormund** instead of the fork. Entities and values stay the same. If you use `preset: true` in your own
   additions, remove this line: the conversion is always active now
 - **Flow sensor voltage (0x42E8):** the own filter `multiply: 0.1` is gone, the component now converts the value correctly itself.
   The displayed value stays the same
 - **Three controls:** the configuration is no longer read-only. Heating on/off, DHW on/off and water law offset (−5 to +5 K) are in the new
   device "WP Steuerung" and act on the unit, see [Safety](README.en.md#safety). Home Assistant replaces the previous read-only values of
-  these three with new entities (`switch` and `number` instead of `binary_sensor` and `sensor`). To stay read-only, comment out the module
-  [`basic-control.yaml`](README.en.md#samsung-ehs-mono-ht-quiet)
+  these three with new entities (`switch` and `number` instead of `binary_sensor` and `sensor`). To stay read-only, set `enable_control: false`
 - **`esphome-samsung-hvac-bus_ro.yaml` is gone** without a replacement, see [Switching to modules](#switching-to-modules)
 - **Values without a function on the tested unit** are now created as disabled entities in Home Assistant, before they were missing
+- **Four values are now disabled by default** (NASA 0x4206, NASA 0x422B, NASA 0x4284, NASA 0x42D4): the tested unit only provides the placeholders −50 °C or
+  65535. This applies to new installations, existing entities stay as they are
 - **New repository name:** `esphome-samsung-nasa-config`, formerly `home-assistant-samsung-ehs-control`. GitHub redirects old links.
   Update your own clones: `git remote set-url origin https://github.com/mab-wien/esphome-samsung-nasa-config.git`
-- **Modules instead of one large YAML:** the main file is now `samsung-ehs-mono-ht-quiet.yaml`, see
-  [Switching to modules](#switching-to-modules)
+- **Modules instead of one large YAML:** see [Switching to modules](#switching-to-modules)
 - **Single files:** complete YAML without modules as a download, in German and now also in English, see
   [Quick start](README.en.md#quick-start)
 - **Firmware version:** Home Assistant shows the commit of the configuration on the device page, for example
   `5a5ceff (ESPHome 2026.12.3)`, and the project `samsung-ehs-mono-ht-quiet` by `mab-wien` instead of the board
 - **Neutral names:** ids without a confirmed meaning are named "NASA 0x…", see [Renamed entities](#renamed-entities)
 - **FSV texts in German**, for example "Nur Thermostat" instead of "Thermostat On/Off Only". Adjust automations that compare such texts.
-  `fsv_language: en` provides English texts
+  `language: en` provides English texts
 - **FSV 5011 to 5019** are now called "Abwesenheit (Outing-Modus)" instead of "Smart Grid", the old name was wrong. The values are the same
 - **FSV 4054, 4062, 4063, 5033 and 6041** show the text of the setting instead of a code number. Home Assistant therefore creates
   them as new text sensors, the old sensors can be deleted
@@ -40,7 +48,7 @@ Energie".
 
 The split itself does not change entities, names or requests.
 
-- **With `git`:** after `git pull`, build with `samsung-ehs-mono-ht-quiet.yaml`. This file contains the three controls
+- **With `git`:** after `git pull`, build with `complete.yaml`. This file contains the three controls
 - **Files downloaded one by one:** use the German single file from the [Quick start](README.en.md#quick-start) and keep your own
   `secrets.yaml`, or copy the whole folder `esphome/` again, including `packages/`. The main file alone is not enough
 - **Your own changes:** move them to the matching module, the split is described in the [README](README.en.md#modular-structure)
