@@ -127,6 +127,12 @@ def main():
         old = api("GET", f"releases/tags/{TAG}")
     if old and old.get("immutable"):
         sys.exit("The release is immutable. A release that is replaced needs the repository setting 'immutable releases' to be off.")
+    # The token of a workflow run cannot move a tag between commits with different workflow files (HTTP 403). Stop before the published
+    # release is touched; a release with the own account (manual-...) is allowed to.
+    if old and not RUN.startswith("manual-"):
+        changed = api("GET", f"compare/{api('GET', f'commits/{TAG}')['sha']}...{COMMIT}").get("files", [])
+        if any(f["filename"].startswith(".github/workflows/") for f in changed):
+            sys.exit("The workflow files have changed: publish this release with the own account. The previous release stays online.")
     for release in drafts(NEXT):
         api("DELETE", f"releases/{release['id']}")
 
